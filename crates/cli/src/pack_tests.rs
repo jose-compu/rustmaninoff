@@ -15,8 +15,8 @@ fn builtin_pack_covers_at_least_160_policies_with_fixtures() {
     let policies = builtin_policies().expect("embedded policies");
     println!("builtin policies: {}", policies.len());
     assert!(
-        policies.len() >= 547,
-        "expected at least 547 builtin policies, found {}",
+        policies.len() >= 548,
+        "expected at least 548 builtin policies, found {}",
         policies.len()
     );
     for policy in &policies {
@@ -125,6 +125,90 @@ fn assert_fixture(
                 .collect::<Vec<_>>()
         );
     }
+}
+
+#[test]
+fn ckv_k8s_147_event_qps() {
+    let policies = builtin_policies().expect("embedded policies");
+    let k8s_policies: Vec<_> = policies
+        .iter()
+        .filter(|p| p.id.as_ref() == "CKV_K8S_147" && p.framework == Some(Framework::Kubernetes))
+        .cloned()
+        .collect();
+    assert_eq!(k8s_policies.len(), 1);
+
+    let status = |command: &[&str]| {
+        let yaml = format!(
+            r#"
+apiVersion: v1
+kind: Pod
+metadata:
+  name: app
+  namespace: kube-system
+spec:
+  containers:
+    - name: app
+      image: control:1
+      command:
+{}
+"#,
+            command
+                .iter()
+                .map(|item| format!("        - \"{item}\""))
+                .collect::<Vec<_>>()
+                .join("\n")
+        );
+        let output = rustmaninoff_parser_k8s::parse_file(Path::new("fixture.yaml"), &yaml);
+        assert!(output.diagnostics.is_empty());
+        let findings = rustmaninoff_engine::evaluate(&output.resources, &k8s_policies);
+        findings
+            .iter()
+            .find(|f| f.check_id.as_ref() == "CKV_K8S_147")
+            .map(|f| f.status)
+            .unwrap_or_else(|| panic!("no CKV_K8S_147 finding"))
+    };
+
+    let init_status = |command: &[&str]| {
+        let yaml = format!(
+            r#"
+apiVersion: v1
+kind: Pod
+metadata:
+  name: app
+  namespace: kube-system
+spec:
+  initContainers:
+    - name: init
+      image: control:1
+      command:
+{}
+  containers:
+    - name: app
+      image: nginx:1
+"#,
+            command
+                .iter()
+                .map(|item| format!("        - \"{item}\""))
+                .collect::<Vec<_>>()
+                .join("\n")
+        );
+        let output = rustmaninoff_parser_k8s::parse_file(Path::new("fixture.yaml"), &yaml);
+        assert!(output.diagnostics.is_empty());
+        let findings = rustmaninoff_engine::evaluate(&output.resources, &k8s_policies);
+        findings
+            .iter()
+            .find(|f| f.check_id.as_ref() == "CKV_K8S_147")
+            .map(|f| f.status)
+            .unwrap_or_else(|| panic!("no CKV_K8S_147 finding"))
+    };
+
+    assert_eq!(status(&["kubelet", "--event-qps=6"]), Status::Failed);
+    assert_eq!(status(&["kubelet", "--event-qps=10"]), Status::Failed);
+    assert_eq!(status(&["kubelet", "--event-qps=0"]), Status::Passed);
+    assert_eq!(status(&["kubelet", "--event-qps=5"]), Status::Passed);
+    assert_eq!(status(&["kubelet"]), Status::Passed);
+    assert_eq!(status(&["nginx", "--event-qps=100"]), Status::Passed);
+    assert_eq!(init_status(&["kubelet", "--event-qps=9"]), Status::Failed);
 }
 
 #[test]

@@ -48,6 +48,7 @@ pub enum Operator {
     Any,
     ImageTagPinned,
     CsvWithin,
+    FlagAtMost,
     Unique,
 }
 
@@ -88,6 +89,7 @@ impl Operator {
             "any" => Self::Any,
             "image_tag_pinned" => Self::ImageTagPinned,
             "csv_within" => Self::CsvWithin,
+            "flag_at_most" => Self::FlagAtMost,
             "unique" | "is_unique" => Self::Unique,
             _ => return None,
         })
@@ -104,6 +106,7 @@ impl Operator {
             | Self::NotEndingWith
             | Self::NotIntersects
             | Self::IsEmpty
+            | Self::FlagAtMost
             | Self::Unique => Missing::Pass,
             _ => Missing::Fail,
         }
@@ -559,6 +562,7 @@ fn leaf_matches(
         Operator::Any => !matches!(value, Value::Null | Value::Unknown { .. }),
         Operator::ImageTagPinned => image_tag_pinned(value),
         Operator::CsvWithin => csv_within(value, expected),
+        Operator::FlagAtMost => flag_at_most(value, expected),
         Operator::Unique | Operator::Exists | Operator::NotExists => false,
     }
 }
@@ -711,6 +715,73 @@ fn csv_within(value: &Value, expected: Option<&Value>) -> bool {
         }
     }
     true
+}
+
+fn flag_at_most(value: &Value, expected: Option<&Value>) -> bool {
+    let Some(config) = expected else {
+        return false;
+    };
+    let Some(when_item) = config.get("when_item").and_then(Value::as_str) else {
+        return false;
+    };
+    let Some(key) = config.get("key").and_then(Value::as_str) else {
+        return false;
+    };
+    let Some(max_f) = config.get("max").and_then(Value::as_f64) else {
+        return false;
+    };
+    let max = max_f as i64;
+    let items: Vec<&Value> = match unwrap_single(value) {
+        Value::Array(list) => list.iter().collect(),
+        other => vec![other],
+    };
+    let has_when = items
+        .iter()
+        .any(|item| item.as_str().map(|text| text == when_item).unwrap_or(false));
+    if !has_when {
+        return true;
+    }
+    for item in items {
+        let Some(text) = item.as_str() else {
+            continue;
+        };
+        let Some(eq_pos) = text.find('=') else {
+            continue;
+        };
+        let flag_key = &text[..eq_pos];
+        if flag_key != key {
+            continue;
+        }
+        let flag_value = text[eq_pos + 1..].trim();
+        let Some(int_value) = parse_flag_integer(flag_value) else {
+            continue;
+        };
+        if int_value > max {
+            return false;
+        }
+    }
+    true
+}
+
+fn parse_flag_integer(text: &str) -> Option<i64> {
+    let mut chars = text.chars().peekable();
+    let mut sign = 1i64;
+    if matches!(chars.peek(), Some('+') | Some('-')) {
+        sign = if chars.next()? == '-' { -1 } else { 1 };
+    }
+    let mut digits = String::new();
+    for ch in chars {
+        if ch.is_ascii_digit() {
+            digits.push(ch);
+        } else {
+            break;
+        }
+    }
+    if digits.is_empty() {
+        return None;
+    }
+    let value = digits.parse::<i64>().ok()?;
+    value.checked_mul(sign)
 }
 
 fn within(value: &Value, expected: Option<&Value>) -> bool {
