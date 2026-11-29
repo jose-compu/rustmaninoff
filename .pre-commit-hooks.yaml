@@ -1,7 +1,7 @@
 # Register with:
 #   repos:
 #     - repo: https://github.com/jose-compu/rustmaninoff
-#       rev: v0.6.10
+#       rev: v0.6.11
 #       hooks:
 #         - id: rustmaninoff
 #

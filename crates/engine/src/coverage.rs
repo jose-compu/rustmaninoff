@@ -696,3 +696,39 @@ fn csv_within_allow_list_after_equals() {
     });
     assert_eq!(status_of(allow, args_only), Status::Passed);
 }
+
+#[test]
+fn ckv_k8s_147_flag_at_most() {
+    let policy = r#"  cond_type: attribute
+  attribute: command
+  operator: flag_at_most
+  value:
+    when_item: kubelet
+    key: "--event-qps"
+    max: 5
+"#;
+    for (args, want_pass) in [
+        (vec!["kubelet", "--event-qps=6"], false),
+        (vec!["kubelet", "--event-qps=10"], false),
+        (vec!["kubelet", "--event-qps=08"], false),
+        (vec!["kubelet", "--event-qps=+6"], false),
+        (vec!["kubelet", "--event-qps=6=extra"], false),
+        (vec!["kubelet", "--event-qps=0"], true),
+        (vec!["kubelet", "--event-qps=5"], true),
+        (vec!["kubelet", "--event-qps=05"], true),
+        (vec!["kubelet", "--event-qps=+5"], true),
+        (vec!["kubelet", "--event-qps=-1"], true),
+        (vec!["kubelet"], true),
+        (vec!["nginx", "--event-qps=100"], true),
+        (vec!["kubelet", "--event-qps=foo"], true),
+        (vec!["kubelet", "--event-qps="], true),
+    ] {
+        let json = serde_json::json!({ "command": args });
+        let status = status_of(policy, json);
+        assert_eq!(
+            status == Status::Passed,
+            want_pass,
+            "args={args:?} status={status:?}"
+        );
+    }
+}

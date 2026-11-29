@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.11 — 2026-11-29
+
+- `CKV_K8S_147` fails a container whose command is `kubelet` and whose `--event-qps` integer is greater than 5. A value of 5 or less, a missing flag, and a command that is not `kubelet` still pass. The same rule applies to init containers.
+- Milestone **0.7.0** stays open (**9 of 12**). Built-in catalog is **548** checks. Kubernetes exact ids are **113/113 (100.0%)**. `CKV_K8S_34` is next (meaning divergence, not a missing id).
+
 ## 0.6.10 — 2026-11-28
 
 - `CKV_AWS_27` passes an SQS queue when `sqs_managed_sse_enabled` is true or `kms_master_key_id` is set. A queue with neither, or with managed SSE false and no KMS key, still fails. `AWS::SQS::Queue` uses the same rule for `SqsManagedSseEnabled` and `KmsMasterKeyId`.
