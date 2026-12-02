@@ -77,8 +77,19 @@
 
   <div class="wrap">
     <p class="kicker" style="margin-top:1.6rem;">Release notes</p>
-    <p class="note">See the repository <a href="https://github.com/jose-compu/rustmaninoff/blob/main/CHANGELOG.md">CHANGELOG.md</a> for 0.6.11.</p>
+    <p class="note">See the repository <a href="https://github.com/jose-compu/rustmaninoff/blob/main/CHANGELOG.md">CHANGELOG.md</a> for 0.6.12.</p>
 <h1 style="margin:0 0 1.2rem;letter-spacing:-0.03em;">Changelog</h1>
+
+    <article class="card">
+      <h2 style="margin-top:0;">0.6.12 — 2026-12-02</h2>
+      <h3>Changed</h3>
+      <ul>
+        <li><code>CKV_K8S_34</code> now matches Checkov (&ldquo;Ensure that Tiller (Helm v2) is not deployed&rdquo;). It fails a container whose image contains <code>tiller</code>, or a pod template labeled <code>app: helm</code> or <code>name: tiller</code>. Init containers are included.</li>
+        <li><code>CKV_K8S_35</code> now also fails a container that loads a secret through <code>envFrom.secretRef</code>, as Checkov does. That rule used to live under <code>CKV_K8S_34</code>.</li>
+        <li>Milestone <strong>0.7.0</strong> stays open (10 of 12). Catalog <strong>548</strong>. Kubernetes exact ids <strong>113/113 (100.0%)</strong> with no meaning divergence.</li>
+      </ul>
+      <p class="note"><a href="https://github.com/jose-compu/rustmaninoff/releases/tag/v0.6.12">GitHub release v0.6.12</a> · <a href="https://github.com/jose-compu/rustmaninoff/compare/v0.6.11...v0.6.12">Full changelog</a></p>
+    </article>
 
     <article class="card">
       <h2 style="margin-top:0;">0.6.11 — 2026-11-29</h2>
@@ -356,7 +367,7 @@
     </article>
 
     <footer class="footer">
-      <span>v0.6.11</span>
+      <span>v0.6.12</span>
       <a href="https://github.com/jose-compu/rustmaninoff">jose-compu/rustmaninoff</a>
       <a href="llms.txt">llms.txt</a>
       <span>Apache-2.0</span>
