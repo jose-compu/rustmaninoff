@@ -1,15 +1,17 @@
 # Rustmaninoff roadmap
 
-Current release: **0.6.11**. This file is the queue for daily releases. Tick a box in the same commit that ships the work.
+Current release: **0.6.11** (2026-11-29). Built-in catalog: **548** checks (Terraform 373, CloudFormation 51, Kubernetes 113, Docker 11). Kubernetes exact ids: **113/113**. Open milestone: **0.7.0** (9 of 12 boxes). Next work: `CKV_K8S_34`.
+
+This file is the queue for patch releases toward 1.0.0. Tick a box in the same commit that ships the work.
 
 Position, unchanged: Checkov-compatible CKV policies, one Rust binary, fast. Run it next to Trivy. Trivy keeps CVEs, image layers, and SBOMs. Rustmaninoff does not grow a vulnerability database ([#8](https://github.com/jose-compu/rustmaninoff/issues/8) is closed as out of scope).
 
-## How a day ships
+## How a patch ships
 
-1. If [Next patch](#next-patch) has an open box, take that box. Otherwise take the first unchecked box under the earliest open milestone.
-2. Ship it as the next **patch** (`0.5.2`, `0.5.3`, …). One box, one release.
+1. Take the first unchecked box under the earliest open milestone (today that is [0.7.0](#070--finish-the-pinned-kubernetes-attribute-pack)).
+2. Ship it as the next **patch** (`0.6.12`, `0.6.13`, …). One box, one release.
 3. Tick the box in this file in that same release.
-4. When every box in a milestone is ticked, the next release is the **minor** that closes it (`0.6.0`, then `0.7.0`, …). The minor is the close, not a second copy of the work.
+4. When every box in a milestone is ticked, the next release is the **minor** that closes it (`0.7.0`, then `0.8.0`, …). The minor is the close, not a second copy of the work.
 5. A patch may also take the first item in [Patch-level backlog](#patch-level-backlog) when the next milestone box is blocked on a missing fact (for example a Checkov id whose operator does not exist yet). Record the block in [docs/fidelity.md](docs/fidelity.md) and move on. Do not skip ahead to a later milestone.
 6. Do not tag `1.0.0` until every line in [1.0.0 exit criteria](#100-exit-criteria) is checked.
 7. A new framework, output format, or scan mode waits for its minor. Individual checks, fixes, false positives, speed, docs, and hardening stay on the patch train.
@@ -18,13 +20,13 @@ Position, unchanged: Checkov-compatible CKV policies, one Rust binary, fast. Run
 
 | Bump | When | Example |
 | --- | --- | --- |
-| Patch `0.x.Y` | A fix, a false positive, a speed or docs change, hardening, or one new check inside the open milestone. This is the default daily release. | `0.5.2` ships the CI benchmark |
+| Patch `0.x.Y` | A fix, a false positive, a speed or docs change, hardening, or one new check inside the open milestone. This is the default patch release. | `0.5.2` ships the CI benchmark |
 | Minor `0.X.0` | The open milestone's boxes are all ticked, or the release adds a framework, an output format, or a scan mode | `0.6.0` closes plan-scan hardening; `0.10.0` adds Helm |
 | `1.0.0` | The exit criteria below are all true | Stable CLI, stable library API, parity thresholds |
 
 Before 1.0, a minor may change library crate APIs. A patch may not. After 1.0, library breaks wait for `2.0.0`. CLI flags and the JSON, SARIF, and JUnit schemas follow the same rule once 1.0 ships.
 
-## Where 0.5.1 actually is
+## Current position (0.6.11)
 
 Do not re-schedule this work.
 
@@ -45,6 +47,7 @@ Do not re-schedule this work.
 | Release archives: `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `aarch64-apple-darwin`, `x86_64-apple-darwin` | `.github/workflows/release.yml` |
 | Opt-in `terraform_plan` on `terraform show -json` (planned values, child modules, data sources, `after_unknown` does not fail the process) | 0.5.0 ([#18](https://github.com/jose-compu/rustmaninoff/issues/18)) |
 | Terraform-marked sensitive plan values redacted to `(sensitive value)` before checks and reports | 0.5.1 |
+| Catalog **548**; Kubernetes exact ids **113/113**; `CKV_K8S_147` (`flag_at_most` for kubelet `--event-qps`) | 0.6.11 |
 
 548 checks break down as Terraform 373, CloudFormation 51, Kubernetes 113, Docker 11. Families: `CKV_AWS` 404 (Terraform and CloudFormation files together), `CKV_K8S` 113, `CKV_DOCKER` 11, `CKV2_AWS` 20.
 
@@ -60,7 +63,7 @@ The pinned catalog is `tools/checkov-ids/snapshot.json`, scraped from `bridgecre
 | `CKV_GCP_*` | 123 | 0 | none |
 | Other clouds in the same directory | 202 | 0 | none (see below) |
 
-The 36.2% row in [docs/fidelity.md](docs/fidelity.md) is labeled "terraform AWS resource checks". The denominator is all 928 Terraform resource ids. The AWS slice is 336 of 361. The other 202 ids with zero coverage are `CKV_ALI` 40, `CKV_YC` 24, `CKV_OCI` 22, `CKV_NCP` 22, `CKV_PAN` 14, `CKV_TC` 14, `CKV_GIT` 6, `CKV_LIN` 5, `CKV_GLB` 4, `CKV_OPENSTACK` 4, `CKV_DIO` 4, `CKV_OKTA` 1, plus 41 `CKV_K8S_*` ids that also appear in the Terraform resource tree (40 of those 41 already exist on the Kubernetes side). Those smaller clouds are not scheduled below.
+The coverage row in [docs/fidelity.md](docs/fidelity.md) is still labeled "terraform AWS resource checks", but the denominator is all 928 Terraform resource ids (341 / 928 = 36.7%). The AWS-only slice is 341 of 361. Splitting those two rows is the first box of [0.8.0](#080--close-the-20-missing-terraform-aws-resource-ids). The other 202 ids with zero coverage are `CKV_ALI` 40, `CKV_YC` 24, `CKV_OCI` 22, `CKV_NCP` 22, `CKV_PAN` 14, `CKV_TC` 14, `CKV_GIT` 6, `CKV_LIN` 5, `CKV_GLB` 4, `CKV_OPENSTACK` 4, `CKV_DIO` 4, `CKV_OKTA` 1, plus 41 `CKV_K8S_*` ids that also appear in the Terraform resource tree (40 of those 41 already exist on the Kubernetes side). Those smaller clouds are not scheduled below.
 
 Every snapshot Kubernetes id is present in the built-in pack. `CKV_K8S_34` is still a meaning divergence, not a missing id.
 
@@ -87,17 +90,35 @@ Known engine limits that later boxes depend on:
 
 ## Next patch
 
-Ship this before every milestone box, including the SARIF path fix in 0.6.0 ([#84](https://github.com/jose-compu/rustmaninoff/issues/84)). One patch. It does not close 0.17.0.
-
-- [x] Benchmark in CI with regression reporting ([#89](https://github.com/jose-compu/rustmaninoff/issues/89)). On every pull request and on pushes to `main`, build this commit and `main` on the same runner and scan fixed corpora: a large Terraform tree, Kubernetes, CloudFormation, Dockerfiles, and a Terraform plan JSON. Several iterations; report the median and the spread. Write the table (baseline, pull request, absolute delta, percent delta, peak memory when available) to the job summary and to one sticky pull request comment. Warn above 5% slower. Fail above 15% slower. Both limits are configuration. Keep `main`'s medians as a workflow artifact or on a data branch. An unexplained fail stays red.
+The CI benchmark box ([#89](https://github.com/jose-compu/rustmaninoff/issues/89)) shipped in 0.5.2 and stays required. The next patch takes the first open 0.7.0 box: `CKV_K8S_34`.
 
 ## Milestones
 
-Each box is one patch unless the text says it is the minor closer. The [next patch](#next-patch) is ahead of this list.
+Each box is one patch unless the text says it is the minor closer.
+
+| Milestone | Status at 0.6.11 | Blocks 1.0.0? |
+| --- | --- | --- |
+| [0.6.0](#060--plan-scans-and-sarif-that-match-the-ci-artifact) | Closed in 0.6.0 | Yes — shipped |
+| [0.7.0](#070--finish-the-pinned-kubernetes-attribute-pack) | Open, 9 of 12 | Yes |
+| [0.8.0](#080--close-the-20-missing-terraform-aws-resource-ids) | Open; 5 of 20 missing AWS ids shipped early in 0.5.2 | Yes |
+| [0.9.0](#090--local-modules-count-and-for_each) | Not started ([#17](https://github.com/jose-compu/rustmaninoff/issues/17), [#19](https://github.com/jose-compu/rustmaninoff/issues/19)) | Yes |
+| [0.10.0](#0100--helm-then-kustomize) | Not started ([#3](https://github.com/jose-compu/rustmaninoff/issues/3)) | Yes |
+| [0.11.0](#0110--baselines-and-the-rest-of-the-config-file) | Not started ([#58](https://github.com/jose-compu/rustmaninoff/issues/58)) | Yes |
+| [0.12.0](#0120--cloudformation-with-a-denominator) | Not started | Only the denominator and id-scheme note |
+| [0.13.0](#0130--graph-checks-with-a-published-count) | Not started ([#1](https://github.com/jose-compu/rustmaninoff/issues/1)) | Only the published count; plan-path `CKV2` already runs |
+| [0.14.0](#0140--output-schemas-plus-two-more-formats) | Not started | Only JSON / SARIF / JUnit goldens |
+| [0.15.0](#0150--terraform-azure-starter-pack) | Not started | No |
+| [0.16.0](#0160--terraform-gcp-starter-pack) | Not started | No |
+| [0.17.0](#0170--speed-on-a-large-repository) | Not started; CI gate already shipped in 0.5.2 | The CI gate is already required; the larger corpus is not |
+| [0.18.0](#0180--library-api-and-msrv) | Not started | Yes |
+| [0.19.0](#0190--docs-security-policy-and-the-project-site) | Not started (duplicate `## Refresh` heading is already gone) | Yes |
+| [0.20.0](#0200--windows-and-extra-packages) | Not started | Only that ACTION.md and `release.yml` agree |
+| [0.21.0](#0210--narrow-secret-patterns-in-iac-files) | Not started ([#7](https://github.com/jose-compu/rustmaninoff/issues/7)) | No |
+| [0.22.0](#0220--compliance-filters-over-checks-we-already-have) | Not started ([#10](https://github.com/jose-compu/rustmaninoff/issues/10)) | No |
 
 ### 0.6.0 — Plan scans and SARIF that match the CI artifact
 
-Goal: a plan scan reports resources that the plan is creating or updating, graph checks run when the plan still shows the relationship, and GitHub code scanning can open the file. Sensitive redaction stays as 0.5.1 left it. Required for 1.0.
+Goal: a plan scan reports resources that the plan is creating or updating, graph checks run when the plan still shows the relationship, and GitHub code scanning can open the file. Sensitive redaction stays as 0.5.1 left it. Required for 1.0. **Closed in 0.6.0.**
 
 - [x] SARIF locations are relative to the scan root, with forward slashes and `uriBaseId` `%SRCROOT%`. The message stays the check name. Set `informationUri` to `https://github.com/jose-compu/rustmaninoff`. Fixture: an absolute path under the scan root ([#84](https://github.com/jose-compu/rustmaninoff/issues/84)). Shipped in 0.5.3.
 - [x] `terraform_plan` reads attributes from `resource_changes[].change.after`. Default actions are `create` and `update` (including replace). Skip `no-op`, `read`, and pure `delete`. `--plan-scope all` keeps today's whole-state behavior. Unknown leaves stay unknown ([#80](https://github.com/jose-compu/rustmaninoff/issues/80)). Shipped in 0.5.4.
@@ -123,11 +144,11 @@ Goal: every id in the Kubernetes snapshot is implemented, or fidelity.md records
 - [ ] Regenerate `docs/fidelity.md`. Kubernetes shows 100%, or 100% of the ids that remain after documented divergences. Checkov-compare stays green.
 - [ ] Minor closer: the Kubernetes row meets that bar and Docker is still 11/11.
 
-### 0.8.0 — Close the 25 missing Terraform AWS resource ids
+### 0.8.0 — Close the 20 missing Terraform AWS resource ids
 
-Goal: each missing `CKV_AWS_*` resource id is either a real check with fixtures, or a row in fidelity.md that names the engine limit. Required for 1.0. The 36.2% label gets corrected first so later patches are aimed at the 25, not at Azure.
+Goal: each missing `CKV_AWS_*` resource id is either a real check with fixtures, or a row in fidelity.md that names the engine limit. Required for 1.0. The fidelity table still labels the 928-id directory as AWS; split that first so later patches are aimed at the 20, not at Azure.
 
-- [ ] Split the fidelity table: one row for the 928-id Terraform resource directory, one row for `CKV_AWS_*` (336/361). Same change in the README sentence that says "~36%".
+- [ ] Split the fidelity table: one row for the 928-id Terraform resource directory (341/928, 36.7%), one row for `CKV_AWS_*` (341/361). Align the README sentence with those two rows. The README already cites 36.7%; `docs/fidelity.md` still uses the single mislabeled row.
 - [x] `CKV_AWS_61`
 - [ ] `CKV_AWS_70`
 - [x] `CKV_AWS_93`
@@ -163,38 +184,38 @@ If a listed id cannot be expressed, document the missing operator in fidelity.md
 Goal: a child module and a static `count` / `for_each` fail the same CKV id as the expanded resource. No network on the default path. Required for 1.0.
 
 - [ ] Expand local module sources (`./` and `../`) into resources. Registry and git sources stay unloaded and produce a diagnostic ([#17](https://github.com/jose-compu/rustmaninoff/issues/17)).
-- [ ] Expand a static `count` into distinct resource addresses.
-- [ ] Expand a static `for_each` (list or map of literals) into distinct resource addresses.
-- [ ] When `count` or `for_each` is unknown, keep a single unknown resource and do not fail the process.
+- [ ] Expand a static `count` into distinct resource addresses ([#17](https://github.com/jose-compu/rustmaninoff/issues/17)).
+- [ ] Expand a static `for_each` (list or map of literals) into distinct resource addresses ([#17](https://github.com/jose-compu/rustmaninoff/issues/17)).
+- [ ] When `count` or `for_each` is unknown, keep a single unknown resource and do not fail the process ([#17](https://github.com/jose-compu/rustmaninoff/issues/17)).
 - [ ] Build graph edges from resolved interpolations that point at another resource in the same scan ([#19](https://github.com/jose-compu/rustmaninoff/issues/19)).
-- [ ] Fixture: a child module with an unencrypted volume fails `CKV_AWS_3` (or whichever id the in-tree check is), and the same file with the module directory missing is a diagnostic, not a crash.
+- [ ] Fixture: a child module with an unencrypted volume fails `CKV_AWS_3` (or whichever id the in-tree check is), and the same file with the module directory missing is a diagnostic, not a crash ([#17](https://github.com/jose-compu/rustmaninoff/issues/17)).
 - [ ] Minor closer: those fixtures pass and a scan still does not contact the Terraform registry.
 
 ### 0.10.0 — Helm, then Kustomize
 
-Goal: `--framework helm` renders a chart to Kubernetes resources and reuses `CKV_K8S_*`. `--framework kustomize` builds a local overlay the same way. Both are required for 1.0. The minor closes when both are done.
+Goal: `--framework helm` renders a chart to Kubernetes resources and reuses `CKV_K8S_*`. `--framework kustomize` builds a local overlay the same way. Both are required for 1.0. The minor closes when both are done. Tracked under [#3](https://github.com/jose-compu/rustmaninoff/issues/3). Open Helm false-positive issues to keep in mind when this lands: [#107](https://github.com/jose-compu/rustmaninoff/issues/107), [#108](https://github.com/jose-compu/rustmaninoff/issues/108).
 
 - [ ] `Framework::Helm` and `--framework helm`. `Chart.yaml` selects the chart. Missing `helm` on `PATH` is a diagnostic, not a crash ([#3](https://github.com/jose-compu/rustmaninoff/issues/3)).
-- [ ] `--helm-values` (repeatable) passed through to `helm template`. Default values file is used when present.
-- [ ] Refuse a chart install or repo update. Remote charts render only when the caller passes an explicit flag, and that flag stays off in CI examples.
-- [ ] Skip `CKV_K8S_21` (default namespace) on Helm-rendered resources, matching Checkov.
-- [ ] Fixture chart: rendered manifests and `helm template` output fail the same `CKV_K8S_*` ids.
-- [ ] `--framework kustomize`. `kustomization.yaml` is built with `kustomize` on `PATH`. Missing binary is a diagnostic. No remote base fetch unless a flag asks for it.
-- [ ] Fixture: a local kustomize overlay fails the same ids as the built YAML.
+- [ ] `--helm-values` (repeatable) passed through to `helm template`. Default values file is used when present ([#3](https://github.com/jose-compu/rustmaninoff/issues/3)).
+- [ ] Refuse a chart install or repo update. Remote charts render only when the caller passes an explicit flag, and that flag stays off in CI examples ([#3](https://github.com/jose-compu/rustmaninoff/issues/3)).
+- [ ] Skip `CKV_K8S_21` (default namespace) on Helm-rendered resources, matching Checkov ([#3](https://github.com/jose-compu/rustmaninoff/issues/3)).
+- [ ] Fixture chart: rendered manifests and `helm template` output fail the same `CKV_K8S_*` ids ([#3](https://github.com/jose-compu/rustmaninoff/issues/3)).
+- [ ] `--framework kustomize`. `kustomization.yaml` is built with `kustomize` on `PATH`. Missing binary is a diagnostic. No remote base fetch unless a flag asks for it ([#3](https://github.com/jose-compu/rustmaninoff/issues/3)).
+- [ ] Fixture: a local kustomize overlay fails the same ids as the built YAML ([#3](https://github.com/jose-compu/rustmaninoff/issues/3)).
 - [ ] Minor closer: both frameworks are accepted by the CLI and the Action `args` allowlist, and the default framework list is still Terraform, CloudFormation, Kubernetes, and Docker.
 
 ### 0.11.0 — Baselines and the rest of the config file
 
-Goal: an existing repo can adopt the scanner without failing on a recorded set of legacy findings. Inline skips and `--skip-check` stay as they are. Required for 1.0.
+Goal: an existing repo can adopt the scanner without failing on a recorded set of legacy findings. Inline skips and `--skip-check` stay as they are. Required for 1.0. Tracked under [#58](https://github.com/jose-compu/rustmaninoff/issues/58).
 
 - [ ] Baseline file format (YAML): one entry is check id plus resource address, plus the file path when the address is not unique ([#58](https://github.com/jose-compu/rustmaninoff/issues/58)).
-- [ ] `--baseline PATH` suppresses matching failures from the exit code.
-- [ ] `rustmaninoff baseline create` (or `scan --create-baseline`) writes that file from the current failures.
-- [ ] `.rustmaninoff.yaml` accepts `baseline`.
-- [ ] `--show-suppressed` prints suppressed failures. Default output omits them from the failure count and still returns exit 0 when nothing unsuppressed fails.
-- [ ] Fixture: exit 0 with the baseline, exit 1 after one entry is removed.
+- [ ] `--baseline PATH` suppresses matching failures from the exit code ([#58](https://github.com/jose-compu/rustmaninoff/issues/58)).
+- [ ] `rustmaninoff baseline create` (or `scan --create-baseline`) writes that file from the current failures ([#58](https://github.com/jose-compu/rustmaninoff/issues/58)).
+- [ ] `.rustmaninoff.yaml` accepts `baseline` ([#58](https://github.com/jose-compu/rustmaninoff/issues/58)).
+- [ ] `--show-suppressed` prints suppressed failures. Default output omits them from the failure count and still returns exit 0 when nothing unsuppressed fails ([#58](https://github.com/jose-compu/rustmaninoff/issues/58)).
+- [ ] Fixture: exit 0 with the baseline, exit 1 after one entry is removed ([#58](https://github.com/jose-compu/rustmaninoff/issues/58)).
 - [ ] Config keys for the flags that are CLI-only today: `checks`, `soft_fail`, `output`, `var_files`, `show_passed`. Document them next to the existing keys.
-- [ ] README section: generate a baseline, land the Action, delete entries over time.
+- [ ] README section: generate a baseline, land the Action, delete entries over time ([#58](https://github.com/jose-compu/rustmaninoff/issues/58)).
 - [ ] Minor closer: the fixture is in CI and the README section matches the flags.
 
 ### 0.12.0 — CloudFormation, with a denominator
@@ -208,11 +229,11 @@ Goal: publish how many Checkov CloudFormation attribute ids exist, then add or r
 
 ### 0.13.0 — Graph checks with a published count
 
-Goal: the snapshot includes Terraform graph checks, the four local `CKV2` names are aligned or documented, and exact `CKV2_AWS_*` coverage grows by one id per patch until 40 published ids exist or the scraped AWS graph set runs out. The 20 policies already in tree count toward 40 once their ids are published Checkov ids. Does not block 1.0 except where 0.6 already runs today's `CKV2` set on plans.
+Goal: the snapshot includes Terraform graph checks, the four local `CKV2` names are aligned or documented, and exact `CKV2_AWS_*` coverage grows by one id per patch until 40 published ids exist or the scraped AWS graph set runs out. The 20 policies already in tree count toward 40 once their ids are published Checkov ids. Does not block 1.0 except where 0.6 already runs today's `CKV2` set on plans. First-wave graph work lives under [#1](https://github.com/jose-compu/rustmaninoff/issues/1).
 
-- [ ] Scrape `checkov/terraform/checks/graph_checks/` (and the Kubernetes graph directory if it has ids) into the snapshot. Publish the count in fidelity.md.
-- [ ] Map `CKV2_AWS_IAM_POLICY_ATTACHMENT`, `CKV2_AWS_S3_BUCKET_LOGGING`, `CKV2_AWS_S3_BUCKET_PUBLIC_ACCESS`, and `CKV2_AWS_SECURITY_GROUP_INGRESS` onto published ids, or document them as local aliases and stop counting them in the overlap.
-- [ ] Reach 40 exact `CKV2_AWS_*` ids, one new id per patch, each with fixtures. Leave this box unchecked until the count is 40 or the scraped set is exhausted.
+- [ ] Scrape `checkov/terraform/checks/graph_checks/` (and the Kubernetes graph directory if it has ids) into the snapshot. Publish the count in fidelity.md ([#1](https://github.com/jose-compu/rustmaninoff/issues/1)).
+- [ ] Map `CKV2_AWS_IAM_POLICY_ATTACHMENT`, `CKV2_AWS_S3_BUCKET_LOGGING`, `CKV2_AWS_S3_BUCKET_PUBLIC_ACCESS`, and `CKV2_AWS_SECURITY_GROUP_INGRESS` onto published ids, or document them as local aliases and stop counting them in the overlap ([#1](https://github.com/jose-compu/rustmaninoff/issues/1)).
+- [ ] Reach 40 exact `CKV2_AWS_*` ids, one new id per patch, each with fixtures. Leave this box unchecked until the count is 40 or the scraped set is exhausted ([#1](https://github.com/jose-compu/rustmaninoff/issues/1)).
 - [ ] Minor closer: fidelity.md shows that count and the plan-scan path from 0.6 still runs the graph pass.
 
 ### 0.14.0 — Output schemas, plus two more formats
@@ -282,7 +303,7 @@ Same rule as Azure. The snapshot has no `CKV_GCP_5` or `CKV_GCP_19`; the list be
 
 ### 0.17.0 — Speed on a large repository
 
-Goal: widen the corpus after the CI regression job in [Next patch](#next-patch) ([#89](https://github.com/jose-compu/rustmaninoff/issues/89)) is already required. The README and the site cite the latest row in `benchmarks/history.json` (0.6.8 release binary, 43 ms median on 1,540 resources, 2026-11-26, Linux x86_64 runner). Older rows stay; new runs append and do not rewrite old rows. The CI gate itself is not this milestone. Does not block 1.0 beyond the exit-criteria line for that gate.
+Goal: widen the corpus after the CI regression job ([#89](https://github.com/jose-compu/rustmaninoff/issues/89)) is already required. The README and the site cite the latest row in `benchmarks/history.json` (0.6.8 release binary, 43 ms median on 1,540 resources, 2026-11-26, Linux x86_64 runner). Older rows stay; new runs append and do not rewrite old rows. The CI gate itself is not this milestone. Does not block 1.0 beyond the exit-criteria line for that gate.
 
 - [ ] Pin a second public repository (larger than `terraform-aws-modules/terraform-aws-s3-bucket@v4.1.2`) in `scripts/bench.sh`, with a commit SHA. The CI job may keep using the smaller pinned sample until this lands.
 - [ ] Record wall time and peak RSS for the synthetic corpus and that repository in `benchmarks/history.json`.
@@ -307,9 +328,9 @@ Goal: a new user can install, scan, suppress, and report a vulnerability without
 
 - [ ] `SECURITY.md`: where to report, which versions receive fixes (the latest 0.x minor, and 1.x once it exists), and a statement that the scanner does not phone home.
 - [ ] `CONTRIBUTING.md`: how to add one check (YAML, pass and fail fixtures, `python3 scripts/coverage_inventory.py`, `cargo test -p rustmaninoff`).
-- [ ] Remove the duplicated `## Refresh` heading in `docs/fidelity.md`.
+- [x] Remove the duplicated `## Refresh` heading in `docs/fidelity.md`. Already gone on `main` as of 0.6.11.
 - [ ] Example directory of one external policy under `examples/`, matching the dialect already listed in the README (operators, `missing: pass|fail|unknown`, `connection`). A file that does not parse fails the process with exit code 2 and the file path in the error.
-- [ ] Project site (`docs` branch) roadmap page matches this file's milestone list and does not list CVE scanning as a 1.0 goal.
+- [ ] Project site roadmap page matches this file's milestone list and does not list CVE scanning as a 1.0 goal. Canonical URL: [rustmaninoff.dev/roadmap.html](https://rustmaninoff.dev/roadmap.html) (also published on the `docs` branch). As of 0.6.11 the site still says 0.7.0's next boxes are `CKV_K8S_32` and `CKV_K8S_147`, and it still says 25 missing AWS ids.
 - [ ] Minor closer: those pages are linked from the README and from the site footer nav.
 
 ### 0.20.0 — Windows and extra packages
@@ -327,19 +348,19 @@ Goal: the release workflow, the Action, and the README name the same operating s
 
 Goal: opt-in detection of a fixed set of token shapes inside files the scanner already parses. This is [#7](https://github.com/jose-compu/rustmaninoff/issues/7). It is not a secrets product: no entropy scoring, no git history, no Trivy rule parity. Does not block 1.0. Schedule it only after 0.11 baselines exist, so a brownfield run can suppress the new findings.
 
-- [ ] `--framework secrets` off by default. Patterns: AWS access key id (`AKIA`), GitHub tokens, GitLab tokens, Slack tokens, PEM private keys, JWT shape, and `user:password@` URLs.
-- [ ] Findings go through the existing reporters. The matched secret is redacted in CLI, JSON, SARIF, and JUnit.
-- [ ] Honor inline skips and the baseline file.
-- [ ] Fixtures with planted tokens fail; a scan of the same fixture with the framework omitted does not report them.
+- [ ] `--framework secrets` off by default. Patterns: AWS access key id (`AKIA`), GitHub tokens, GitLab tokens, Slack tokens, PEM private keys, JWT shape, and `user:password@` URLs ([#7](https://github.com/jose-compu/rustmaninoff/issues/7)).
+- [ ] Findings go through the existing reporters. The matched secret is redacted in CLI, JSON, SARIF, and JUnit ([#7](https://github.com/jose-compu/rustmaninoff/issues/7)).
+- [ ] Honor inline skips and the baseline file ([#7](https://github.com/jose-compu/rustmaninoff/issues/7)).
+- [ ] Fixtures with planted tokens fail; a scan of the same fixture with the framework omitted does not report them ([#7](https://github.com/jose-compu/rustmaninoff/issues/7)).
 - [ ] Minor closer: the redaction fixture proves the raw token is absent from every output format.
 
 ### 0.22.0 — Compliance filters over checks we already have
 
 Goal: `--compliance` selects a named subset of implemented CKV ids. This is [#10](https://github.com/jose-compu/rustmaninoff/issues/10). Built-ins stay YAML. Rego is not part of this milestone. Does not block 1.0.
 
-- [ ] One map, CIS AWS foundations, from control id to CKV ids that exist in tree. Controls whose checks are missing are listed as unsupported in the command output, not silently passed.
-- [ ] `--compliance cis-aws` (name to be the map's id) intersects with `--check` / `--skip-check`.
-- [ ] Document the map and the unsupported controls.
+- [ ] One map, CIS AWS foundations, from control id to CKV ids that exist in tree. Controls whose checks are missing are listed as unsupported in the command output, not silently passed ([#10](https://github.com/jose-compu/rustmaninoff/issues/10)).
+- [ ] `--compliance cis-aws` (name to be the map's id) intersects with `--check` / `--skip-check` ([#10](https://github.com/jose-compu/rustmaninoff/issues/10)).
+- [ ] Document the map and the unsupported controls ([#10](https://github.com/jose-compu/rustmaninoff/issues/10)).
 - [ ] Minor closer: a fixture that fails only the checks in the map, and passes a resource that would fail a CKV id outside the map.
 
 ## 1.0.0 exit criteria
@@ -350,7 +371,7 @@ Tag `1.0.0` when every line below is true. Milestones marked as not blocking 1.0
 - [ ] Flags added on the way (baseline, plan scope, Helm values, compliance, secrets, new output names) are in the README and stay stable across 1.x patches.
 - [ ] JSON, SARIF 2.1.0, and JUnit goldens from 0.14 match on the 1.0 commit. SARIF locations are repo-relative (0.6).
 - [ ] `docs/semver.md` and `docs/msrv.md` exist. `rust-version` is set. CI compiles with that toolchain. The supported public function list is enforced.
-- [ ] Parity, measured by `scripts/coverage_inventory.py` against the snapshot committed on the 1.0 tag: Docker attribute ids 100%; Kubernetes attribute ids 100% after documented divergences are removed from the denominator; every `CKV_AWS_*` Terraform resource id from the 0.5.1 missing list is implemented or named as an exclusion; the fidelity table no longer calls the 928-id directory "AWS".
+- [ ] Parity, measured by `scripts/coverage_inventory.py` against the snapshot committed on the 1.0 tag: Docker attribute ids 100%; Kubernetes attribute ids 100% after documented divergences are removed from the denominator; every `CKV_AWS_*` Terraform resource id from the 0.6.11 missing list (20 ids) is implemented or named as an exclusion; the fidelity table no longer calls the 928-id directory "AWS".
 - [ ] Plan scan: create/update scope is the default, `--plan-scope all` remains, sensitive values stay redacted, and fidelity.md has the plan section from 0.6.
 - [ ] Local module expansion works with no network (0.9). Helm and Kustomize rendering work with no implicit remote fetch (0.10).
 - [ ] `--baseline` can hold a fixture repo at exit 0, and deleting an entry brings that finding back (0.11).
@@ -367,8 +388,10 @@ Any of these can ship on a day when the next milestone box is a one-check port t
 
 - [x] On the next version bump, clear the Cargo warnings in [#85](https://github.com/jose-compu/rustmaninoff/issues/85): drop unused workspace `readme` (keep the CLI readme), point workspace `homepage` at `https://jose-compu.github.io/rustmaninoff/`. Shipped in 0.5.4.
 - [ ] `CKV_K8S_95`: match Checkov's duration grammar, or narrow the fidelity note if the approximation is the intended behavior. One patch.
-- [ ] Each Checkov-compare disagreement: fix the check, or add one row to the divergence table. One disagreement per patch.
-- [ ] False positives reported against a published CKV id: one id per patch, with a fixture that used to fail and now passes.
+- [ ] Multi-document Kubernetes YAML: `end_line` for earlier documents must not extend to EOF ([#119](https://github.com/jose-compu/rustmaninoff/issues/119)).
+- [ ] Dockerfile discovery must not treat `Dockerfile.dockerignore` as a Dockerfile ([#113](https://github.com/jose-compu/rustmaninoff/issues/113)).
+- [ ] Each Checkov-compare disagreement: fix the check, or add one row to the divergence table. One disagreement per patch. Open reports today: [#107](https://github.com/jose-compu/rustmaninoff/issues/107), [#108](https://github.com/jose-compu/rustmaninoff/issues/108), [#109](https://github.com/jose-compu/rustmaninoff/issues/109), [#110](https://github.com/jose-compu/rustmaninoff/issues/110), [#111](https://github.com/jose-compu/rustmaninoff/issues/111), [#114](https://github.com/jose-compu/rustmaninoff/issues/114).
+- [ ] False positives reported against a published CKV id: one id per patch, with a fixture that used to fail and now passes. Same open set as the line above, plus any new report.
 - [ ] Speed: a CI benchmark failure (median more than 15% slower, [#89](https://github.com/jose-compu/rustmaninoff/issues/89)) is fixed in the next patch, or that same patch explains the regression and updates the threshold. Do not merge an unexplained fail.
 - [ ] Confirm the GitHub Marketplace listing still resolves for `jose-compu/rustmaninoff` and close [#33](https://github.com/jose-compu/rustmaninoff/issues/33) if the page is the current Action. The README already links it.
 - [ ] Launch notes ([#34](https://github.com/jose-compu/rustmaninoff/issues/34) and children [#35](https://github.com/jose-compu/rustmaninoff/issues/35)–[#39](https://github.com/jose-compu/rustmaninoff/issues/39), [#44](https://github.com/jose-compu/rustmaninoff/issues/44)–[#46](https://github.com/jose-compu/rustmaninoff/issues/46)) are writing and outreach. They are not version bumps. Do not cut a release only to post them.
@@ -388,6 +411,6 @@ Live Kubernetes cluster scanning stays deferred ([#9](https://github.com/jose-co
 
 ## Tracking
 
-- This file is the daily queue. GitHub epics: [#1](https://github.com/jose-compu/rustmaninoff/issues/1), [#2](https://github.com/jose-compu/rustmaninoff/issues/2), [#3](https://github.com/jose-compu/rustmaninoff/issues/3), [#11](https://github.com/jose-compu/rustmaninoff/issues/11).
+- This file is the patch queue. GitHub epics: [#1](https://github.com/jose-compu/rustmaninoff/issues/1), [#2](https://github.com/jose-compu/rustmaninoff/issues/2), [#3](https://github.com/jose-compu/rustmaninoff/issues/3), [#11](https://github.com/jose-compu/rustmaninoff/issues/11).
 - Fidelity numbers: [docs/fidelity.md](docs/fidelity.md). Regenerate with `python3 scripts/coverage_inventory.py -o docs/fidelity.md` after a snapshot refresh.
-- Site copy of the milestone list: [roadmap.html](https://jose-compu.github.io/rustmaninoff/roadmap.html) on the `docs` branch.
+- Site copy of the milestone list: [rustmaninoff.dev/roadmap.html](https://rustmaninoff.dev/roadmap.html) (source on the `docs` branch). After this file lands, that page still needs a follow-up so it no longer lists `CKV_K8S_32` / `CKV_K8S_147` as open or "25 missing" AWS ids.
