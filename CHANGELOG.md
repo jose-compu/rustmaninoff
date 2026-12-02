@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.12 — 2026-12-02
+
+- `CKV_K8S_34` now matches Checkov ("Ensure that Tiller (Helm v2) is not deployed"). It fails a container whose image contains `tiller`, or a pod template labeled `app: helm` or `name: tiller`. Workloads are judged by their pod-template labels, not their own. Init containers are included.
+- `CKV_K8S_35` now also fails a container that loads a secret through `envFrom.secretRef`, as Checkov does. That rule used to live under `CKV_K8S_34`; move any matching skip to `CKV_K8S_35`.
+- The Kubernetes parser exposes the pod-template metadata as `_pod_metadata` for policies.
+- `docs/fidelity.md` no longer lists `CKV_K8S_34` as a divergence. Built-in catalog is **548** checks. Kubernetes exact ids are **113/113**. Milestone **0.7.0** stays open (**10 of 12**).
+
 ## 0.6.11 — 2026-11-29
 
 - `CKV_K8S_147` fails a container whose command is `kubelet` and whose `--event-qps` integer is greater than 5. A value of 5 or less, a missing flag, and a command that is not `kubelet` still pass. The same rule applies to init containers.

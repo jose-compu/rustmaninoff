@@ -22,10 +22,6 @@ DIVERGENCES = [
         "CKV_K8S_1–7",
         "Checkov PSP-oriented ids; pod/workload equivalents live at CKV_K8S_16–20 / 23 / 28.",
     ),
-    (
-        "CKV_K8S_34",
-        "Checkov: Tiller not deployed. rustmaninoff: secrets via envFrom (closer to Checkov CKV_K8S_35 companion).",
-    ),
 ]
 
 

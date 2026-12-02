@@ -122,9 +122,13 @@ fn resource_from_object(
     }
     if let Some(pod_spec) = pod_spec(&kind, &attributes) {
         let containers = merged_containers(&pod_spec);
+        let pod_metadata = pod_metadata(&kind, &attributes);
         if let Value::Object(map) = &mut attributes {
             map.insert("_pod_spec".to_string(), pod_spec);
             map.insert("_containers".to_string(), containers);
+            if let Some(pod_metadata) = pod_metadata {
+                map.insert("_pod_metadata".to_string(), pod_metadata);
+            }
         }
     }
     let end_line = start_line + source[line_byte(source, start_line)..].lines().count();
@@ -141,19 +145,31 @@ fn resource_from_object(
     })
 }
 
-fn pod_spec(kind: &str, attributes: &Value) -> Option<Value> {
-    let path = match kind {
-        "Pod" => "spec",
+/// Path prefix of the pod template for a workload kind (`""` for a bare Pod).
+fn pod_template_prefix(kind: &str) -> Option<&'static str> {
+    match kind {
+        "Pod" => Some(""),
         "Deployment"
         | "StatefulSet"
         | "DaemonSet"
         | "Job"
         | "ReplicaSet"
-        | "ReplicationController" => "spec.template.spec",
-        "CronJob" => "spec.jobTemplate.spec.template.spec",
-        _ => return None,
-    };
-    lookup(attributes, path).values.first().copied().cloned()
+        | "ReplicationController" => Some("spec.template."),
+        "CronJob" => Some("spec.jobTemplate.spec.template."),
+        _ => None,
+    }
+}
+
+fn pod_spec(kind: &str, attributes: &Value) -> Option<Value> {
+    let path = format!("{}spec", pod_template_prefix(kind)?);
+    lookup(attributes, &path).values.first().copied().cloned()
+}
+
+/// Metadata of the pod template (the Pod's own metadata for a bare Pod).
+/// Checkov container checks read labels from here, not from the workload.
+fn pod_metadata(kind: &str, attributes: &Value) -> Option<Value> {
+    let path = format!("{}metadata", pod_template_prefix(kind)?);
+    lookup(attributes, &path).values.first().copied().cloned()
 }
 
 fn merged_containers(pod_spec: &Value) -> Value {
@@ -243,6 +259,44 @@ spec:
                 && edge.to.resource_type == "PersistentVolumeClaim"
                 && edge.to.name == "web-data"
         }));
+    }
+
+    #[test]
+    fn pod_metadata_comes_from_the_pod_template() {
+        let source = r#"
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels:
+    app: outer
+spec:
+  template:
+    metadata:
+      labels:
+        app: inner
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.25
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: solo
+  labels:
+    name: solo
+spec:
+  containers:
+    - name: web
+      image: nginx:1.25
+"#;
+        let output = parse_file(Path::new("meta.yaml"), source);
+        assert_eq!(output.resources.len(), 2);
+        let deployment = lookup(&output.resources[0].attributes, "_pod_metadata.labels.app");
+        assert_eq!(deployment.values[0], &Value::String("inner".into()));
+        let pod = lookup(&output.resources[1].attributes, "_pod_metadata.labels.name");
+        assert_eq!(pod.values[0], &Value::String("solo".into()));
     }
 
     #[test]

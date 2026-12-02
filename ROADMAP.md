@@ -1,6 +1,6 @@
 # Rustmaninoff roadmap
 
-Current release: **0.6.11** (2026-11-29). Built-in catalog: **548** checks (Terraform 373, CloudFormation 51, Kubernetes 113, Docker 11). Kubernetes exact ids: **113/113**. Open milestone: **0.7.0** (9 of 12 boxes). Next work: `CKV_K8S_34`.
+Current release: **0.6.12** (2026-12-02). Built-in catalog: **548** checks (Terraform 373, CloudFormation 51, Kubernetes 113, Docker 11). Kubernetes exact ids: **113/113**. Open milestone: **0.7.0** (10 of 12 boxes). Next work: regenerate `docs/fidelity.md` as the Kubernetes 100% claim.
 
 This file is the queue for patch releases toward 1.0.0. Tick a box in the same commit that ships the work.
 
@@ -26,7 +26,7 @@ Position, unchanged: Checkov-compatible CKV policies, one Rust binary, fast. Run
 
 Before 1.0, a minor may change library crate APIs. A patch may not. After 1.0, library breaks wait for `2.0.0`. CLI flags and the JSON, SARIF, and JUnit schemas follow the same rule once 1.0 ships.
 
-## Current position (0.6.11)
+## Current position (0.6.12)
 
 Do not re-schedule this work.
 
@@ -48,6 +48,7 @@ Do not re-schedule this work.
 | Opt-in `terraform_plan` on `terraform show -json` (planned values, child modules, data sources, `after_unknown` does not fail the process) | 0.5.0 ([#18](https://github.com/jose-compu/rustmaninoff/issues/18)) |
 | Terraform-marked sensitive plan values redacted to `(sensitive value)` before checks and reports | 0.5.1 |
 | Catalog **548**; Kubernetes exact ids **113/113**; `CKV_K8S_147` (`flag_at_most` for kubelet `--event-qps`) | 0.6.11 |
+| `CKV_K8S_34` matches Checkov's Tiller check; `envFrom` secrets move to `CKV_K8S_35`; `_pod_metadata` | 0.6.12 |
 
 548 checks break down as Terraform 373, CloudFormation 51, Kubernetes 113, Docker 11. Families: `CKV_AWS` 404 (Terraform and CloudFormation files together), `CKV_K8S` 113, `CKV_DOCKER` 11, `CKV2_AWS` 20.
 
@@ -65,7 +66,7 @@ The pinned catalog is `tools/checkov-ids/snapshot.json`, scraped from `bridgecre
 
 The coverage row in [docs/fidelity.md](docs/fidelity.md) is still labeled "terraform AWS resource checks", but the denominator is all 928 Terraform resource ids (341 / 928 = 36.7%). The AWS-only slice is 341 of 361. Splitting those two rows is the first box of [0.8.0](#080--close-the-20-missing-terraform-aws-resource-ids). The other 202 ids with zero coverage are `CKV_ALI` 40, `CKV_YC` 24, `CKV_OCI` 22, `CKV_NCP` 22, `CKV_PAN` 14, `CKV_TC` 14, `CKV_GIT` 6, `CKV_LIN` 5, `CKV_GLB` 4, `CKV_OPENSTACK` 4, `CKV_DIO` 4, `CKV_OKTA` 1, plus 41 `CKV_K8S_*` ids that also appear in the Terraform resource tree (40 of those 41 already exist on the Kubernetes side). Those smaller clouds are not scheduled below.
 
-Every snapshot Kubernetes id is present in the built-in pack. `CKV_K8S_34` is still a meaning divergence, not a missing id.
+Every snapshot Kubernetes id is present in the built-in pack, and none is a meaning divergence (`CKV_K8S_34` matches Checkov since 0.6.12).
 
 Terraform AWS resource ids still missing: `CKV_AWS_45`, `CKV_AWS_70`, `CKV_AWS_121`, `CKV_AWS_165`, `CKV_AWS_192`, `CKV_AWS_208`, `CKV_AWS_250`, `CKV_AWS_256`, `CKV_AWS_274`, `CKV_AWS_287`, `CKV_AWS_288`, `CKV_AWS_289`, `CKV_AWS_290`, `CKV_AWS_342`, `CKV_AWS_355`, `CKV_AWS_375`, `CKV_AWS_379`, `CKV_AWS_385`, `CKV_AWS_387`, `CKV_AWS_393`.
 
@@ -79,7 +80,7 @@ Known engine limits that later boxes depend on:
 
 - Quoted attribute paths can match dotted annotation names (shipped in 0.6.1). Map annotation walks for scalar entries shipped in 0.6.2 (`CKV_K8S_152`). `CKV_K8S_153` shipped in 0.6.3; `CKV_K8S_154` shipped in 0.6.4. Array `starting_with` and substring `contains` across command or args items shipped in 0.6.5. `csv_within` shipped in 0.6.6 for `CKV_K8S_105`; `CKV_K8S_151` shipped in 0.6.7 on `csv_within` (kubelet, same cipher list as `CKV_K8S_105`). `flag_at_most` shipped in 0.6.11 for `CKV_K8S_147`.
 - `CKV_K8S_95` is an approximation (a few exact `--request-timeout=` strings), not Checkov's duration grammar.
-- `CKV_K8S_34` does not mean what Checkov means (theirs is "Tiller is absent"; ours is secrets via `envFrom`).
+- `_pod_metadata` (pod-template metadata) shipped in 0.6.12 for `CKV_K8S_34`.
 - Default plan scans report resources the plan creates or updates (attributes from `change.after`); `--plan-scope all` keeps the whole `planned_values` walk ([#80](https://github.com/jose-compu/rustmaninoff/issues/80) shipped in 0.5.4).
 - Plan graph edges follow `depends_on` and address references, not resolved names that merely match ([#81](https://github.com/jose-compu/rustmaninoff/issues/81) shipped in 0.5.5).
 - SARIF relative paths and rule help links ship in 0.5.3 ([#84](https://github.com/jose-compu/rustmaninoff/issues/84)); GitHub Code Scanning can open matched files.
@@ -90,16 +91,16 @@ Known engine limits that later boxes depend on:
 
 ## Next patch
 
-The CI benchmark box ([#89](https://github.com/jose-compu/rustmaninoff/issues/89)) shipped in 0.5.2 and stays required. The next patch takes the first open 0.7.0 box: `CKV_K8S_34`.
+The CI benchmark box ([#89](https://github.com/jose-compu/rustmaninoff/issues/89)) shipped in 0.5.2 and stays required. The next patch takes the first open 0.7.0 box: regenerate `docs/fidelity.md` as the Kubernetes 100% claim.
 
 ## Milestones
 
 Each box is one patch unless the text says it is the minor closer.
 
-| Milestone | Status at 0.6.11 | Blocks 1.0.0? |
+| Milestone | Status at 0.6.12 | Blocks 1.0.0? |
 | --- | --- | --- |
 | [0.6.0](#060--plan-scans-and-sarif-that-match-the-ci-artifact) | Closed in 0.6.0 | Yes — shipped |
-| [0.7.0](#070--finish-the-pinned-kubernetes-attribute-pack) | Open, 9 of 12 | Yes |
+| [0.7.0](#070--finish-the-pinned-kubernetes-attribute-pack) | Open, 10 of 12 | Yes |
 | [0.8.0](#080--close-the-20-missing-terraform-aws-resource-ids) | Open; 5 of 20 missing AWS ids shipped early in 0.5.2 | Yes |
 | [0.9.0](#090--local-modules-count-and-for_each) | Not started ([#17](https://github.com/jose-compu/rustmaninoff/issues/17), [#19](https://github.com/jose-compu/rustmaninoff/issues/19)) | Yes |
 | [0.10.0](#0100--helm-then-kustomize) | Not started ([#3](https://github.com/jose-compu/rustmaninoff/issues/3)) | Yes |
@@ -140,7 +141,7 @@ Goal: every id in the Kubernetes snapshot is implemented, or fidelity.md records
 - [x] `CKV_K8S_151` with pass and fail fixtures. Shipped in 0.6.7.
 - [x] `CKV_K8S_32` with pass and fail fixtures. Shipped in 0.6.9.
 - [x] `CKV_K8S_147` with pass and fail fixtures. Shipped in 0.6.11.
-- [ ] `CKV_K8S_34`: either match Checkov's Tiller check, or keep the current meaning, give it the id Checkov uses for that meaning, and write the divergence into fidelity.md so the old id is not counted as coverage.
+- [x] `CKV_K8S_34`: either match Checkov's Tiller check, or keep the current meaning, give it the id Checkov uses for that meaning, and write the divergence into fidelity.md so the old id is not counted as coverage. Shipped in 0.6.12 (matches Checkov; the `envFrom` secret rule moved to `CKV_K8S_35`).
 - [ ] Regenerate `docs/fidelity.md`. Kubernetes shows 100%, or 100% of the ids that remain after documented divergences. Checkov-compare stays green.
 - [ ] Minor closer: the Kubernetes row meets that bar and Docker is still 11/11.
 
