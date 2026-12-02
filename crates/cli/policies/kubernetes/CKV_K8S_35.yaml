@@ -14,12 +14,17 @@ resource_types:
 - CronJob
 - ReplicaSet
 definition:
-  cond_type: no_element
-  attribute: _containers.env
-  where:
-    cond_type: attribute
-    attribute: valueFrom.secretKeyRef.name
-    operator: exists
+  and:
+  - cond_type: no_element
+    attribute: _containers.env
+    where:
+      cond_type: attribute
+      attribute: valueFrom.secretKeyRef.name
+      operator: exists
+  - cond_type: attribute
+    attribute: _containers.envFrom.secretRef
+    operator: not_exists
+    missing: pass
 fixtures:
   fail: "apiVersion: v1\nkind: Pod\nmetadata:\n  name: bad\n  namespace: prod\nspec:\n  containers:\n    - name: app\n   \
     \   image: nginx:1.25\n      env:\n        - name: TOKEN\n          valueFrom:\n            secretKeyRef:\n          \

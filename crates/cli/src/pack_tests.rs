@@ -127,6 +127,127 @@ fn assert_fixture(
     }
 }
 
+fn k8s_status(check_id: &str, yaml: &str) -> Status {
+    let policies = builtin_policies().expect("embedded policies");
+    let k8s_policies: Vec<_> = policies
+        .iter()
+        .filter(|p| p.id.as_ref() == check_id && p.framework == Some(Framework::Kubernetes))
+        .cloned()
+        .collect();
+    assert_eq!(k8s_policies.len(), 1);
+    let output = rustmaninoff_parser_k8s::parse_file(Path::new("fixture.yaml"), yaml);
+    assert!(output.diagnostics.is_empty());
+    let findings = rustmaninoff_engine::evaluate(&output.resources, &k8s_policies);
+    findings
+        .iter()
+        .find(|f| f.check_id.as_ref() == check_id)
+        .map(|f| f.status)
+        .unwrap_or_else(|| panic!("no {check_id} finding"))
+}
+
+#[test]
+fn ckv_k8s_34_tiller() {
+    let pod = |labels: &str, containers: &str| {
+        format!(
+            "apiVersion: v1\nkind: Pod\nmetadata:\n  name: app\n  namespace: kube-system\n{labels}spec:\n{containers}"
+        )
+    };
+    let app = "  containers:\n    - name: app\n      image: nginx:1.25\n";
+    let tiller =
+        "  containers:\n    - name: tiller\n      image: gcr.io/kubernetes-helm/tiller:v2.16.12\n";
+    let init_tiller = "  initContainers:\n    - name: init\n      image: ghcr.io/helm/tiller:v2\n  containers:\n    - name: app\n      image: nginx:1.25\n";
+
+    assert_eq!(k8s_status("CKV_K8S_34", &pod("", app)), Status::Passed);
+    assert_eq!(k8s_status("CKV_K8S_34", &pod("", tiller)), Status::Failed);
+    assert_eq!(
+        k8s_status("CKV_K8S_34", &pod("", init_tiller)),
+        Status::Failed
+    );
+    // Checkov's substring test is case-sensitive.
+    let upper = "  containers:\n    - name: app\n      image: example/TILLER:1\n";
+    assert_eq!(k8s_status("CKV_K8S_34", &pod("", upper)), Status::Passed);
+    assert_eq!(
+        k8s_status("CKV_K8S_34", &pod("  labels:\n    app: helm\n", app)),
+        Status::Failed
+    );
+    assert_eq!(
+        k8s_status("CKV_K8S_34", &pod("  labels:\n    name: tiller\n", app)),
+        Status::Failed
+    );
+    assert_eq!(
+        k8s_status(
+            "CKV_K8S_34",
+            &pod("  labels:\n    app: web\n    name: helm\n", app)
+        ),
+        Status::Passed
+    );
+
+    // Workloads: Checkov reads labels from the pod template, not the workload.
+    let deployment = |outer: &str, inner: &str| {
+        format!(
+            "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web\n{outer}spec:\n  template:\n    metadata:\n{inner}    spec:\n      containers:\n        - name: web\n          image: nginx:1.25\n"
+        )
+    };
+    assert_eq!(
+        k8s_status(
+            "CKV_K8S_34",
+            &deployment("", "      labels:\n        app: helm\n")
+        ),
+        Status::Failed
+    );
+    assert_eq!(
+        k8s_status(
+            "CKV_K8S_34",
+            &deployment(
+                "  labels:\n    app: helm\n",
+                "      labels:\n        app: web\n"
+            )
+        ),
+        Status::Passed
+    );
+    let cronjob = "apiVersion: batch/v1\nkind: CronJob\nmetadata:\n  name: job\nspec:\n  schedule: \"* * * * *\"\n  jobTemplate:\n    spec:\n      template:\n        metadata:\n          labels:\n            name: tiller\n        spec:\n          containers:\n            - name: job\n              image: busybox:1\n";
+    assert_eq!(k8s_status("CKV_K8S_34", cronjob), Status::Failed);
+}
+
+#[test]
+fn ckv_k8s_35_env_from_secret() {
+    let pod = |extra: &str| {
+        format!(
+            "apiVersion: v1\nkind: Pod\nmetadata:\n  name: app\n  namespace: prod\nspec:\n  containers:\n    - name: app\n      image: nginx:1.25\n{extra}"
+        )
+    };
+    assert_eq!(k8s_status("CKV_K8S_35", &pod("")), Status::Passed);
+    assert_eq!(
+        k8s_status(
+            "CKV_K8S_35",
+            &pod("      envFrom:\n        - secretRef:\n            name: app-secret\n")
+        ),
+        Status::Failed
+    );
+    assert_eq!(
+        k8s_status(
+            "CKV_K8S_35",
+            &pod("      envFrom:\n        - configMapRef:\n            name: app-config\n")
+        ),
+        Status::Passed
+    );
+    assert_eq!(
+        k8s_status(
+            "CKV_K8S_35",
+            &pod("      env:\n        - name: TOKEN\n          valueFrom:\n            secretKeyRef:\n              name: db\n              key: password\n")
+        ),
+        Status::Failed
+    );
+    // The envFrom secret no longer trips CKV_K8S_34.
+    assert_eq!(
+        k8s_status(
+            "CKV_K8S_34",
+            &pod("      envFrom:\n        - secretRef:\n            name: app-secret\n")
+        ),
+        Status::Passed
+    );
+}
+
 #[test]
 fn ckv_k8s_147_event_qps() {
     let policies = builtin_policies().expect("embedded policies");
