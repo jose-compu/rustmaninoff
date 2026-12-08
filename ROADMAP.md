@@ -1,6 +1,6 @@
 # Rustmaninoff roadmap
 
-Current release: **0.6.12** (2026-12-02). Built-in catalog: **548** checks (Terraform 373, CloudFormation 51, Kubernetes 113, Docker 11). Kubernetes exact ids: **113/113**. Open milestone: **0.7.0** (10 of 12 boxes). Next work: regenerate `docs/fidelity.md` as the Kubernetes 100% claim.
+Current release: **0.7.0** (2026-12-08). Built-in catalog: **548** checks (Terraform 373, CloudFormation 51, Kubernetes 113, Docker 11). Kubernetes exact ids: **113/113**. Milestone **0.7.0** is closed. Open milestone: **0.8.0**. Next work: split the Terraform fidelity row.
 
 This file is the queue for patch releases toward 1.0.0. Tick a box in the same commit that ships the work.
 
@@ -8,8 +8,8 @@ Position, unchanged: Checkov-compatible CKV policies, one Rust binary, fast. Run
 
 ## How a patch ships
 
-1. Take the first unchecked box under the earliest open milestone (today that is [0.7.0](#070--finish-the-pinned-kubernetes-attribute-pack)).
-2. Ship it as the next **patch** (`0.6.12`, `0.6.13`, …). One box, one release.
+1. Take the first unchecked box under the earliest open milestone (today that is [0.8.0](#080--close-the-20-missing-terraform-aws-resource-ids)).
+2. Ship it as the next **patch** (`0.7.1`, `0.7.2`, …). One box, one release.
 3. Tick the box in this file in that same release.
 4. When every box in a milestone is ticked, the next release is the **minor** that closes it (`0.7.0`, then `0.8.0`, …). The minor is the close, not a second copy of the work.
 5. A patch may also take the first item in [Patch-level backlog](#patch-level-backlog) when the next milestone box is blocked on a missing fact (for example a Checkov id whose operator does not exist yet). Record the block in [docs/fidelity.md](docs/fidelity.md) and move on. Do not skip ahead to a later milestone.
@@ -26,7 +26,7 @@ Position, unchanged: Checkov-compatible CKV policies, one Rust binary, fast. Run
 
 Before 1.0, a minor may change library crate APIs. A patch may not. After 1.0, library breaks wait for `2.0.0`. CLI flags and the JSON, SARIF, and JUnit schemas follow the same rule once 1.0 ships.
 
-## Current position (0.6.12)
+## Current position (0.7.0)
 
 Do not re-schedule this work.
 
@@ -49,6 +49,7 @@ Do not re-schedule this work.
 | Terraform-marked sensitive plan values redacted to `(sensitive value)` before checks and reports | 0.5.1 |
 | Catalog **548**; Kubernetes exact ids **113/113**; `CKV_K8S_147` (`flag_at_most` for kubelet `--event-qps`) | 0.6.11 |
 | `CKV_K8S_34` matches Checkov's Tiller check; `envFrom` secrets move to `CKV_K8S_35`; `_pod_metadata` | 0.6.12 |
+| Milestone 0.7.0 closed: `docs/fidelity.md` regenerated, Kubernetes 113/113 with no divergence, Docker 11/11 | 0.7.0 |
 
 548 checks break down as Terraform 373, CloudFormation 51, Kubernetes 113, Docker 11. Families: `CKV_AWS` 404 (Terraform and CloudFormation files together), `CKV_K8S` 113, `CKV_DOCKER` 11, `CKV2_AWS` 20.
 
@@ -66,7 +67,7 @@ The pinned catalog is `tools/checkov-ids/snapshot.json`, scraped from `bridgecre
 
 The coverage row in [docs/fidelity.md](docs/fidelity.md) is still labeled "terraform AWS resource checks", but the denominator is all 928 Terraform resource ids (341 / 928 = 36.7%). The AWS-only slice is 341 of 361. Splitting those two rows is the first box of [0.8.0](#080--close-the-20-missing-terraform-aws-resource-ids). The other 202 ids with zero coverage are `CKV_ALI` 40, `CKV_YC` 24, `CKV_OCI` 22, `CKV_NCP` 22, `CKV_PAN` 14, `CKV_TC` 14, `CKV_GIT` 6, `CKV_LIN` 5, `CKV_GLB` 4, `CKV_OPENSTACK` 4, `CKV_DIO` 4, `CKV_OKTA` 1, plus 41 `CKV_K8S_*` ids that also appear in the Terraform resource tree (40 of those 41 already exist on the Kubernetes side). Those smaller clouds are not scheduled below.
 
-Every snapshot Kubernetes id is present in the built-in pack, and none is a meaning divergence (`CKV_K8S_34` matches Checkov since 0.6.12).
+Every snapshot Kubernetes id is present in the built-in pack, and none is a meaning divergence (`CKV_K8S_34` matches Checkov since 0.6.12; the stale `CKV_K8S_1–7` row left fidelity.md in 0.7.0, since those are `PodSecurityPolicy` checks in Checkov too).
 
 Terraform AWS resource ids still missing: `CKV_AWS_45`, `CKV_AWS_70`, `CKV_AWS_121`, `CKV_AWS_165`, `CKV_AWS_192`, `CKV_AWS_208`, `CKV_AWS_250`, `CKV_AWS_256`, `CKV_AWS_274`, `CKV_AWS_287`, `CKV_AWS_288`, `CKV_AWS_289`, `CKV_AWS_290`, `CKV_AWS_342`, `CKV_AWS_355`, `CKV_AWS_375`, `CKV_AWS_379`, `CKV_AWS_385`, `CKV_AWS_387`, `CKV_AWS_393`.
 
@@ -91,16 +92,16 @@ Known engine limits that later boxes depend on:
 
 ## Next patch
 
-The CI benchmark box ([#89](https://github.com/jose-compu/rustmaninoff/issues/89)) shipped in 0.5.2 and stays required. The next patch takes the first open 0.7.0 box: regenerate `docs/fidelity.md` as the Kubernetes 100% claim.
+The CI benchmark box ([#89](https://github.com/jose-compu/rustmaninoff/issues/89)) shipped in 0.5.2 and stays required. Milestone 0.7.0 closed in 0.7.0. The next patch takes the first open 0.8.0 box: split the fidelity table into the 928-id Terraform resource row and the `CKV_AWS_*` row.
 
 ## Milestones
 
 Each box is one patch unless the text says it is the minor closer.
 
-| Milestone | Status at 0.6.12 | Blocks 1.0.0? |
+| Milestone | Status at 0.7.0 | Blocks 1.0.0? |
 | --- | --- | --- |
 | [0.6.0](#060--plan-scans-and-sarif-that-match-the-ci-artifact) | Closed in 0.6.0 | Yes — shipped |
-| [0.7.0](#070--finish-the-pinned-kubernetes-attribute-pack) | Open, 10 of 12 | Yes |
+| [0.7.0](#070--finish-the-pinned-kubernetes-attribute-pack) | Closed in 0.7.0 | Yes — shipped |
 | [0.8.0](#080--close-the-20-missing-terraform-aws-resource-ids) | Open; 5 of 20 missing AWS ids shipped early in 0.5.2 | Yes |
 | [0.9.0](#090--local-modules-count-and-for_each) | Not started ([#17](https://github.com/jose-compu/rustmaninoff/issues/17), [#19](https://github.com/jose-compu/rustmaninoff/issues/19)) | Yes |
 | [0.10.0](#0100--helm-then-kustomize) | Not started ([#3](https://github.com/jose-compu/rustmaninoff/issues/3)) | Yes |
@@ -130,7 +131,7 @@ Goal: a plan scan reports resources that the plan is creating or updating, graph
 
 ### 0.7.0 — Finish the pinned Kubernetes attribute pack
 
-Goal: every id in the Kubernetes snapshot is implemented, or fidelity.md records it as an intentional divergence and the coverage denominator drops that id. Docker stays at 11/11; do not add Docker checks that are not in the snapshot. Required for 1.0.
+Goal: every id in the Kubernetes snapshot is implemented, or fidelity.md records it as an intentional divergence and the coverage denominator drops that id. Docker stays at 11/11; do not add Docker checks that are not in the snapshot. Required for 1.0. **Closed in 0.7.0.**
 
 - [x] Attribute lookup accepts keys that contain dots, so annotation names can match. Shipped in 0.6.1.
 - [x] `CKV_K8S_152` with pass and fail fixtures. Shipped in 0.6.2.
@@ -142,8 +143,8 @@ Goal: every id in the Kubernetes snapshot is implemented, or fidelity.md records
 - [x] `CKV_K8S_32` with pass and fail fixtures. Shipped in 0.6.9.
 - [x] `CKV_K8S_147` with pass and fail fixtures. Shipped in 0.6.11.
 - [x] `CKV_K8S_34`: either match Checkov's Tiller check, or keep the current meaning, give it the id Checkov uses for that meaning, and write the divergence into fidelity.md so the old id is not counted as coverage. Shipped in 0.6.12 (matches Checkov; the `envFrom` secret rule moved to `CKV_K8S_35`).
-- [ ] Regenerate `docs/fidelity.md`. Kubernetes shows 100%, or 100% of the ids that remain after documented divergences. Checkov-compare stays green.
-- [ ] Minor closer: the Kubernetes row meets that bar and Docker is still 11/11.
+- [x] Regenerate `docs/fidelity.md`. Kubernetes shows 100%, or 100% of the ids that remain after documented divergences. Checkov-compare stays green. Shipped in 0.7.0 (113/113, no divergence).
+- [x] Minor closer: the Kubernetes row meets that bar and Docker is still 11/11. Shipped in 0.7.0.
 
 ### 0.8.0 — Close the 20 missing Terraform AWS resource ids
 
