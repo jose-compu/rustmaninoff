@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0 — 2026-12-08
+
+- Milestone **0.7.0** (finish the pinned Kubernetes attribute pack) is closed, 12 of 12.
+- `docs/fidelity.md` is regenerated. Kubernetes shows **113/113 (100.0%)** with no id dropped from the denominator. Docker stays **11/11**. Built-in catalog is **548** checks.
+- The `CKV_K8S_1–7` row is removed from the divergence table. Those ids are `PodSecurityPolicy` checks in Checkov and in Rustmaninoff, so they were never a divergence. A new "Kubernetes claim" section states the bar.
+- No check behavior changes. Workflow input examples now show `0.7.0`.
+
 ## 0.6.12 — 2026-12-02
 
 - `CKV_K8S_34` now matches Checkov ("Ensure that Tiller (Helm v2) is not deployed"). It fails a container whose image contains `tiller`, or a pod template labeled `app: helm` or `name: tiller`. Workloads are judged by their pod-template labels, not their own. Init containers are included.
