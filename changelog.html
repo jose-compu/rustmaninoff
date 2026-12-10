@@ -77,8 +77,20 @@
 
   <div class="wrap">
     <p class="kicker" style="margin-top:1.6rem;">Release notes</p>
-    <p class="note">See the repository <a href="https://github.com/jose-compu/rustmaninoff/blob/main/CHANGELOG.md">CHANGELOG.md</a> for 0.7.1.</p>
+    <p class="note">See the repository <a href="https://github.com/jose-compu/rustmaninoff/blob/main/CHANGELOG.md">CHANGELOG.md</a> for 0.7.2.</p>
 <h1 style="margin:0 0 1.2rem;letter-spacing:-0.03em;">Changelog</h1>
+
+    <article class="card">
+      <h2 style="margin-top:0;">0.7.2 — 2026-12-10</h2>
+      <h3>Changed</h3>
+      <ul>
+        <li>CI runs only the tests a change affects. <code>scripts/affected.py</code> maps changed files to crates and their dependents; Cargo files, workflows, fixtures, goldens and the Checkov snapshot force a full run.</li>
+        <li>A daily scheduled run executes the full suite when <code>main</code> changed since the last full run.</li>
+        <li>One release build is shared by checkov-compare, the dogfood scan and the benchmark, with Rust and Checkov caches, <code>cargo nextest</code>, and a single <code>ci-ok</code> gate. Every third-party action is pinned to a commit SHA.</li>
+        <li>No check behavior changes. Catalog stays at <strong>550</strong>.</li>
+      </ul>
+      <p class="note"><a href="https://github.com/jose-compu/rustmaninoff/releases/tag/v0.7.2">GitHub release v0.7.2</a> · <a href="https://github.com/jose-compu/rustmaninoff/compare/v0.7.1...v0.7.2">Full changelog</a></p>
+    </article>
 
     <article class="card">
       <h2 style="margin-top:0;">0.7.1 — 2026-12-10</h2>
@@ -390,7 +402,7 @@
     </article>
 
     <footer class="footer">
-      <span>v0.7.1</span>
+      <span>v0.7.2</span>
       <a href="https://github.com/jose-compu/rustmaninoff">jose-compu/rustmaninoff</a>
       <a href="llms.txt">llms.txt</a>
       <span>Apache-2.0</span>
