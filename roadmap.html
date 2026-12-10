@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Roadmap — Rustmaninoff</title>
-  <meta name="description" content="Rustmaninoff roadmap from 0.7.0 to 1.0: daily patch releases, Checkov parity, Kubernetes pack, Helm, baselines, and a stable CLI.">
+  <meta name="description" content="Rustmaninoff roadmap from 0.7.1 to 1.0: daily patch releases, Checkov parity, Kubernetes pack, Helm, baselines, and a stable CLI.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://jose-compu.github.io/rustmaninoff/roadmap.html">
   <link rel="alternate" type="text/plain" href="https://jose-compu.github.io/rustmaninoff/llms.txt" title="llms.txt">
@@ -40,10 +40,10 @@
   </header>
 
   <div class="wrap">
-    <p class="kicker" style="margin-top:1.6rem;">Daily releases from 0.7.0 to 1.0</p>
+    <p class="kicker" style="margin-top:1.6rem;">Daily releases from 0.7.1 to 1.0</p>
     <h1 style="margin:0 0 0.7rem;letter-spacing:-0.03em;">Roadmap</h1>
-    <p class="lede" style="margin-left:0;"><strong>0.7.0</strong> closes milestone 0.7.0: Kubernetes <strong>113/113</strong> with no meaning divergence, Docker <strong>11/11</strong>, catalog <strong>548</strong>. Milestone <strong>0.8.0</strong> is next: split the Terraform fidelity row, then the 20 missing AWS ids. Plan scan coverage remains in <a href="https://github.com/jose-compu/rustmaninoff/blob/main/docs/fidelity.md#plan-scan">docs/fidelity.md</a>. Checkboxes live in <a href="https://github.com/jose-compu/rustmaninoff/blob/main/ROADMAP.md">ROADMAP.md</a>.</p>
-    <p class="note"><strong>0.7.0 progress:</strong> <code>CKV_K8S_151</code> shipped in <strong>0.6.7</strong>. Next: <code>CKV_K8S_32</code>. Docker stays 100%. Helm, modules, and baselines remain on later milestones.</p>
+    <p class="lede" style="margin-left:0;"><strong>0.7.1</strong> reports attribute and graph checks apart: Docker attribute <strong>11/11</strong> but Docker graph <strong>2/17</strong>, Kubernetes attribute <strong>113/113</strong> but Kubernetes graph <strong>0/6</strong>, catalog <strong>550</strong>. Milestone 0.7.0 closed in <strong>0.7.0</strong>. Milestone <strong>0.8.0</strong> is next: the remaining Docker graph checks, the split of the Terraform fidelity row, then the 20 missing AWS ids. Plan scan coverage remains in <a href="https://github.com/jose-compu/rustmaninoff/blob/main/docs/fidelity.md#plan-scan">docs/fidelity.md</a>. Checkboxes live in <a href="https://github.com/jose-compu/rustmaninoff/blob/main/ROADMAP.md">ROADMAP.md</a>.</p>
+    <p class="note"><strong>0.7.0 progress:</strong> <code>CKV_K8S_151</code> shipped in <strong>0.6.7</strong>. Next: <code>CKV_K8S_32</code>. Docker attribute ids stay 100%. Helm, modules, and baselines remain on later milestones.</p>
     <p class="note">A patch (<code>0.x.Y</code>) is a fix, a false positive, speed, docs, hardening, or one new check. A minor (<code>0.X.0</code>) closes the open milestone or adds a framework, an output format, or a scan mode. No CVE database on any path.</p>
 
     <section class="section">
@@ -60,11 +60,11 @@
         </article>
         <article class="card">
           <h3>0.7.0 — Kubernetes attribute pack</h3>
-          <p><code>CKV_K8S_151</code> shipped in <strong>0.6.7</strong>. Still open: <code>CKV_K8S_32</code>, <code>CKV_K8S_147</code>, and the <code>CKV_K8S_34</code> divergence. Docker stays at 100%.</p>
+          <p><code>CKV_K8S_151</code> shipped in <strong>0.6.7</strong>. Still open: <code>CKV_K8S_32</code>, <code>CKV_K8S_147</code>, and the <code>CKV_K8S_34</code> divergence. Docker attribute ids stay at 100%.</p>
         </article>
         <article class="card">
-          <h3>0.8.0 — Remaining AWS resource ids</h3>
-          <p>The 25 missing <code>CKV_AWS_*</code> resource ids, including IAM policy-document checks <code>CKV_AWS_45</code> and <code>CKV_AWS_287</code>–<code>290</code>.</p>
+          <h3>0.8.0 — Remaining AWS resource ids and Docker graph checks</h3>
+          <p>The 25 missing <code>CKV_AWS_*</code> resource ids, including IAM policy-document checks <code>CKV_AWS_45</code> and <code>CKV_AWS_287</code>–<code>290</code>, and the 15 remaining Dockerfile graph checks (<code>CKV2_DOCKER_*</code>, 2 of 17 shipped in 0.7.1).</p>
         </article>
         <article class="card">
           <h3>0.9.0 — Modules, count, for_each</h3>
@@ -131,7 +131,7 @@
         <li>0.5.2 CLI flags and exit codes 0, 1, and 2 are unchanged. New flags are documented.</li>
         <li>JSON, SARIF 2.1.0, and JUnit have golden files. SARIF paths are relative to the scan root.</li>
         <li>Library semver and MSRV are written down, <code>rust-version</code> is set, and CI compiles with that toolchain.</li>
-        <li>Docker attribute ids stay at 100%. Kubernetes attribute ids reach 100% after documented divergences. The 25 missing AWS resource ids are implemented or named as exclusions.</li>
+        <li>Docker attribute ids stay at 100%, reported apart from the Docker graph ids, which are implemented or named as exclusions. Kubernetes attribute ids reach 100% after documented divergences. The 25 missing AWS resource ids are implemented or named as exclusions.</li>
         <li>Plan scans default to create and update, keep sensitive redaction, and expand local modules with no network. Helm and Kustomize render with no implicit remote fetch. <code>--baseline</code> can hold a fixture at exit 0.</li>
         <li><code>SECURITY.md</code> and <code>CONTRIBUTING.md</code> exist. <code>cargo test --workspace</code>, fmt, and clippy <code>-D warnings</code> are green. Every built-in policy still has pass and fail fixtures.</li>
         <li>The CI benchmark compares the 1.0 commit to <code>main</code> on the same runner. No unexplained regression over 15%. A result over 5% is a warning. ACTION.md and the release workflow list the same OS and architecture pairs.</li>
@@ -146,7 +146,7 @@
     </section>
 
     <footer class="footer">
-      <span>v0.7.0</span>
+      <span>v0.7.1</span>
       <a href="https://github.com/jose-compu/rustmaninoff">jose-compu/rustmaninoff</a>
       <a href="llms.txt">llms.txt</a>
       <span>Apache-2.0</span>

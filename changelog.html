@@ -77,15 +77,27 @@
 
   <div class="wrap">
     <p class="kicker" style="margin-top:1.6rem;">Release notes</p>
-    <p class="note">See the repository <a href="https://github.com/jose-compu/rustmaninoff/blob/main/CHANGELOG.md">CHANGELOG.md</a> for 0.7.0.</p>
+    <p class="note">See the repository <a href="https://github.com/jose-compu/rustmaninoff/blob/main/CHANGELOG.md">CHANGELOG.md</a> for 0.7.1.</p>
 <h1 style="margin:0 0 1.2rem;letter-spacing:-0.03em;">Changelog</h1>
+
+    <article class="card">
+      <h2 style="margin-top:0;">0.7.1 — 2026-12-10</h2>
+      <h3>Changed</h3>
+      <ul>
+        <li>The Docker parity claim is now honest. &ldquo;Docker 11/11&rdquo; counted only Checkov&rsquo;s attribute checks (<code>CKV_DOCKER_1</code>&ndash;<code>11</code>). Checkov also ships 17 Dockerfile graph checks (<code>CKV2_DOCKER_*</code>).</li>
+        <li><code>docs/fidelity.md</code> reports attribute and graph checks on separate rows: Docker graph <strong>2/17</strong>, Kubernetes graph <strong>0/6</strong>, Terraform graph <strong>16/196</strong>. Docker attribute stays <strong>11/11</strong> and Kubernetes attribute <strong>113/113</strong>.</li>
+        <li>New <code>CKV2_DOCKER_1</code> (a <code>RUN</code> that uses <code>sudo</code> fails) and <code>CKV2_DOCKER_2</code> (a <code>RUN</code> whose <code>curl</code> disables certificate validation fails). Catalog <strong>550</strong>.</li>
+        <li>The other 15 Docker graph checks are boxes in milestone 0.8.0.</li>
+      </ul>
+      <p class="note"><a href="https://github.com/jose-compu/rustmaninoff/releases/tag/v0.7.1">GitHub release v0.7.1</a> · <a href="https://github.com/jose-compu/rustmaninoff/compare/v0.7.0...v0.7.1">Full changelog</a></p>
+    </article>
 
     <article class="card">
       <h2 style="margin-top:0;">0.7.0 — 2026-12-08</h2>
       <h3>Changed</h3>
       <ul>
         <li>Milestone <strong>0.7.0</strong> (finish the pinned Kubernetes attribute pack) is closed, 12 of 12.</li>
-        <li><code>docs/fidelity.md</code> is regenerated: Kubernetes <strong>113/113 (100.0%)</strong> with no id dropped from the denominator and no meaning divergence. Docker stays <strong>11/11</strong>. Catalog <strong>548</strong>.</li>
+        <li><code>docs/fidelity.md</code> is regenerated: Kubernetes <strong>113/113 (100.0%)</strong> with no id dropped from the denominator and no meaning divergence. Docker attribute checks stay <strong>11/11</strong> (graph checks are counted separately since 0.7.1). Catalog <strong>548</strong>.</li>
         <li>The stale <code>CKV_K8S_1–7</code> divergence row is removed; those ids are <code>PodSecurityPolicy</code> checks in Checkov too. No check behavior changes.</li>
       </ul>
       <p class="note"><a href="https://github.com/jose-compu/rustmaninoff/releases/tag/v0.7.0">GitHub release v0.7.0</a> · <a href="https://github.com/jose-compu/rustmaninoff/compare/v0.6.12...v0.7.0">Full changelog</a></p>
@@ -378,7 +390,7 @@
     </article>
 
     <footer class="footer">
-      <span>v0.7.0</span>
+      <span>v0.7.1</span>
       <a href="https://github.com/jose-compu/rustmaninoff">jose-compu/rustmaninoff</a>
       <a href="llms.txt">llms.txt</a>
       <span>Apache-2.0</span>
