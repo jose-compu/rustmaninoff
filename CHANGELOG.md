@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.2 — 2026-12-10
+
+- CI runs only the tests a change affects. `scripts/affected.py` maps changed files to workspace crates and adds every crate that depends on them; `Cargo.toml`, `Cargo.lock`, `.github/`, `testdata/`, `tools/` (the Checkov snapshot), `benchmarks/` and any unmapped path force a full run. Doc-only changes run no Rust jobs.
+- A daily scheduled run executes the full suite, and skips when `main` has not changed since the last successful full run. `workflow_dispatch` always runs it.
+- `checkov-compare` and the dogfood scan moved into `ci.yml`. One release build is shared by checkov-compare, the scan and the benchmark; the benchmark reuses a cached `main` baseline binary instead of rebuilding it. Rust builds use `Swatinem/rust-cache`, tests use `cargo nextest`, and the Checkov virtualenv is cached.
+- New `ci-ok` job: the single gate, failing when any needed job failed or was cancelled. Pull requests cancel superseded runs, and branch pushes no longer duplicate the pull request run.
+- Every third-party action in the workflows is pinned to a commit SHA.
+- Opt-in pre-push hook: `git config core.hooksPath .githooks` runs the same affected selection locally.
+- No check behavior changes. Catalog stays at **550**.
+
 ## 0.7.1 — 2026-12-10
 
 - The Docker parity claim is now honest. The earlier "Docker 11/11" counted only Checkov's attribute checks (`CKV_DOCKER_1`–`11`). Checkov also ships 17 Dockerfile graph checks (`CKV2_DOCKER_*`). `docs/fidelity.md` now reports attribute and graph checks as separate rows: Docker graph **2/17**, Kubernetes graph **0/6**, Terraform graph **16/196**. Docker attribute stays **11/11** and Kubernetes attribute stays **113/113**.
