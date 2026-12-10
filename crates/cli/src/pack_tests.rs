@@ -15,8 +15,8 @@ fn builtin_pack_covers_at_least_160_policies_with_fixtures() {
     let policies = builtin_policies().expect("embedded policies");
     println!("builtin policies: {}", policies.len());
     assert!(
-        policies.len() >= 548,
-        "expected at least 548 builtin policies, found {}",
+        policies.len() >= 550,
+        "expected at least 550 builtin policies, found {}",
         policies.len()
     );
     for policy in &policies {
@@ -511,4 +511,119 @@ resource "aws_ebs_volume" "bad" {
     assert!(findings
         .iter()
         .all(|finding| finding.status != Status::Failed));
+}
+
+fn docker_status(check_id: &str, dockerfile: &str) -> Status {
+    let policies = builtin_policies().expect("embedded policies");
+    let docker_policies: Vec<_> = policies
+        .iter()
+        .filter(|p| p.id.as_ref() == check_id && p.framework == Some(Framework::Docker))
+        .cloned()
+        .collect();
+    assert_eq!(docker_policies.len(), 1);
+    let output = rustmaninoff_parser_docker::parse_file(Path::new("Dockerfile"), dockerfile);
+    assert!(output.diagnostics.is_empty());
+    let findings = rustmaninoff_engine::evaluate(&output.resources, &docker_policies);
+    findings
+        .iter()
+        .find(|f| f.check_id.as_ref() == check_id)
+        .map(|f| f.status)
+        .unwrap_or_else(|| panic!("no {check_id} finding"))
+}
+
+#[test]
+fn ckv2_docker_1_sudo() {
+    let df = |run: &str| format!("FROM ubuntu:24.04\n{run}\n");
+    assert_eq!(
+        docker_status("CKV2_DOCKER_1", &df("RUN apt-get update")),
+        Status::Passed
+    );
+    assert_eq!(
+        docker_status("CKV2_DOCKER_1", &df("RUN sudo apt-get update")),
+        Status::Failed
+    );
+    assert_eq!(
+        docker_status(
+            "CKV2_DOCKER_1",
+            &df("RUN apt-get update && sudo make install")
+        ),
+        Status::Failed
+    );
+    // A word that merely contains "sudo" is not sudo.
+    assert_eq!(
+        docker_status("CKV2_DOCKER_1", &df("RUN echo pseudo-sudoku")),
+        Status::Passed
+    );
+    // Any RUN that fails fails the file, whichever position it has.
+    assert_eq!(
+        docker_status("CKV2_DOCKER_1", &df("RUN echo ok\nRUN sudo id")),
+        Status::Failed
+    );
+    assert_eq!(
+        docker_status("CKV2_DOCKER_1", &df("RUN sudo id\nRUN echo ok")),
+        Status::Failed
+    );
+    // No RUN at all passes.
+    assert_eq!(
+        docker_status("CKV2_DOCKER_1", "FROM alpine:3.20\nUSER app\n"),
+        Status::Passed
+    );
+}
+
+#[test]
+fn ckv2_docker_2_curl_insecure() {
+    let df = |run: &str| format!("FROM alpine:3.20\n{run}\n");
+    assert_eq!(
+        docker_status("CKV2_DOCKER_2", &df("RUN curl -fsSL https://x.example/a")),
+        Status::Passed
+    );
+    assert_eq!(
+        docker_status("CKV2_DOCKER_2", &df("RUN curl -k https://x.example/a")),
+        Status::Failed
+    );
+    assert_eq!(
+        docker_status(
+            "CKV2_DOCKER_2",
+            &df("RUN curl --insecure https://x.example/a")
+        ),
+        Status::Failed
+    );
+    assert_eq!(
+        docker_status("CKV2_DOCKER_2", &df("RUN curl -fsSLk https://x.example/a")),
+        Status::Failed
+    );
+    // A long option that merely contains the letter k is not --insecure.
+    assert_eq!(
+        docker_status(
+            "CKV2_DOCKER_2",
+            &df("RUN curl --keepalive-time 5 https://x.example/a")
+        ),
+        Status::Passed
+    );
+    // The flag must belong to curl, before any pipe, ampersand or semicolon.
+    assert_eq!(
+        docker_status(
+            "CKV2_DOCKER_2",
+            &df("RUN curl https://x.example/a | tar -xk")
+        ),
+        Status::Passed
+    );
+    assert_eq!(
+        docker_status(
+            "CKV2_DOCKER_2",
+            &df("RUN echo ok\nRUN curl -k https://x.example/a")
+        ),
+        Status::Failed
+    );
+    assert_eq!(
+        docker_status(
+            "CKV2_DOCKER_2",
+            &df("RUN curl -k https://x.example/a\nRUN echo ok")
+        ),
+        Status::Failed
+    );
+    assert_eq!(
+        docker_status("CKV2_DOCKER_2", "FROM alpine:3.20\nUSER app\n"),
+        Status::Passed
+    );
 }
