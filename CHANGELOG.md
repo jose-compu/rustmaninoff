@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.1 — 2026-12-10
+
+- The Docker parity claim is now honest. The earlier "Docker 11/11" counted only Checkov's attribute checks (`CKV_DOCKER_1`–`11`). Checkov also ships 17 Dockerfile graph checks (`CKV2_DOCKER_*`). `docs/fidelity.md` now reports attribute and graph checks as separate rows: Docker graph **2/17**, Kubernetes graph **0/6**, Terraform graph **16/196**. Docker attribute stays **11/11** and Kubernetes attribute stays **113/113**.
+- `scripts/fetch_checkov_ids.py` scrapes the graph-check YAML into separate `docker_graph`, `kubernetes_graph` and `terraform_graph` buckets of `tools/checkov-ids/snapshot.json`. `--graph-only` adds them without refreshing the pinned attribute buckets.
+- New check `CKV2_DOCKER_1` ("Ensure that sudo isn't used"): a `RUN` that starts with `sudo ` or contains ` sudo ` fails.
+- New check `CKV2_DOCKER_2` ("Ensure that certificate validation isn't disabled with curl"): a `RUN` whose `curl` command carries `--insecure` or a short option group with `k` (before any pipe, ampersand or semicolon) fails. Line continuations are joined with a space.
+- Built-in catalog is **550** checks (Terraform 373, CloudFormation 51, Kubernetes 113, Docker 13). The remaining 15 `CKV2_DOCKER_*` ids are boxes in milestone 0.8.0.
+
 ## 0.7.0 — 2026-12-08
 
 - Milestone **0.7.0** (finish the pinned Kubernetes attribute pack) is closed, 12 of 12.

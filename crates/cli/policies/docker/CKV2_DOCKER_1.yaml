@@ -1,0 +1,30 @@
+metadata:
+  id: CKV2_DOCKER_1
+  name: Ensure that sudo isn't used
+  category: CONVENTION
+  severity: MEDIUM
+  framework: docker
+  guidelines: Matches Checkov graph check CKV2_DOCKER_1 (RunUsingSudo). A RUN instruction fails when its command contains " sudo " or starts with "sudo ". Line continuations are joined with a space. https://github.com/bridgecrewio/checkov
+resource_types:
+- dockerfile
+definition:
+  or:
+  - cond_type: attribute
+    attribute: RUN
+    operator: not_exists
+  - and:
+    - cond_type: attribute
+      attribute: RUN.command
+      operator: not_contains
+      value: ' sudo '
+    - cond_type: attribute
+      attribute: RUN.command
+      operator: not_starting_with
+      value: 'sudo '
+fixtures:
+  fail: |
+    FROM ubuntu:24.04
+    RUN sudo apt-get update
+  pass: |
+    FROM ubuntu:24.04
+    RUN apt-get update
