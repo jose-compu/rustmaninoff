@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag (e.g. v0.7.1)
+        description: Release tag (e.g. v0.7.2)
         required: true
 
 permissions:
@@ -27,7 +27,7 @@ jobs:
           fi
 
       - name: Checkout tap
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: jose-compu/homebrew-tap
           token: ${{ secrets.HOMEBREW_TAP_TOKEN }}

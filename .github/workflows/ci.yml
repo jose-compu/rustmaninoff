@@ -1,23 +1,196 @@
 name: ci
 
+# Pull requests, pushes to main and the merge queue run only the tests the
+# change affects (scripts/affected.py; global files force a full run).
+# The daily schedule runs the full suite, and skips when main has not changed
+# since the last successful full run. workflow_dispatch always runs it.
+# `ci-ok` is the single gate: it fails when any needed job failed or was cancelled.
+
 on:
-  push:
   pull_request:
+  push:
+    branches: [main]
+  merge_group:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  CHECKOV_VERSION: "3.3.21"
 
 jobs:
-  test:
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      full: ${{ steps.select.outputs.full }}
+      rust: ${{ steps.select.outputs.rust }}
+      python: ${{ steps.select.outputs.python }}
+      packages: ${{ steps.select.outputs.packages }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - name: Select tests
+        id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          MG_BASE: ${{ github.event.merge_group.base_sha }}
+        run: |
+          set -euo pipefail
+          case "$EVENT" in
+            schedule)
+              last=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?branch=main&status=success&per_page=50" \
+                --jq '[.workflow_runs[] | select(.event == "schedule" or .event == "workflow_dispatch")][0].head_sha // ""')
+              if [ "$last" = "$GITHUB_SHA" ]; then
+                echo "main unchanged since the last successful full run ($last); skipping"
+                printf 'full=false\nrust=false\npython=false\npackages=\n' >> "$GITHUB_OUTPUT"
+              else
+                python3 scripts/affected.py --full --format github
+              fi
+              ;;
+            workflow_dispatch)
+              python3 scripts/affected.py --full --format github ;;
+            pull_request)
+              python3 scripts/affected.py --base "$PR_BASE" --format github ;;
+            merge_group)
+              python3 scripts/affected.py --base "$MG_BASE" --format github ;;
+            push)
+              if [ -z "$PUSH_BEFORE" ] || [ "$PUSH_BEFORE" = "0000000000000000000000000000000000000000" ] \
+                || ! git cat-file -e "$PUSH_BEFORE^{commit}" 2>/dev/null; then
+                python3 scripts/affected.py --full --format github
+              else
+                python3 scripts/affected.py --base "$PUSH_BEFORE" --format github
+              fi
+              ;;
+          esac
+
+  rust:
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
+          toolchain: stable
           components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: debug
+          save-if: ${{ github.event_name != 'pull_request' }}
+      - uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457 # v2.90.19
+        with:
+          tool: cargo-nextest
       - run: cargo fmt --all -- --check
-      - run: cargo clippy --workspace --all-targets -- -D warnings
-      - run: python3 scripts/test_bench_ci_compare.py -v
-      - run: cargo test --workspace -- --nocapture
+      - run: cargo clippy ${{ needs.changes.outputs.packages }} --all-targets --locked -- -D warnings
+      - run: cargo nextest run ${{ needs.changes.outputs.packages }} --locked --profile ci
+
+  python:
+    needs: changes
+    if: needs.changes.outputs.python == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Script unit tests
+        run: for t in scripts/test_*.py; do python3 "$t" -v; done
+
+  build:
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: release
+          save-if: ${{ github.event_name != 'pull_request' }}
+      - run: cargo build --release -p rustmaninoff --locked
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: rustmaninoff-bin
+          path: target/release/rustmaninoff
+          retention-days: 3
+
+  checkov-compare:
+    needs: [changes, build]
+    if: needs.changes.outputs.rust == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: rustmaninoff-bin
+          path: bin
+      - id: py
+        run: echo "version=$(python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: venv
+        with:
+          path: .venv-checkov
+          key: checkov-${{ env.CHECKOV_VERSION }}-${{ runner.os }}-${{ runner.arch }}-py${{ steps.py.outputs.version }}
+      - name: Install Checkov
+        if: steps.venv.outputs.cache-hit != 'true'
+        run: |
+          python3 -m venv .venv-checkov
+          .venv-checkov/bin/pip install --quiet "checkov==${CHECKOV_VERSION}"
+      - name: Compare failed CKV ids
+        run: |
+          chmod +x bin/rustmaninoff
+          export PATH="${{ github.workspace }}/.venv-checkov/bin:$PATH"
+          command -v checkov
+          RUSTMANINOFF_BIN="${{ github.workspace }}/bin/rustmaninoff" python3 scripts/compare_checkov.py
+
+  scan:
+    # Eat our own dog food: scan this repo with the CLI built from the same commit.
+    needs: [changes, build]
+    if: needs.changes.outputs.rust == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: rustmaninoff-bin
+          path: bin
+      - name: Rustmaninoff IaC scan
+        run: |
+          chmod +x bin/rustmaninoff
+          ./bin/rustmaninoff scan . \
+            --fail-on HIGH \
+            --output sarif \
+            --sarif-file rustmaninoff.sarif \
+            --soft-fail \
+            --compact
+      - name: Upload SARIF
+        uses: github/codeql-action/upload-sarif@bd1677e6543e453c6fa94c1e3b3227af5a7d69d6 # v3.39.6
+        if: always() && hashFiles('rustmaninoff.sarif') != '' && github.event_name != 'merge_group'
+        with:
+          sarif_file: rustmaninoff.sarif
+          category: rustmaninoff
 
   benchmark:
+    needs: [changes, build]
+    if: needs.changes.outputs.rust == 'true' && (github.event_name == 'pull_request' || github.event_name == 'push')
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -25,47 +198,68 @@ jobs:
     env:
       BENCH_RUNS: "3"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
-      - uses: dtolnay/rust-toolchain@stable
-      - name: Build candidate binary
-        run: cargo build --release -p rustmaninoff --locked
-      - name: Build main baseline binary
-        id: baseline
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: rustmaninoff-bin
+          path: bin
+      - run: chmod +x bin/rustmaninoff
+      # The main baseline binary is cached by commit when main is benchmarked,
+      # so a pull request only builds it when that cache is missing.
+      - name: Restore main baseline binary
+        id: base-cache
         if: github.event_name == 'pull_request'
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: baseline-bin/rustmaninoff
+          key: bench-bin-${{ github.event.pull_request.base.sha }}
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        if: github.event_name == 'pull_request' && steps.base-cache.outputs.cache-hit != 'true'
+        with:
+          toolchain: stable
+      - name: Build main baseline binary
+        if: github.event_name == 'pull_request' && steps.base-cache.outputs.cache-hit != 'true'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          git worktree add ../rustmaninoff-main origin/main
+          git worktree add ../rustmaninoff-main "$BASE_SHA"
           cargo build --release -p rustmaninoff --locked --manifest-path ../rustmaninoff-main/Cargo.toml
-          echo "bin=${{ github.workspace }}/../rustmaninoff-main/target/release/rustmaninoff" >> "$GITHUB_OUTPUT"
+          mkdir -p baseline-bin
+          cp ../rustmaninoff-main/target/release/rustmaninoff baseline-bin/rustmaninoff
       - name: Compare PR against main
         if: github.event_name == 'pull_request'
-        id: compare
-        env:
-          CANDIDATE_BIN: ${{ github.workspace }}/target/release/rustmaninoff
-          BASELINE_BIN: ${{ steps.baseline.outputs.bin }}
         run: |
           python3 scripts/bench_ci_compare.py \
-            --baseline-bin "$BASELINE_BIN" \
-            --candidate-bin "$CANDIDATE_BIN" \
+            --baseline-bin baseline-bin/rustmaninoff \
+            --candidate-bin bin/rustmaninoff \
             --summary-out bench-summary.md \
             --json-out bench-results.json \
             --markdown-out bench-comment.md
       - name: Record main baseline
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push'
         run: |
           python3 scripts/bench_ci_compare.py \
             --record-main \
-            --candidate-bin target/release/rustmaninoff \
+            --candidate-bin bin/rustmaninoff \
             --commit "${{ github.sha }}" \
             --json-out bench-main.json \
             --summary-out bench-summary.md
+          mkdir -p baseline-bin
+          cp bin/rustmaninoff baseline-bin/rustmaninoff
+      - name: Save main baseline binary
+        if: github.event_name == 'push'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: baseline-bin/rustmaninoff
+          key: bench-bin-${{ github.sha }}
       - name: Job summary
         if: always() && hashFiles('bench-summary.md') != ''
         run: cat bench-summary.md >> "$GITHUB_STEP_SUMMARY"
       - name: Upload main benchmark artifact
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: actions/upload-artifact@v4
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: benchmark-main-${{ github.sha }}
           path: bench-main.json
@@ -73,7 +267,7 @@ jobs:
       - name: Update sticky PR comment
         if: github.event_name == 'pull_request' && hashFiles('bench-comment.md') != ''
         continue-on-error: true
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
         with:
           script: |
             const fs = require('fs');
@@ -98,3 +292,16 @@ jobs:
             } else {
               await github.rest.issues.createComment({ owner, repo, issue_number, body });
             }
+
+  ci-ok:
+    # The one check to require in branch protection.
+    if: always()
+    needs: [changes, rust, python, build, checkov-compare, scan, benchmark]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail if any needed job failed or was cancelled
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: |
+          echo "needs: ${{ toJSON(needs.*.result) }}"
+          exit 1
+      - run: echo "ok (full=${{ needs.changes.outputs.full }}, packages=${{ needs.changes.outputs.packages }})"

@@ -1,6 +1,6 @@
 # Rustmaninoff roadmap
 
-Current release: **0.7.1** (2026-12-10). Built-in catalog: **550** checks (Terraform 373, CloudFormation 51, Kubernetes 113, Docker 13). Kubernetes attribute ids: **113/113** (graph checks 0/6). Docker attribute ids: **11/11** (graph checks 2/17). Milestone **0.7.0** is closed. Open milestone: **0.8.0**. Next work: split the Terraform fidelity row.
+Current release: **0.7.2** (2026-12-10). Built-in catalog: **550** checks (Terraform 373, CloudFormation 51, Kubernetes 113, Docker 13). Kubernetes attribute ids: **113/113** (graph checks 0/6). Docker attribute ids: **11/11** (graph checks 2/17). Milestone **0.7.0** is closed. Open milestone: **0.8.0**. Next work: split the Terraform fidelity row.
 
 This file is the queue for patch releases toward 1.0.0. Tick a box in the same commit that ships the work.
 
@@ -26,7 +26,7 @@ Position, unchanged: Checkov-compatible CKV policies, one Rust binary, fast. Run
 
 Before 1.0, a minor may change library crate APIs. A patch may not. After 1.0, library breaks wait for `2.0.0`. CLI flags and the JSON, SARIF, and JUnit schemas follow the same rule once 1.0 ships.
 
-## Current position (0.7.1)
+## Current position (0.7.2)
 
 Do not re-schedule this work.
 
@@ -51,6 +51,7 @@ Do not re-schedule this work.
 | `CKV_K8S_34` matches Checkov's Tiller check; `envFrom` secrets move to `CKV_K8S_35`; `_pod_metadata` | 0.6.12 |
 | Milestone 0.7.0 closed: `docs/fidelity.md` regenerated, Kubernetes attribute ids 113/113 with no divergence, Docker attribute ids 11/11 | 0.7.0 |
 | Fidelity table splits attribute and graph checks (Docker graph 2/17, Kubernetes graph 0/6, Terraform graph 16/196); `CKV2_DOCKER_1`, `CKV2_DOCKER_2` | 0.7.1 |
+| CI runs affected tests on pull requests and `main`, a daily full run, one `ci-ok` gate, SHA-pinned actions | 0.7.2 |
 
 550 checks break down as Terraform 373, CloudFormation 51, Kubernetes 113, Docker 13. Families: `CKV_AWS` 404 (Terraform and CloudFormation files together), `CKV_K8S` 113, `CKV_DOCKER` 11, `CKV2_AWS` 20, `CKV2_DOCKER` 2.
 
