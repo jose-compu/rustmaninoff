@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.7.3 — 2026-12-11
+
+- Ten new Dockerfile graph checks with Checkov's meaning. A `RUN` instruction fails when it:
+  - runs `wget` with `--no-check-certificate` (`CKV2_DOCKER_3`);
+  - runs `pip` or `pip3` with `--trusted-host` (`CKV2_DOCKER_4`);
+  - runs `apk` with `--allow-untrusted` (`CKV2_DOCKER_7`);
+  - runs `apt-get` with `--allow-unauthenticated` (`CKV2_DOCKER_8`) or `--force-yes` (`CKV2_DOCKER_11`);
+  - runs `dnf`, `tdnf` or `yum` with `--nogpgcheck` (`CKV2_DOCKER_9`);
+  - runs `rpm` with `--nodigest`, `--nosignature`, `--noverify` or `--nofiledigest` (`CKV2_DOCKER_10`);
+  - sets `strict-ssl` to false with `npm` or `yarn` (`CKV2_DOCKER_13`);
+  - sets `sslverify` to false with `yum-config-manager` or `dnf config-manager` (`CKV2_DOCKER_15`);
+  - runs `chpasswd` (`CKV2_DOCKER_17`).
+  Line continuations are joined with a space, so a flag on a continued line is seen.
+- `docs/fidelity.md`: Docker graph coverage is **12/17 (70.6%)**, up from 2/17. The remaining five (`CKV2_DOCKER_5`, `6`, `12`, `14`, `16`) read `ENV`/`ARG` values and stay on the roadmap. Docker attribute stays **11/11**.
+- Built-in catalog is **560** checks (Terraform 373, CloudFormation 51, Kubernetes 113, Docker 23). Existing Dockerfile scans can report new findings under these ids.
+
 ## 0.7.2 — 2026-12-10
 
 - CI runs only the tests a change affects. `scripts/affected.py` maps changed files to workspace crates and adds every crate that depends on them; `Cargo.toml`, `Cargo.lock`, `.github/`, `testdata/`, `tools/` (the Checkov snapshot), `benchmarks/` and any unmapped path force a full run. Doc-only changes run no Rust jobs.

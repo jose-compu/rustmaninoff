@@ -1,0 +1,25 @@
+metadata:
+  id: CKV2_DOCKER_13
+  name: "Ensure that certificate validation isn't disabled for npm or yarn by setting the option strict-ssl to false"
+  category: APPLICATION_SECURITY
+  severity: HIGH
+  framework: docker
+  guidelines: Matches Checkov graph check CKV2_DOCKER_13 (RunNpmConfigSetStrictSsl). A RUN instruction fails when it has an `npm` or `yarn` command that sets `strict-ssl` to false. Line continuations are joined with a space. https://github.com/bridgecrewio/checkov
+resource_types:
+- dockerfile
+definition:
+  or:
+  - cond_type: attribute
+    attribute: RUN
+    operator: not_exists
+  - cond_type: attribute
+    attribute: RUN.command
+    operator: not_regex_match
+    value: ".*(((npm)|(yarn))\\s+(c(onfig)?\\s+)?set\\s+((strict-ssl)|(\"strict-ssl\")|('strict-ssl'))((\\s+)|(=))((false)|(\"false\")|('false'))).*"
+fixtures:
+  fail: |
+    FROM alpine:3.20
+    RUN npm config set strict-ssl false
+  pass: |
+    FROM alpine:3.20
+    RUN npm config set strict-ssl true

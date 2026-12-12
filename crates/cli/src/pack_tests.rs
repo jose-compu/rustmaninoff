@@ -627,3 +627,132 @@ fn ckv2_docker_2_curl_insecure() {
         Status::Passed
     );
 }
+
+#[test]
+fn ckv2_docker_run_regex_checks() {
+    use Status::{Failed, Passed};
+    // (check id, RUN command, expected). Each case is checked alone and next to a clean RUN
+    // in both orders: any failing RUN fails the file, whatever its position.
+    let cases: &[(&str, &str, Status)] = &[
+        (
+            "CKV2_DOCKER_3",
+            "wget --no-check-certificate https://x.example/a",
+            Failed,
+        ),
+        ("CKV2_DOCKER_3", "wget https://x.example/a", Passed),
+        (
+            "CKV2_DOCKER_3",
+            "wget https://x.example/a | tar -x --no-check-certificate",
+            Passed,
+        ),
+        (
+            "CKV2_DOCKER_4",
+            "pip install --trusted-host pypi.example.com requests",
+            Failed,
+        ),
+        (
+            "CKV2_DOCKER_4",
+            "pip3 install --trusted-host pypi.example.com requests",
+            Failed,
+        ),
+        ("CKV2_DOCKER_4", "pip install requests", Passed),
+        (
+            "CKV2_DOCKER_7",
+            "apk add --allow-untrusted ./local.apk",
+            Failed,
+        ),
+        ("CKV2_DOCKER_7", "apk add curl", Passed),
+        (
+            "CKV2_DOCKER_8",
+            "apt-get install -y --allow-unauthenticated curl",
+            Failed,
+        ),
+        ("CKV2_DOCKER_8", "apt-get install -y curl", Passed),
+        ("CKV2_DOCKER_9", "yum install -y --nogpgcheck curl", Failed),
+        ("CKV2_DOCKER_9", "dnf install -y --nogpgcheck curl", Failed),
+        ("CKV2_DOCKER_9", "tdnf install -y --nogpgcheck curl", Failed),
+        ("CKV2_DOCKER_9", "yum install -y curl", Passed),
+        ("CKV2_DOCKER_10", "rpm -i --nosignature ./pkg.rpm", Failed),
+        ("CKV2_DOCKER_10", "rpm -i --nodigest ./pkg.rpm", Failed),
+        ("CKV2_DOCKER_10", "rpm -i --noverify ./pkg.rpm", Failed),
+        ("CKV2_DOCKER_10", "rpm -i --nofiledigest ./pkg.rpm", Failed),
+        ("CKV2_DOCKER_10", "rpm -i ./pkg.rpm", Passed),
+        ("CKV2_DOCKER_11", "apt-get install --force-yes curl", Failed),
+        ("CKV2_DOCKER_11", "apt-get install -y curl", Passed),
+        ("CKV2_DOCKER_13", "npm config set strict-ssl false", Failed),
+        ("CKV2_DOCKER_13", "npm set strict-ssl=false", Failed),
+        (
+            "CKV2_DOCKER_13",
+            "yarn config set \"strict-ssl\" false",
+            Failed,
+        ),
+        ("CKV2_DOCKER_13", "npm config set strict-ssl true", Passed),
+        (
+            "CKV2_DOCKER_15",
+            "yum-config-manager --save --setopt=sslverify=false",
+            Failed,
+        ),
+        (
+            "CKV2_DOCKER_15",
+            "dnf config-manager --save --setopt=SSLVerify=0",
+            Failed,
+        ),
+        (
+            "CKV2_DOCKER_15",
+            "yum-config-manager --save --setopt=repo.sslverify=no",
+            Failed,
+        ),
+        (
+            "CKV2_DOCKER_15",
+            "yum-config-manager --save --setopt=sslverify=true",
+            Passed,
+        ),
+        (
+            "CKV2_DOCKER_15",
+            "yum-config-manager --add-repo https://x.example/a.repo",
+            Passed,
+        ),
+        ("CKV2_DOCKER_17", "echo app:secret | chpasswd", Failed),
+        ("CKV2_DOCKER_17", "chpasswd < /tmp/users", Failed),
+        (
+            "CKV2_DOCKER_17",
+            "echo app:secret | chpasswd && true",
+            Failed,
+        ),
+        ("CKV2_DOCKER_17", "adduser -D app", Passed),
+        ("CKV2_DOCKER_17", "echo chpasswd-notes", Passed),
+    ];
+    for (id, run, expected) in cases {
+        let layouts = [
+            format!("FROM alpine:3.20\nRUN {run}\n"),
+            format!("FROM alpine:3.20\nRUN echo ok\nRUN {run}\n"),
+            format!("FROM alpine:3.20\nRUN {run}\nRUN echo ok\n"),
+        ];
+        for dockerfile in &layouts {
+            assert_eq!(
+                docker_status(id, dockerfile),
+                *expected,
+                "{id} on:\n{dockerfile}"
+            );
+        }
+    }
+    // No RUN at all passes every one of them.
+    for id in [
+        "CKV2_DOCKER_3",
+        "CKV2_DOCKER_4",
+        "CKV2_DOCKER_7",
+        "CKV2_DOCKER_8",
+        "CKV2_DOCKER_9",
+        "CKV2_DOCKER_10",
+        "CKV2_DOCKER_11",
+        "CKV2_DOCKER_13",
+        "CKV2_DOCKER_15",
+        "CKV2_DOCKER_17",
+    ] {
+        assert_eq!(
+            docker_status(id, "FROM alpine:3.20\nUSER app\n"),
+            Passed,
+            "{id}"
+        );
+    }
+}
