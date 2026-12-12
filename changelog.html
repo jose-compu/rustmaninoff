@@ -77,8 +77,19 @@
 
   <div class="wrap">
     <p class="kicker" style="margin-top:1.6rem;">Release notes</p>
-    <p class="note">See the repository <a href="https://github.com/jose-compu/rustmaninoff/blob/main/CHANGELOG.md">CHANGELOG.md</a> for 0.7.2.</p>
+    <p class="note">See the repository <a href="https://github.com/jose-compu/rustmaninoff/blob/main/CHANGELOG.md">CHANGELOG.md</a> for 0.7.3.</p>
 <h1 style="margin:0 0 1.2rem;letter-spacing:-0.03em;">Changelog</h1>
+
+    <article class="card">
+      <h2 style="margin-top:0;">0.7.3 — 2026-12-11</h2>
+      <h3>Changed</h3>
+      <ul>
+        <li>Ten new Dockerfile graph checks with Checkov&rsquo;s meaning. A <code>RUN</code> instruction fails when it turns off package or certificate validation: <code>CKV2_DOCKER_3</code> (wget), <code>4</code> (pip), <code>7</code> (apk), <code>8</code> and <code>11</code> (apt-get), <code>9</code> (dnf, tdnf, yum), <code>10</code> (rpm), <code>13</code> (npm, yarn) and <code>15</code> (yum-config-manager, dnf config-manager), or when it runs <code>chpasswd</code> (<code>CKV2_DOCKER_17</code>).</li>
+        <li>Docker graph coverage is <strong>12/17 (70.6%)</strong>, up from 2/17. The last five read <code>ENV</code>/<code>ARG</code> values and stay on the roadmap. Docker attribute stays <strong>11/11</strong>.</li>
+        <li>Catalog is <strong>560</strong> checks. Existing Dockerfile scans can report new findings under these ids.</li>
+      </ul>
+      <p class="note"><a href="https://github.com/jose-compu/rustmaninoff/releases/tag/v0.7.3">GitHub release v0.7.3</a> · <a href="https://github.com/jose-compu/rustmaninoff/compare/v0.7.2...v0.7.3">Full changelog</a></p>
+    </article>
 
     <article class="card">
       <h2 style="margin-top:0;">0.7.2 — 2026-12-10</h2>
@@ -402,7 +413,7 @@
     </article>
 
     <footer class="footer">
-      <span>v0.7.2</span>
+      <span>v0.7.3</span>
       <a href="https://github.com/jose-compu/rustmaninoff">jose-compu/rustmaninoff</a>
       <a href="llms.txt">llms.txt</a>
       <span>Apache-2.0</span>
