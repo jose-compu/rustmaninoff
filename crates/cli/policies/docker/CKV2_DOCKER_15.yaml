@@ -1,0 +1,25 @@
+metadata:
+  id: CKV2_DOCKER_15
+  name: "Ensure that the yum and dnf package managers are not configured to disable SSL certificate validation via the 'sslverify' configuration option"
+  category: APPLICATION_SECURITY
+  severity: HIGH
+  framework: docker
+  guidelines: Matches Checkov graph check CKV2_DOCKER_15 (RunYumConfigManagerSslVerify). A RUN instruction fails when it has a `yum-config-manager` or `dnf config-manager` command that sets `sslverify` to false. Line continuations are joined with a space. https://github.com/bridgecrewio/checkov
+resource_types:
+- dockerfile
+definition:
+  or:
+  - cond_type: attribute
+    attribute: RUN
+    operator: not_exists
+  - cond_type: attribute
+    attribute: RUN.command
+    operator: not_regex_match
+    value: "(?i).*(((yum)|(dnf))(\\s+|-)config-manager[^\\|&;]*\\s+--setopt=['\"]?([^=\\s]+\\.)?sslverify['\"]?=((0)|('0')|(\"0\")|(false)|('false')|(\"false\")|(no)|('no')|(\"no\"))['\"]?).*"
+fixtures:
+  fail: |
+    FROM alpine:3.20
+    RUN yum-config-manager --save --setopt=sslverify=false
+  pass: |
+    FROM alpine:3.20
+    RUN yum-config-manager --add-repo https://example.com/a.repo

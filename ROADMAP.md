@@ -1,6 +1,6 @@
 # Rustmaninoff roadmap
 
-Current release: **0.7.2** (2026-12-10). Built-in catalog: **550** checks (Terraform 373, CloudFormation 51, Kubernetes 113, Docker 13). Kubernetes attribute ids: **113/113** (graph checks 0/6). Docker attribute ids: **11/11** (graph checks 2/17). Milestone **0.7.0** is closed. Open milestone: **0.8.0**. Next work: split the Terraform fidelity row.
+Current release: **0.7.3** (2026-12-11). Built-in catalog: **560** checks (Terraform 373, CloudFormation 51, Kubernetes 113, Docker 23). Kubernetes attribute ids: **113/113** (graph checks 0/6). Docker attribute ids: **11/11** (graph checks 12/17). Milestone **0.7.0** is closed. Open milestone: **0.8.0**. Next work: split the Terraform fidelity row.
 
 This file is the queue for patch releases toward 1.0.0. Tick a box in the same commit that ships the work.
 
@@ -26,7 +26,7 @@ Position, unchanged: Checkov-compatible CKV policies, one Rust binary, fast. Run
 
 Before 1.0, a minor may change library crate APIs. A patch may not. After 1.0, library breaks wait for `2.0.0`. CLI flags and the JSON, SARIF, and JUnit schemas follow the same rule once 1.0 ships.
 
-## Current position (0.7.2)
+## Current position (0.7.3)
 
 Do not re-schedule this work.
 
@@ -52,15 +52,16 @@ Do not re-schedule this work.
 | Milestone 0.7.0 closed: `docs/fidelity.md` regenerated, Kubernetes attribute ids 113/113 with no divergence, Docker attribute ids 11/11 | 0.7.0 |
 | Fidelity table splits attribute and graph checks (Docker graph 2/17, Kubernetes graph 0/6, Terraform graph 16/196); `CKV2_DOCKER_1`, `CKV2_DOCKER_2` | 0.7.1 |
 | CI runs affected tests on pull requests and `main`, a daily full run, one `ci-ok` gate, SHA-pinned actions | 0.7.2 |
+| Ten Dockerfile graph checks (`CKV2_DOCKER_3`, `4`, `7`–`11`, `13`, `15`, `17`); Docker graph 12/17 | 0.7.3 |
 
-550 checks break down as Terraform 373, CloudFormation 51, Kubernetes 113, Docker 13. Families: `CKV_AWS` 404 (Terraform and CloudFormation files together), `CKV_K8S` 113, `CKV_DOCKER` 11, `CKV2_AWS` 20, `CKV2_DOCKER` 2.
+560 checks break down as Terraform 373, CloudFormation 51, Kubernetes 113, Docker 23. Families: `CKV_AWS` 404 (Terraform and CloudFormation files together), `CKV_K8S` 113, `CKV_DOCKER` 11, `CKV2_AWS` 20, `CKV2_DOCKER` 12.
 
 The pinned catalog is `tools/checkov-ids/snapshot.json`, scraped from `bridgecrewio/checkov` by `scripts/fetch_checkov_ids.py`. Attribute buckets: Dockerfile, Kubernetes, and every Terraform **resource** check (the file is named `terraform_aws`, the directory scraped is `checkov/terraform/checks/resource/`). Since 0.7.1 it also has three graph-check buckets, scraped from the `graph_checks` YAML: `docker_graph` (17), `kubernetes_graph` (6) and `terraform_graph` (196). Graph and attribute checks are reported on separate rows. CloudFormation is not in the scrape.
 
 | Surface in that snapshot | Checkov ids | Exact id in Rustmaninoff | Coverage |
 | --- | ---: | ---: | ---: |
 | Docker attribute (`CKV_DOCKER_*`) | 11 | 11 | 100% |
-| Docker graph (`CKV2_DOCKER_*`) | 17 | 2 | 11.8% |
+| Docker graph (`CKV2_DOCKER_*`) | 17 | 12 | 70.6% |
 | Kubernetes graph (`CKV2_K8S_*`) | 6 | 0 | 0% |
 | Terraform graph (`CKV2_*`, all clouds) | 196 | 16 | 8.2% |
 | Kubernetes attribute | 113 | 113 | 100% |
@@ -97,7 +98,7 @@ Known engine limits that later boxes depend on:
 
 ## Next patch
 
-The CI benchmark box ([#89](https://github.com/jose-compu/rustmaninoff/issues/89)) shipped in 0.5.2 and stays required. Milestone 0.7.0 closed in 0.7.0. The next patch takes the next open 0.8.0 box: the remaining `CKV2_DOCKER_*` graph checks (two per patch), then the split of the fidelity table into the 928-id Terraform resource row and the `CKV_AWS_*` row.
+The CI benchmark box ([#89](https://github.com/jose-compu/rustmaninoff/issues/89)) shipped in 0.5.2 and stays required. Milestone 0.7.0 closed in 0.7.0. The next patch takes the next open 0.8.0 box: the five `CKV2_DOCKER_*` graph checks that need `ENV` and `ARG` values, then the split of the fidelity table into the 928-id Terraform resource row and the `CKV_AWS_*` row.
 
 ## Milestones
 
@@ -157,7 +158,7 @@ Goal: each missing `CKV_AWS_*` resource id is either a real check with fixtures,
 
 - [x] Fidelity table separates attribute checks from graph checks, and the Docker "11/11" wording says attribute only. Shipped in 0.7.1.
 - [x] `CKV2_DOCKER_1` (sudo) and `CKV2_DOCKER_2` (curl certificate validation) with pass and fail fixtures. Shipped in 0.7.1.
-- [ ] Dockerfile graph checks `CKV2_DOCKER_3` (wget), `4` (pip `--trusted-host`), `7` (apk `--allow-untrusted`), `8` (apt-get `--allow-unauthenticated`), `9` (dnf, tdnf, yum `--nogpgcheck`), `10` (rpm signature options), `11` (apt-get `--force-yes`), `13` (npm and yarn `strict-ssl false`), `15` (yum and dnf `sslverify`) and `17` (`chpasswd`): `RUN` regex checks that fit the current attribute operators. One or two per patch, each with pass and fail fixtures.
+- [x] Dockerfile graph checks `CKV2_DOCKER_3` (wget), `4` (pip `--trusted-host`), `7` (apk `--allow-untrusted`), `8` (apt-get `--allow-unauthenticated`), `9` (dnf, tdnf, yum `--nogpgcheck`), `10` (rpm signature options), `11` (apt-get `--force-yes`), `13` (npm and yarn `strict-ssl false`), `15` (yum and dnf `sslverify`) and `17` (`chpasswd`): `RUN` regex checks that fit the current attribute operators. Shipped together in 0.7.3, each with pass and fail fixtures and a table-driven edge test.
 - [ ] Dockerfile graph checks `CKV2_DOCKER_5`, `6`, `12`, `14` and `16` (environment variables set with `ENV` or `ARG`, or `export` inside `RUN`): needs `ENV` and `ARG` values in the Dockerfile attributes first.
 - [ ] Minor closer for Docker: `docs/fidelity.md` shows 17/17 for `CKV2_DOCKER_*`, or each leftover id has an explicit exclusion and the percentage is computed without it.
 - [ ] Decide the Kubernetes graph checks (`CKV2_K8S_1`–`6`, 0/6): implement, or name the engine limit in `docs/fidelity.md`. Not a Docker box; it follows the Docker boxes.
