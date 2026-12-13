@@ -77,8 +77,24 @@
 
   <div class="wrap">
     <p class="kicker" style="margin-top:1.6rem;">Release notes</p>
-    <p class="note">See the repository <a href="https://github.com/jose-compu/rustmaninoff/blob/main/CHANGELOG.md">CHANGELOG.md</a> for 0.7.3.</p>
+    <p class="note">See the repository <a href="https://github.com/jose-compu/rustmaninoff/blob/main/CHANGELOG.md">CHANGELOG.md</a> for 0.8.0.</p>
 <h1 style="margin:0 0 1.2rem;letter-spacing:-0.03em;">Changelog</h1>
+
+    <article class="card">
+      <h2 style="margin-top:0;">0.8.0 — 2026-12-12</h2>
+      <h3>Added</h3>
+      <ul>
+        <li>Closes milestone 0.8.0. The Dockerfile parser reads <code>ENV</code> and <code>ARG</code> values. New <code>CKV2_DOCKER_5</code> (<code>PYTHONHTTPSVERIFY=0</code>), <code>6</code> (<code>NODE_TLS_REJECT_UNAUTHORIZED=0</code>), <code>12</code> (<code>NPM_CONFIG_STRICT_SSL=false</code>), <code>14</code> (<code>GIT_SSL_NO_VERIFY</code>) and <code>16</code> (<code>PIP_TRUSTED_HOST</code>) fail on <code>ENV</code>, <code>ARG</code> or a <code>RUN</code>/<code>export</code> line. Docker graph coverage is <strong>17/17</strong>.</li>
+        <li>Twelve Terraform AWS ids: <code>CKV_AWS_34</code>, <code>70</code>, <code>121</code>, <code>192</code>, <code>208</code>, <code>250</code>, <code>256</code>, <code>274</code>, <code>342</code>, <code>375</code>, <code>385</code>, <code>387</code>.</li>
+        <li>Fidelity: the 928-id Terraform resource directory (all clouds, <strong>352/928</strong>) and <code>CKV_AWS_*</code> (<strong>352/361</strong>, 100% of expressible ids) are separate rows. Nine AWS ids and <code>CKV2_K8S_1</code>&ndash;<code>6</code> are named engine exclusions.</li>
+      </ul>
+      <h3>Fixed</h3>
+      <ul>
+        <li><code>Dockerfile.dockerignore</code> is no longer scanned as a Dockerfile (<a href="https://github.com/jose-compu/rustmaninoff/issues/113">#113</a>). <code>CKV2_DOCKER_*</code> <code>RUN</code> checks read the raw line, so a <code>$VAR</code> no longer hides a finding.</li>
+        <li>Catalog is <strong>577</strong> checks. Existing scans can report new findings under the new ids.</li>
+      </ul>
+      <p class="note"><a href="https://github.com/jose-compu/rustmaninoff/releases/tag/v0.8.0">GitHub release v0.8.0</a> · <a href="https://github.com/jose-compu/rustmaninoff/compare/v0.7.3...v0.8.0">Full changelog</a></p>
+    </article>
 
     <article class="card">
       <h2 style="margin-top:0;">0.7.3 — 2026-12-11</h2>
@@ -413,7 +429,7 @@
     </article>
 
     <footer class="footer">
-      <span>v0.7.3</span>
+      <span>v0.8.0</span>
       <a href="https://github.com/jose-compu/rustmaninoff">jose-compu/rustmaninoff</a>
       <a href="llms.txt">llms.txt</a>
       <span>Apache-2.0</span>

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Roadmap — Rustmaninoff</title>
-  <meta name="description" content="Rustmaninoff roadmap from 0.7.3 to 1.0: daily patch releases, Checkov parity, Kubernetes pack, Helm, baselines, and a stable CLI.">
+  <meta name="description" content="Rustmaninoff roadmap from 0.8.0 to 1.0: daily patch releases, Checkov parity, Kubernetes pack, Helm, baselines, and a stable CLI.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://jose-compu.github.io/rustmaninoff/roadmap.html">
   <link rel="alternate" type="text/plain" href="https://jose-compu.github.io/rustmaninoff/llms.txt" title="llms.txt">
@@ -40,9 +40,9 @@
   </header>
 
   <div class="wrap">
-    <p class="kicker" style="margin-top:1.6rem;">Daily releases from 0.7.3 to 1.0</p>
+    <p class="kicker" style="margin-top:1.6rem;">Daily releases from 0.8.0 to 1.0</p>
     <h1 style="margin:0 0 0.7rem;letter-spacing:-0.03em;">Roadmap</h1>
-    <p class="lede" style="margin-left:0;"><strong>0.7.3</strong> adds ten Dockerfile graph checks, so attribute and graph checks read: Docker attribute <strong>11/11</strong> and Docker graph <strong>12/17</strong>, Kubernetes attribute <strong>113/113</strong> but Kubernetes graph <strong>0/6</strong>, catalog <strong>560</strong>. Milestone 0.7.0 closed in <strong>0.7.0</strong>. Milestone <strong>0.8.0</strong> is next: the remaining Docker graph checks, the split of the Terraform fidelity row, then the 20 missing AWS ids. Plan scan coverage remains in <a href="https://github.com/jose-compu/rustmaninoff/blob/main/docs/fidelity.md#plan-scan">docs/fidelity.md</a>. Checkboxes live in <a href="https://github.com/jose-compu/rustmaninoff/blob/main/ROADMAP.md">ROADMAP.md</a>.</p>
+    <p class="lede" style="margin-left:0;"><strong>0.8.0</strong> closes milestone 0.8.0: Docker attribute <strong>11/11</strong> and Docker graph <strong>17/17</strong>, Kubernetes attribute <strong>113/113</strong> (Kubernetes graph <strong>0/6</strong>, named engine exclusions), Terraform <code>CKV_AWS_*</code> <strong>352/361</strong> (100% of expressible ids, nine named exclusions), catalog <strong>577</strong>. Milestone <strong>0.9.0</strong> (local modules, <code>count</code>, <code>for_each</code>) is next. Plan scan coverage remains in <a href="https://github.com/jose-compu/rustmaninoff/blob/main/docs/fidelity.md#plan-scan">docs/fidelity.md</a>. Checkboxes live in <a href="https://github.com/jose-compu/rustmaninoff/blob/main/ROADMAP.md">ROADMAP.md</a>.</p>
     <p class="note"><strong>0.7.0 progress:</strong> <code>CKV_K8S_151</code> shipped in <strong>0.6.7</strong>. Next: <code>CKV_K8S_32</code>. Docker attribute ids stay 100%. Helm, modules, and baselines remain on later milestones.</p>
     <p class="note">A patch (<code>0.x.Y</code>) is a fix, a false positive, speed, docs, hardening, or one new check. A minor (<code>0.X.0</code>) closes the open milestone or adds a framework, an output format, or a scan mode. No CVE database on any path.</p>
 
@@ -63,8 +63,8 @@
           <p><code>CKV_K8S_151</code> shipped in <strong>0.6.7</strong>. Still open: <code>CKV_K8S_32</code>, <code>CKV_K8S_147</code>, and the <code>CKV_K8S_34</code> divergence. Docker attribute ids stay at 100%.</p>
         </article>
         <article class="card">
-          <h3>0.8.0 — Remaining AWS resource ids and Docker graph checks</h3>
-          <p>The 25 missing <code>CKV_AWS_*</code> resource ids, including IAM policy-document checks <code>CKV_AWS_45</code> and <code>CKV_AWS_287</code>–<code>290</code>, and the 15 remaining Dockerfile graph checks (<code>CKV2_DOCKER_*</code>, 2 of 17 shipped in 0.7.1).</p>
+          <h3>0.8.0 — Remaining AWS resource ids and Docker graph checks (closed in 0.8.0)</h3>
+          <p>All 17 Dockerfile graph checks (<code>CKV2_DOCKER_*</code>). Every missing <code>CKV_AWS_*</code> resource id is a check or a named engine exclusion (<code>CKV_AWS_45</code>, <code>165</code>, <code>287</code>–<code>290</code>, <code>355</code>, <code>379</code>, <code>393</code>). The fidelity table splits the 928-id Terraform directory from <code>CKV_AWS_*</code>. Kubernetes graph checks are named exclusions (they need resource edges).</p>
         </article>
         <article class="card">
           <h3>0.9.0 — Modules, count, for_each</h3>
@@ -146,7 +146,7 @@
     </section>
 
     <footer class="footer">
-      <span>v0.7.3</span>
+      <span>v0.8.0</span>
       <a href="https://github.com/jose-compu/rustmaninoff">jose-compu/rustmaninoff</a>
       <a href="llms.txt">llms.txt</a>
       <span>Apache-2.0</span>
