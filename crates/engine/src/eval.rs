@@ -120,7 +120,7 @@ pub enum Cond {
         operator: Operator,
         value: Option<Value>,
         missing: Option<Missing>,
-        regex: Option<regex::Regex>,
+        regex: LazyRegex,
     },
     And(Vec<Cond>),
     Or(Vec<Cond>),
@@ -180,12 +180,9 @@ impl Cond {
                     .map(parse_missing)
                     .transpose()?;
                 let regex = if matches!(operator, Operator::RegexMatch | Operator::NotRegexMatch) {
-                    value
-                        .as_ref()
-                        .and_then(Value::as_str)
-                        .and_then(compile_pattern)
+                    LazyRegex::new(value.as_ref().and_then(Value::as_str))
                 } else {
-                    None
+                    LazyRegex::new(None)
                 };
                 Ok(Self::Attribute {
                     path: AttrPath::parse(&attribute),
@@ -289,6 +286,29 @@ fn mapping_get<'a>(map: &'a serde_yaml::Mapping, key: &str) -> Option<&'a serde_
         .map(|(_, value)| value)
 }
 
+/// A policy regex compiled on first use. Most policies never meet a resource of their type in a
+/// given scan, so compiling every pattern at load time only adds startup cost.
+#[derive(Clone, Debug, Default)]
+pub struct LazyRegex {
+    pattern: Option<String>,
+    compiled: std::sync::OnceLock<Option<regex::Regex>>,
+}
+
+impl LazyRegex {
+    fn new(pattern: Option<&str>) -> Self {
+        Self {
+            pattern: pattern.map(str::to_string),
+            compiled: std::sync::OnceLock::new(),
+        }
+    }
+
+    fn get(&self) -> Option<&regex::Regex> {
+        self.compiled
+            .get_or_init(|| self.pattern.as_deref().and_then(compile_pattern))
+            .as_ref()
+    }
+}
+
 fn compile_pattern(pattern: &str) -> Option<regex::Regex> {
     if pattern.len() > 1_024 {
         return None;
@@ -324,14 +344,7 @@ pub fn eval_cond(cond: &Cond, root: &Value) -> Status {
             value,
             missing,
             regex,
-        } => eval_attribute(
-            root,
-            path,
-            *operator,
-            value.as_ref(),
-            *missing,
-            regex.as_ref(),
-        ),
+        } => eval_attribute(root, path, *operator, value.as_ref(), *missing, regex.get()),
         Cond::And(items) => items.iter().map(|item| eval_cond(item, root)).fold(
             Status::Passed,
             |acc, status| match (acc, status) {

@@ -1,0 +1,53 @@
+metadata:
+  id: CKV_AWS_208
+  name: "Ensure MQ Broker version is current"
+  category: GENERAL_SECURITY
+  severity: MEDIUM
+  framework: terraform
+  guidelines: "Adapted from Checkov CKV_AWS_208. ActiveMQ must be 5.17 or newer and RabbitMQ 3.11 or newer. A version without three numeric parts is unknown in Checkov and passes here. https://github.com/bridgecrewio/checkov"
+resource_types:
+- aws_mq_broker
+- aws_mq_configuration
+definition:
+  and:
+  - cond_type: attribute
+    attribute: engine_type
+    operator: exists
+  - or:
+    - cond_type: attribute
+      attribute: engine_version
+      operator: not_regex_match
+      value: "\\d+\\.\\d+.\\d+"
+    - and:
+      - cond_type: attribute
+        attribute: engine_type
+        operator: equals
+        value: ActiveMQ
+      - cond_type: attribute
+        attribute: engine_version
+        operator: regex_match
+        value: "^(([6-9]|[1-9]\\d+)\\.\\d+|5\\.(1[7-9]|[2-9]\\d|[1-9]\\d{2,}))"
+    - and:
+      - cond_type: attribute
+        attribute: engine_type
+        operator: equals
+        value: RabbitMQ
+      - cond_type: attribute
+        attribute: engine_version
+        operator: regex_match
+        value: "^(([4-9]|[1-9]\\d+)\\.\\d+|3\\.(1[1-9]|[2-9]\\d|[1-9]\\d{2,}))"
+fixtures:
+  fail: |
+    resource "aws_mq_broker" "bad" {
+      broker_name        = "bad"
+      engine_type        = "ActiveMQ"
+      engine_version     = "5.15.0"
+      host_instance_type = "mq.t3.micro"
+    }
+  pass: |
+    resource "aws_mq_broker" "good" {
+      broker_name        = "good"
+      engine_type        = "ActiveMQ"
+      engine_version     = "5.17.6"
+      host_instance_type = "mq.t3.micro"
+    }

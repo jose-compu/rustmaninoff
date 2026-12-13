@@ -20,6 +20,26 @@ SNAPSHOT = ROOT / "tools" / "checkov-ids" / "snapshot.json"
 # Kubernetes has none: every snapshot id carries Checkov's meaning.
 DIVERGENCES: list[tuple[str, str]] = []
 
+# Snapshot ids that the engine cannot express today. Each is named with the exact missing feature and
+# is removed from the denominator of the "expressible" percentage; the raw percentage is still shown.
+EXCLUSIONS: dict[str, str] = {
+    "CKV_AWS_45": "Secret detection in Lambda environment values (Checkov runs detect-secrets AWS and general plugins). No secret detector in the engine; narrow secret patterns are milestone 0.21.0.",
+    "CKV_AWS_165": "Checkov's check always returns PASSED (the field cannot be set on `aws_dynamodb_global_table`). There is no failing case to port.",
+    "CKV_AWS_287": "Cloudsplaining credentials-exposure analysis: needs the IAM action database (access level per action). The engine walks policy statements but has no action catalog.",
+    "CKV_AWS_288": "Cloudsplaining data-exfiltration analysis: needs the IAM action database. Same limit as `CKV_AWS_287`.",
+    "CKV_AWS_289": "Cloudsplaining permissions-management analysis: needs the IAM action database and resource-constraint rules. Same limit as `CKV_AWS_287`.",
+    "CKV_AWS_290": "Cloudsplaining write-access analysis: needs the IAM action database. Same limit as `CKV_AWS_287`.",
+    "CKV_AWS_355": "Cloudsplaining `all_allowed_unrestricted_actions`: needs to know which actions support resource-level restriction (IAM action database).",
+    "CKV_AWS_379": "Joins `aws_s3_bucket_acl` to the public access block, website configuration, bucket policy and `aws_iam_policy_document` of the same bucket by name, with an ordered decision. Connection conditions cannot express that lookup.",
+    "CKV_AWS_393": "Ordered first-match walk: Checkov decides on the first statement (a statement without a GitHub OIDC principal passes the whole role) and parses `sub` claim values. The engine has no ordered first-match operator.",
+    "CKV2_K8S_1": "Needs a RoleBinding/ClusterRoleBinding to Role/ClusterRole edge (`roleRef` to `metadata.name`, across manifests). The Kubernetes parser builds no resource edges.",
+    "CKV2_K8S_2": "Same RoleBinding to Role edge as `CKV2_K8S_1`.",
+    "CKV2_K8S_3": "Same RoleBinding to Role edge as `CKV2_K8S_1`.",
+    "CKV2_K8S_4": "Same RoleBinding to Role edge as `CKV2_K8S_1`.",
+    "CKV2_K8S_5": "Same RoleBinding to Role edge as `CKV2_K8S_1`.",
+    "CKV2_K8S_6": "Needs a Pod/Deployment to NetworkPolicy edge through label selectors. The Kubernetes parser builds no resource edges.",
+}
+
 
 def policy_ids() -> list[tuple[str, str]]:
     rows: list[tuple[str, str]] = []
@@ -62,8 +82,10 @@ def our_ids_by_claim() -> dict[str, set[str]]:
             buckets["kubernetes_graph"].add(cid)
         if fw == "terraform" and cid.startswith("CKV2_"):
             buckets["terraform_graph"].add(cid)
-        if cid.startswith("CKV_AWS_") or cid.startswith("CKV2_AWS"):
+        if fw == "terraform" and not cid.startswith("CKV2_"):
             buckets["terraform_aws"].add(cid)
+            if cid.startswith("CKV_AWS_"):
+                buckets["terraform_ckv_aws"].add(cid)
         if fw == "terraform":
             buckets["terraform_all"].add(cid)
         if fw == "cloudformation":
@@ -121,22 +143,33 @@ def render_markdown(rows: list[tuple[str, str]], snapshot: dict[str, list[str]] 
             "Attribute checks (`CKV_*`) and graph checks (`CKV2_*`) are counted apart: a percentage on one",
             "surface says nothing about the other.",
             "",
-            "| Claim surface | Checkov IDs | rustmaninoff exact | Coverage |",
-            "| --- | ---: | ---: | ---: |",
+            "Excluded ids (named below with the missing engine feature) are counted in the raw coverage and",
+            "removed from the denominator of the expressible coverage.",
+            "",
+            "| Claim surface | Checkov IDs | rustmaninoff exact | Coverage | Excluded | Coverage of expressible ids |",
+            "| --- | ---: | ---: | ---: | ---: | ---: |",
         ]
         claims = [
             ("docker attribute (`CKV_DOCKER_*`)", "docker"),
             ("docker graph (`CKV2_DOCKER_*`)", "docker_graph"),
             ("kubernetes attribute (`CKV_K8S_*`)", "kubernetes"),
             ("kubernetes graph (`CKV2_K8S_*`)", "kubernetes_graph"),
-            ("terraform AWS resource checks", "terraform_aws"),
+            ("terraform resource directory (all clouds, `checkov/terraform/checks/resource/`)", "terraform_aws"),
+            ("terraform `CKV_AWS_*` resource checks", "terraform_ckv_aws"),
             ("terraform graph (`CKV2_*`, all clouds)", "terraform_graph"),
         ]
+        if "terraform_ckv_aws" not in snapshot:
+            snapshot = dict(snapshot)
+            snapshot["terraform_ckv_aws"] = [
+                cid for cid in snapshot.get("terraform_aws", []) if cid.startswith("CKV_AWS_")
+            ]
         for label, key in claims:
             checkov = set(snapshot.get(key, []))
             have = ours.get(key, set()) & checkov
+            excluded = {cid for cid in checkov - have if cid in EXCLUSIONS}
             lines.append(
-                f"| {label} | {len(checkov)} | {len(have)} | {pct(len(have), len(checkov))} |"
+                f"| {label} | {len(checkov)} | {len(have)} | {pct(len(have), len(checkov))} "
+                f"| {len(excluded)} | {pct(len(have), len(checkov) - len(excluded))} |"
             )
 
         # Missing samples (short)
@@ -146,9 +179,10 @@ def render_markdown(rows: list[tuple[str, str]], snapshot: dict[str, list[str]] 
             ("docker graph", "docker_graph", 20),
             ("kubernetes attribute", "kubernetes", 15),
             ("kubernetes graph", "kubernetes_graph", 15),
+            ("terraform `CKV_AWS_*`", "terraform_ckv_aws", 30),
         ):
             checkov = set(snapshot.get(key, []))
-            missing = sorted(checkov - ours.get(key, set()))
+            missing = sorted(checkov - ours.get(key, set()) - set(EXCLUSIONS))
             lines.append(f"### {label} ({len(missing)} missing)")
             lines.append("")
             if not missing:
@@ -159,19 +193,31 @@ def render_markdown(rows: list[tuple[str, str]], snapshot: dict[str, list[str]] 
                     lines.append(f"… and {len(missing) - limit} more.")
             lines.append("")
 
+        lines += [
+            "## Engine exclusions",
+            "",
+            "These snapshot ids are not implemented because the engine lacks the named feature. They are not",
+            "approximated with a check that would fail the wrong resources.",
+            "",
+            "| Id | Missing engine feature |",
+            "| --- | --- |",
+        ]
+        for cid, detail in sorted(EXCLUSIONS.items(), key=lambda item: (item[0].split("_")[0], int(item[0].rsplit("_", 1)[1]))):
+            lines.append(f"| `{cid}` | {detail} |")
+        lines.append("")
+
     lines += [
         "## Docker claim",
         "",
-        "Docker attribute checks are complete: every `CKV_DOCKER_*` id in the snapshot (11) is",
-        "implemented. That is **not** full Docker parity. Checkov also ships Dockerfile graph checks",
-        "(`CKV2_DOCKER_*`, YAML under `checkov/dockerfile/checks/graph_checks`), counted in their own row",
-        "above. Rustmaninoff implements only the ids listed as present there; the rest are open work",
-        "for milestone 0.8.0 in `ROADMAP.md`.",
+        "Docker attribute checks (`CKV_DOCKER_*`, 11) and Dockerfile graph checks (`CKV2_DOCKER_*`, 17,",
+        "YAML under `checkov/dockerfile/checks/graph_checks`) are both complete, counted on separate rows",
+        "above. Graph checks read `RUN` lines plus `ENV` and `ARG` values with Checkov's regexes; line",
+        "continuations are joined with a space.",
         "",
         "## Kubernetes claim",
         "",
         "Every Kubernetes attribute id (`CKV_K8S_*`) in the snapshot is implemented with Checkov's meaning, and no id is",
-        "dropped from the denominator. Kubernetes graph checks (`CKV2_K8S_*`) are a separate row and are not implemented. `CKV_K8S_1`–`CKV_K8S_7` are `PodSecurityPolicy` checks, as in",
+        "dropped from the denominator. Kubernetes graph checks (`CKV2_K8S_*`) are a separate row; all six are named engine exclusions above (they need edges between Kubernetes resources). `CKV_K8S_1`–`CKV_K8S_7` are `PodSecurityPolicy` checks, as in",
         "Checkov; the pod and workload equivalents are separate ids (`CKV_K8S_16`–`20`, `23`, `28`).",
         "`docs/fidelity.md` is regenerated by this script; the checkov-compare CI job runs whenever Rust code or shared fixtures change.",
         "",
@@ -184,7 +230,7 @@ def render_markdown(rows: list[tuple[str, str]], snapshot: dict[str, list[str]] 
         lines.append(f"| `{cid}` | {detail} |")
     lines += [
         "| Unknown interpolations | rustmaninoff never fails the process on `Unknown`; Checkov may guess or fail differently. |",
-        "| Graph (`CKV2_*`) | First-wave AWS, plus `CKV2_DOCKER_*` where listed above; not the full Checkov graph pack. |",
+        "| Graph (`CKV2_*`) | First-wave AWS and all `CKV2_DOCKER_*`; not the full Checkov Terraform graph pack. |",
         "| Helm / secrets / CVE | Intentional product gaps (see ROADMAP). |",
         "",
         "## Plan scan",

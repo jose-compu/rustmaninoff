@@ -1,0 +1,63 @@
+metadata:
+  id: CKV_AWS_250
+  name: "Ensure that RDS PostgreSQL instances use a non vulnerable version with the log_fdw extension (https://aws.amazon.com/security/security-bulletins/AWS-2022-004/)"
+  category: GENERAL_SECURITY
+  severity: MEDIUM
+  framework: terraform
+  guidelines: "Adapted from Checkov CKV_AWS_250 with the same version thresholds for `postgres` and `aurora-postgresql`. Other engines, and versions Checkov cannot read, pass here (unknown in Checkov). https://github.com/bridgecrewio/checkov"
+resource_types:
+- aws_rds_cluster
+- aws_db_instance
+definition:
+  or:
+  - cond_type: attribute
+    attribute: engine
+    operator: not_within
+    value:
+    - postgres
+    - aurora-postgresql
+  - and:
+    - cond_type: attribute
+      attribute: engine
+      operator: equals
+      value: postgres
+    - or:
+      - cond_type: attribute
+        attribute: engine_version
+        operator: not_regex_match
+        value: "^\\d+\\.\\d+(\\.\\d+)?$"
+      - cond_type: attribute
+        attribute: engine_version
+        operator: equals
+        value: "9.6"
+      - cond_type: attribute
+        attribute: engine_version
+        operator: regex_match
+        value: "^((1[4-9]|[2-9]\\d|\\d{3,})\\.\\d+(\\.\\d+)?|13\\.([3-9]|[1-9]\\d+)(\\.\\d+)?|12\\.([7-9]|[1-9]\\d+)(\\.\\d+)?|11\\.(1[2-9]|[2-9]\\d|\\d{3,})(\\.\\d+)?|10\\.(1[7-9]|[2-9]\\d|\\d{3,})(\\.\\d+)?|9\\.6\\.(2[2-9]|[3-9]\\d|\\d{3,}))$"
+  - and:
+    - cond_type: attribute
+      attribute: engine
+      operator: equals
+      value: aurora-postgresql
+    - or:
+      - cond_type: attribute
+        attribute: engine_version
+        operator: not_regex_match
+        value: "^\\d+\\.\\d+$"
+      - cond_type: attribute
+        attribute: engine_version
+        operator: regex_match
+        value: "^((1[2-9]|[2-9]\\d|\\d{3,})\\.\\d+|11\\.(9|[1-9]\\d+)|10\\.(1[4-9]|[2-9]\\d|\\d{3,}))$"
+fixtures:
+  fail: |
+    resource "aws_db_instance" "bad" {
+      engine         = "postgres"
+      engine_version = "13.2"
+      instance_class = "db.t3.micro"
+    }
+  pass: |
+    resource "aws_db_instance" "good" {
+      engine         = "postgres"
+      engine_version = "13.3"
+      instance_class = "db.t3.micro"
+    }

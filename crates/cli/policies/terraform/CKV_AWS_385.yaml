@@ -1,0 +1,53 @@
+metadata:
+  id: CKV_AWS_385
+  name: "Ensure AWS SNS topic policies do not allow cross-account access"
+  category: IAM
+  severity: HIGH
+  framework: terraform
+  guidelines: "Adapted from Checkov CKV_AWS_385. Fails when an Allow statement names an `arn:aws:iam::` principal under `Principal.AWS` with no `Condition`. https://github.com/bridgecrewio/checkov"
+resource_types:
+- aws_sns_topic_policy
+definition:
+  cond_type: no_element
+  attribute: policy.Statement
+  where:
+    and:
+    - cond_type: attribute
+      attribute: Effect
+      operator: equals
+      value: Allow
+    - cond_type: attribute
+      attribute: Principal.AWS
+      operator: starting_with
+      value: "arn:aws:iam::"
+    - cond_type: attribute
+      attribute: Condition
+      operator: is_empty
+fixtures:
+  fail: |
+    resource "aws_sns_topic_policy" "bad" {
+      arn = "arn:aws:sns:us-east-1:123456789012:t"
+      policy = jsonencode({
+        Version = "2012-10-17"
+        Statement = [{
+          Effect    = "Allow"
+          Principal = { AWS = "arn:aws:iam::210987654321:root" }
+          Action    = "SNS:Publish"
+          Resource  = "*"
+        }]
+      })
+    }
+  pass: |
+    resource "aws_sns_topic_policy" "good" {
+      arn = "arn:aws:sns:us-east-1:123456789012:t"
+      policy = jsonencode({
+        Version = "2012-10-17"
+        Statement = [{
+          Effect    = "Allow"
+          Principal = { AWS = "arn:aws:iam::210987654321:root" }
+          Action    = "SNS:Publish"
+          Resource  = "*"
+          Condition = { StringEquals = { "aws:SourceAccount" = "123456789012" } }
+        }]
+      })
+    }

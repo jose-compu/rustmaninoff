@@ -1,0 +1,42 @@
+metadata:
+  id: CKV2_DOCKER_12
+  name: "Ensure that certificate validation isn't disabled for npm via the 'NPM_CONFIG_STRICT_SSL' environment variable"
+  category: APPLICATION_SECURITY
+  severity: HIGH
+  framework: docker
+  guidelines: Matches Checkov graph check CKV2_DOCKER_12 (EnvNpmConfigStrictSsl). Fails when an `ENV` or `ARG` value, or a `RUN` line (including `export`), matches Checkov's regex for that variable. Regexes are copied from Checkov and anchored at the start, as Checkov's `re.match` is. Line continuations are joined with a space. https://github.com/bridgecrewio/checkov
+resource_types:
+- dockerfile
+definition:
+  and:
+  - or:
+    - cond_type: attribute
+      attribute: ENV
+      operator: not_exists
+    - cond_type: attribute
+      attribute: ENV.value
+      operator: not_regex_match
+      value: "^(.*\\s+)?(((NPM_CONFIG_STRICT_SSL)|(npm_config_strict_ssl))(=|\\s+)((false)|('false')|(\\\"false\\\"))).*"
+  - or:
+    - cond_type: attribute
+      attribute: ARG
+      operator: not_exists
+    - cond_type: attribute
+      attribute: ARG.value
+      operator: not_regex_match
+      value: "^(.*\\s+)?(((NPM_CONFIG_STRICT_SSL)|(npm_config_strict_ssl))(=|\\s+)((false)|('false')|(\\\"false\\\"))).*"
+  - or:
+    - cond_type: attribute
+      attribute: RUN
+      operator: not_exists
+    - cond_type: attribute
+      attribute: RUN.value
+      operator: not_regex_match
+      value: "^(.*[\\s;&|]+)?(((NPM_CONFIG_STRICT_SSL)|(npm_config_strict_ssl))=((false)|('false')|(\\\"false\\\"))) .*"
+fixtures:
+  fail: |
+    FROM python:3.12-slim
+    ENV NPM_CONFIG_STRICT_SSL=false
+  pass: |
+    FROM python:3.12-slim
+    ENV NPM_CONFIG_STRICT_SSL=true

@@ -1,0 +1,92 @@
+metadata:
+  id: CKV_AWS_192
+  name: "Ensure WAF prevents message lookup in Log4j2. See CVE-2021-44228 aka log4jshell"
+  category: APPLICATION_SECURITY
+  severity: HIGH
+  framework: terraform
+  guidelines: "Adapted from Checkov CKV_AWS_192. Passes only when a rule uses the AWSManagedRulesKnownBadInputsRuleSet managed group with `override_action { none {} }` and does not exclude `Log4JRCE`. https://github.com/bridgecrewio/checkov"
+resource_types:
+- aws_wafv2_web_acl
+definition:
+  not:
+    cond_type: no_element
+    attribute: rule
+    where:
+      and:
+      - cond_type: attribute
+        attribute: statement.managed_rule_group_statement.name
+        operator: equals
+        value: AWSManagedRulesKnownBadInputsRuleSet
+      - cond_type: no_element
+        attribute: statement.managed_rule_group_statement.excluded_rule
+        where:
+          cond_type: attribute
+          attribute: name
+          operator: equals
+          value: Log4JRCE
+      - cond_type: attribute
+        attribute: override_action.none
+        operator: exists
+fixtures:
+  fail: |
+    resource "aws_wafv2_web_acl" "bad" {
+      name  = "bad"
+      scope = "REGIONAL"
+      default_action {
+        allow {}
+      }
+      rule {
+        name     = "bad-inputs"
+        priority = 1
+        override_action {
+          count {}
+        }
+        statement {
+          managed_rule_group_statement {
+            name        = "AWSManagedRulesKnownBadInputsRuleSet"
+            vendor_name = "AWS"
+          }
+        }
+        visibility_config {
+          cloudwatch_metrics_enabled = false
+          metric_name                = "bad"
+          sampled_requests_enabled   = false
+        }
+      }
+      visibility_config {
+        cloudwatch_metrics_enabled = false
+        metric_name                = "bad"
+        sampled_requests_enabled   = false
+      }
+    }
+  pass: |
+    resource "aws_wafv2_web_acl" "good" {
+      name  = "good"
+      scope = "REGIONAL"
+      default_action {
+        allow {}
+      }
+      rule {
+        name     = "bad-inputs"
+        priority = 1
+        override_action {
+          none {}
+        }
+        statement {
+          managed_rule_group_statement {
+            name        = "AWSManagedRulesKnownBadInputsRuleSet"
+            vendor_name = "AWS"
+          }
+        }
+        visibility_config {
+          cloudwatch_metrics_enabled = false
+          metric_name                = "good"
+          sampled_requests_enabled   = false
+        }
+      }
+      visibility_config {
+        cloudwatch_metrics_enabled = false
+        metric_name                = "good"
+        sampled_requests_enabled   = false
+      }
+    }

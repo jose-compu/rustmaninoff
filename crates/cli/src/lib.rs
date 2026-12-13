@@ -372,11 +372,15 @@ fn is_candidate(path: &Path) -> bool {
     }
 }
 
-fn is_dockerfile_name(path: &Path) -> bool {
+pub(crate) fn is_dockerfile_name(path: &Path) -> bool {
     let Some(name) = path.file_name().and_then(|name| name.to_str()) else {
         return false;
     };
     let lower = name.to_ascii_lowercase();
+    // `Dockerfile.dockerignore` is BuildKit's per-Dockerfile ignore file, not a Dockerfile (#113).
+    if lower.ends_with(".dockerignore") {
+        return false;
+    }
     lower == "dockerfile"
         || lower == "containerfile"
         || lower.starts_with("dockerfile.")

@@ -135,6 +135,8 @@ fn attributes_from_instructions(instructions: &[Instruction]) -> Value {
     let mut copy = Vec::new();
     let mut healthcheck = None;
     let mut run = Vec::new();
+    let mut env = Vec::new();
+    let mut arg = Vec::new();
     let mut workdir = Vec::new();
     let mut expose = Vec::new();
     let mut maintainer = false;
@@ -156,9 +158,12 @@ fn attributes_from_instructions(instructions: &[Instruction]) -> Value {
                 privileged |= is_privileged;
                 let mut map = BTreeMap::new();
                 map.insert("command".into(), maybe_string(&instruction.args));
+                map.insert("value".into(), Value::string(&instruction.args));
                 map.insert("privileged".into(), Value::Bool(is_privileged));
                 run.push(Value::Object(map));
             }
+            "ENV" => env.push(raw_value_object(&instruction.args)),
+            "ARG" => arg.push(raw_value_object(&instruction.args)),
             _ => {}
         }
     }
@@ -196,6 +201,12 @@ fn attributes_from_instructions(instructions: &[Instruction]) -> Value {
     }
     if !run.is_empty() {
         map.insert("RUN".into(), Value::Array(run));
+    }
+    if !env.is_empty() {
+        map.insert("ENV".into(), Value::Array(env));
+    }
+    if !arg.is_empty() {
+        map.insert("ARG".into(), Value::Array(arg));
     }
     map.insert("privileged".into(), Value::Bool(privileged));
     Value::Object(map)
@@ -260,6 +271,13 @@ fn from_unpinned(image: &str) -> Value {
         Some((_, tag)) => Value::Bool(tag.is_empty() || tag.eq_ignore_ascii_case("latest")),
         None => Value::Bool(true),
     }
+}
+
+/// Raw instruction text (no interpolation marking), as Checkov's graph checks read `value`.
+fn raw_value_object(args: &str) -> Value {
+    let mut map = BTreeMap::new();
+    map.insert("value".into(), Value::string(args));
+    Value::Object(map)
 }
 
 fn arg_object(args: &str) -> Value {
@@ -339,6 +357,26 @@ HEALTHCHECK CMD curl -f http://localhost/ || exit 1
         assert_eq!(lookup(attrs, "USER").values[0].as_str(), Some("root"));
         assert_eq!(lookup(attrs, "ADD").values.len(), 1);
         assert!(lookup(attrs, "HEALTHCHECK").values[0].as_str().is_some());
+    }
+
+    #[test]
+    fn env_arg_and_run_keep_raw_values() {
+        let source = "FROM alpine:3.20\nARG PIP_TRUSTED_HOST=pypi.example.com\nENV GIT_SSL_NO_VERIFY=$X\nRUN echo $HOME\n";
+        let output = parse_file(Path::new("Dockerfile"), source);
+        let attrs = &output.resources[0].attributes;
+        assert_eq!(
+            lookup(attrs, "ARG.value").values[0].as_str(),
+            Some("PIP_TRUSTED_HOST=pypi.example.com")
+        );
+        assert_eq!(
+            lookup(attrs, "ENV.value").values[0].as_str(),
+            Some("GIT_SSL_NO_VERIFY=$X")
+        );
+        assert_eq!(
+            lookup(attrs, "RUN.value").values[0].as_str(),
+            Some("echo $HOME")
+        );
+        assert!(lookup(attrs, "RUN.command").unknown);
     }
 
     #[test]
