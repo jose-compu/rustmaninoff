@@ -14,6 +14,7 @@ Closes milestone 0.8.0.
 ### Changed
 
 - `CKV2_DOCKER_1`–`17` `RUN` conditions read `RUN.value`, so a `$VAR` elsewhere on the line no longer turns a finding into unknown.
+- Policy regexes compile on first use instead of at load time, so a larger catalog does not add startup time to every scan.
 - The Terraform coverage rows count Terraform policies only; a CloudFormation-only id no longer counts toward Terraform coverage.
 
 ### Fixed
