@@ -1,0 +1,40 @@
+metadata:
+  id: CKV_AWS_274
+  name: "Disallow IAM roles, users, and groups from using the AWS AdministratorAccess policy"
+  category: IAM
+  severity: HIGH
+  framework: terraform
+  guidelines: "Adapted from Checkov CKV_AWS_274. Fails on the exact AdministratorAccess managed policy ARN in `managed_policy_arns`, `policy_arn` or `managed_policy_arn`. https://github.com/bridgecrewio/checkov"
+resource_types:
+- aws_iam_role
+- aws_iam_policy_attachment
+- aws_iam_role_policy_attachment
+- aws_iam_user_policy_attachment
+- aws_iam_group_policy_attachment
+- aws_ssoadmin_managed_policy_attachment
+definition:
+  and:
+  - not:
+      cond_type: attribute
+      attribute: managed_policy_arns
+      operator: equals_any
+      value: arn:aws:iam::aws:policy/AdministratorAccess
+  - cond_type: attribute
+    attribute: policy_arn
+    operator: not_equals
+    value: arn:aws:iam::aws:policy/AdministratorAccess
+  - cond_type: attribute
+    attribute: managed_policy_arn
+    operator: not_equals
+    value: arn:aws:iam::aws:policy/AdministratorAccess
+fixtures:
+  fail: |
+    resource "aws_iam_role_policy_attachment" "bad" {
+      role       = "ops"
+      policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
+    }
+  pass: |
+    resource "aws_iam_role_policy_attachment" "good" {
+      role       = "ops"
+      policy_arn = "arn:aws:iam::aws:policy/ReadOnlyAccess"
+    }

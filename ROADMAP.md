@@ -1,6 +1,6 @@
 # Rustmaninoff roadmap
 
-Current release: **0.7.3** (2026-12-11). Built-in catalog: **560** checks (Terraform 373, CloudFormation 51, Kubernetes 113, Docker 23). Kubernetes attribute ids: **113/113** (graph checks 0/6). Docker attribute ids: **11/11** (graph checks 12/17). Milestone **0.7.0** is closed. Open milestone: **0.8.0**. Next work: split the Terraform fidelity row.
+Current release: **0.8.0** (2026-12-12). Built-in catalog: **577** checks (Terraform 385, CloudFormation 51, Kubernetes 113, Docker 28). Kubernetes attribute ids: **113/113** (graph checks 0/6, all named engine exclusions). Docker attribute ids: **11/11**; Docker graph ids: **17/17**. Terraform `CKV_AWS_*` resource ids: **352/361** (100% of expressible ids; nine named exclusions). Milestones **0.7.0** and **0.8.0** are closed. Open milestone: **0.9.0**.
 
 This file is the queue for patch releases toward 1.0.0. Tick a box in the same commit that ships the work.
 
@@ -8,7 +8,7 @@ Position, unchanged: Checkov-compatible CKV policies, one Rust binary, fast. Run
 
 ## How a patch ships
 
-1. Take the first unchecked box under the earliest open milestone (today that is [0.8.0](#080--close-the-20-missing-terraform-aws-resource-ids)).
+1. Take the first unchecked box under the earliest open milestone (today that is [0.9.0](#090--local-modules-count-and-for_each)).
 2. Ship it as the next **patch** (`0.7.1`, `0.7.2`, …). One box, one release.
 3. Tick the box in this file in that same release.
 4. When every box in a milestone is ticked, the next release is the **minor** that closes it (`0.7.0`, then `0.8.0`, …). The minor is the close, not a second copy of the work.
@@ -26,7 +26,7 @@ Position, unchanged: Checkov-compatible CKV policies, one Rust binary, fast. Run
 
 Before 1.0, a minor may change library crate APIs. A patch may not. After 1.0, library breaks wait for `2.0.0`. CLI flags and the JSON, SARIF, and JUnit schemas follow the same rule once 1.0 ships.
 
-## Current position (0.7.3)
+## Current position (0.8.0)
 
 Do not re-schedule this work.
 
@@ -53,35 +53,34 @@ Do not re-schedule this work.
 | Fidelity table splits attribute and graph checks (Docker graph 2/17, Kubernetes graph 0/6, Terraform graph 16/196); `CKV2_DOCKER_1`, `CKV2_DOCKER_2` | 0.7.1 |
 | CI runs affected tests on pull requests and `main`, a daily full run, one `ci-ok` gate, SHA-pinned actions | 0.7.2 |
 | Ten Dockerfile graph checks (`CKV2_DOCKER_3`, `4`, `7`–`11`, `13`, `15`, `17`); Docker graph 12/17 | 0.7.3 |
+| Milestone 0.8.0 closed: `ENV`/`ARG` in the Dockerfile IR and `CKV2_DOCKER_5`, `6`, `12`, `14`, `16` (Docker graph 17/17); twelve Terraform AWS ids; fidelity rows split (928-id directory vs `CKV_AWS_*`); named engine exclusions for nine AWS ids and `CKV2_K8S_1`–`6`; `Dockerfile.dockerignore` fix (#113) | 0.8.0 |
 
-560 checks break down as Terraform 373, CloudFormation 51, Kubernetes 113, Docker 23. Families: `CKV_AWS` 404 (Terraform and CloudFormation files together), `CKV_K8S` 113, `CKV_DOCKER` 11, `CKV2_AWS` 20, `CKV2_DOCKER` 12.
+577 checks break down as Terraform 385, CloudFormation 51, Kubernetes 113, Docker 28. Families: `CKV_AWS` 416 (Terraform and CloudFormation files together), `CKV_K8S` 113, `CKV_DOCKER` 11, `CKV2_AWS` 20, `CKV2_DOCKER` 17.
 
 The pinned catalog is `tools/checkov-ids/snapshot.json`, scraped from `bridgecrewio/checkov` by `scripts/fetch_checkov_ids.py`. Attribute buckets: Dockerfile, Kubernetes, and every Terraform **resource** check (the file is named `terraform_aws`, the directory scraped is `checkov/terraform/checks/resource/`). Since 0.7.1 it also has three graph-check buckets, scraped from the `graph_checks` YAML: `docker_graph` (17), `kubernetes_graph` (6) and `terraform_graph` (196). Graph and attribute checks are reported on separate rows. CloudFormation is not in the scrape.
 
 | Surface in that snapshot | Checkov ids | Exact id in Rustmaninoff | Coverage |
 | --- | ---: | ---: | ---: |
 | Docker attribute (`CKV_DOCKER_*`) | 11 | 11 | 100% |
-| Docker graph (`CKV2_DOCKER_*`) | 17 | 12 | 70.6% |
-| Kubernetes graph (`CKV2_K8S_*`) | 6 | 0 | 0% |
+| Docker graph (`CKV2_DOCKER_*`) | 17 | 17 | 100% |
+| Kubernetes graph (`CKV2_K8S_*`) | 6 | 0 | 0% (6 named engine exclusions) |
 | Terraform graph (`CKV2_*`, all clouds) | 196 | 16 | 8.2% |
 | Kubernetes attribute | 113 | 113 | 100% |
-| Whole Terraform resource directory | 928 | 341 | 36.7% |
-| `CKV_AWS_*` inside that directory | 361 | 341 | 94.5% (20 missing) |
+| Whole Terraform resource directory | 928 | 352 | 37.9% |
+| `CKV_AWS_*` inside that directory | 361 | 352 | 97.5% (100% of expressible; 9 named exclusions) |
 | `CKV_AZURE_*` | 242 | 0 | none |
 | `CKV_GCP_*` | 123 | 0 | none |
 | Other clouds in the same directory | 202 | 0 | none (see below) |
 
-The coverage row in [docs/fidelity.md](docs/fidelity.md) is still labeled "terraform AWS resource checks", but the denominator is all 928 Terraform resource ids (341 / 928 = 36.7%). The AWS-only slice is 341 of 361. Splitting those two rows is the first box of [0.8.0](#080--close-the-20-missing-terraform-aws-resource-ids). The other 202 ids with zero coverage are `CKV_ALI` 40, `CKV_YC` 24, `CKV_OCI` 22, `CKV_NCP` 22, `CKV_PAN` 14, `CKV_TC` 14, `CKV_GIT` 6, `CKV_LIN` 5, `CKV_GLB` 4, `CKV_OPENSTACK` 4, `CKV_DIO` 4, `CKV_OKTA` 1, plus 41 `CKV_K8S_*` ids that also appear in the Terraform resource tree (40 of those 41 already exist on the Kubernetes side). Those smaller clouds are not scheduled below.
+Since 0.8.0 [docs/fidelity.md](docs/fidelity.md) has one row for the whole 928-id Terraform resource directory (352/928, 37.9%) and one for `CKV_AWS_*` (352/361). Both rows count Terraform policies only. The other 202 ids with zero coverage are `CKV_ALI` 40, `CKV_YC` 24, `CKV_OCI` 22, `CKV_NCP` 22, `CKV_PAN` 14, `CKV_TC` 14, `CKV_GIT` 6, `CKV_LIN` 5, `CKV_GLB` 4, `CKV_OPENSTACK` 4, `CKV_DIO` 4, `CKV_OKTA` 1, plus 41 `CKV_K8S_*` ids that also appear in the Terraform resource tree (40 of those 41 already exist on the Kubernetes side). Those smaller clouds are not scheduled below.
 
 Every snapshot Kubernetes id is present in the built-in pack, and none is a meaning divergence (`CKV_K8S_34` matches Checkov since 0.6.12; the stale `CKV_K8S_1–7` row left fidelity.md in 0.7.0, since those are `PodSecurityPolicy` checks in Checkov too).
 
-Terraform AWS resource ids still missing: `CKV_AWS_45`, `CKV_AWS_70`, `CKV_AWS_121`, `CKV_AWS_165`, `CKV_AWS_192`, `CKV_AWS_208`, `CKV_AWS_250`, `CKV_AWS_256`, `CKV_AWS_274`, `CKV_AWS_287`, `CKV_AWS_288`, `CKV_AWS_289`, `CKV_AWS_290`, `CKV_AWS_342`, `CKV_AWS_355`, `CKV_AWS_375`, `CKV_AWS_379`, `CKV_AWS_385`, `CKV_AWS_387`, `CKV_AWS_393`.
-
-`CKV_AWS_45` and `CKV_AWS_287`–`CKV_AWS_290` are the IAM policy-document checks called out in fidelity.md. They need more than the current attribute dialect.
+No `CKV_AWS_*` Terraform resource id is missing without a reason. Nine are named engine exclusions in fidelity.md: `CKV_AWS_45` (secret detection), `CKV_AWS_165` (Checkov always passes), `CKV_AWS_287`–`290` and `CKV_AWS_355` (Cloudsplaining IAM action database), `CKV_AWS_379` (multi-resource S3 lookup) and `CKV_AWS_393` (ordered first-match statement walk). The six Kubernetes graph checks are exclusions too: they need edges between Kubernetes resources (`roleRef` to Role, Pod to NetworkPolicy selectors).
 
 Four of the 20 `CKV2_AWS_*` policies use local names rather than a published id: `CKV2_AWS_IAM_POLICY_ATTACHMENT`, `CKV2_AWS_S3_BUCKET_LOGGING`, `CKV2_AWS_S3_BUCKET_PUBLIC_ACCESS`, `CKV2_AWS_SECURITY_GROUP_INGRESS`.
 
-CloudFormation's 51 policies are mostly `CKV_AWS_*_2` files. That suffix is local. `CKV_AWS_34` is the one id that also appears in the Terraform resource snapshot. The other 50 are absent from the snapshot because CloudFormation was never scraped.
+CloudFormation's 51 policies are mostly `CKV_AWS_*_2` files. That suffix is local. `CKV_AWS_34` also has a Terraform policy since 0.8.0. CloudFormation is absent from the snapshot because it was never scraped.
 
 Known engine limits that later boxes depend on:
 
@@ -98,7 +97,7 @@ Known engine limits that later boxes depend on:
 
 ## Next patch
 
-The CI benchmark box ([#89](https://github.com/jose-compu/rustmaninoff/issues/89)) shipped in 0.5.2 and stays required. Milestone 0.7.0 closed in 0.7.0. The next patch takes the next open 0.8.0 box: the five `CKV2_DOCKER_*` graph checks that need `ENV` and `ARG` values, then the split of the fidelity table into the 928-id Terraform resource row and the `CKV_AWS_*` row.
+The CI benchmark box ([#89](https://github.com/jose-compu/rustmaninoff/issues/89)) shipped in 0.5.2 and stays required. Milestones 0.7.0 and 0.8.0 are closed. The next patch takes the first open box of [0.9.0](#090--local-modules-count-and-for_each): local module expansion.
 
 ## Milestones
 
@@ -152,44 +151,44 @@ Goal: every id in the Kubernetes snapshot is implemented, or fidelity.md records
 - [x] Regenerate `docs/fidelity.md`. Kubernetes shows 100%, or 100% of the ids that remain after documented divergences. Checkov-compare stays green. Shipped in 0.7.0 (113/113, no divergence).
 - [x] Minor closer: the Kubernetes attribute row meets that bar and Docker attribute checks are still 11/11. Shipped in 0.7.0. This did not claim graph-check parity; see 0.8.0.
 
-### 0.8.0 — Close the 20 missing Terraform AWS resource ids
+### 0.8.0 — Close the 20 missing Terraform AWS resource ids (closed in 0.8.0)
 
 Goal: each missing `CKV_AWS_*` resource id is either a real check with fixtures, or a row in fidelity.md that names the engine limit. Required for 1.0. The fidelity table still labels the 928-id directory as AWS; split that first so later patches are aimed at the 20, not at Azure. This milestone also carries the Dockerfile graph checks (`CKV2_DOCKER_*`), so the Docker claim covers attribute and graph checks and not only the attribute row.
 
 - [x] Fidelity table separates attribute checks from graph checks, and the Docker "11/11" wording says attribute only. Shipped in 0.7.1.
 - [x] `CKV2_DOCKER_1` (sudo) and `CKV2_DOCKER_2` (curl certificate validation) with pass and fail fixtures. Shipped in 0.7.1.
 - [x] Dockerfile graph checks `CKV2_DOCKER_3` (wget), `4` (pip `--trusted-host`), `7` (apk `--allow-untrusted`), `8` (apt-get `--allow-unauthenticated`), `9` (dnf, tdnf, yum `--nogpgcheck`), `10` (rpm signature options), `11` (apt-get `--force-yes`), `13` (npm and yarn `strict-ssl false`), `15` (yum and dnf `sslverify`) and `17` (`chpasswd`): `RUN` regex checks that fit the current attribute operators. Shipped together in 0.7.3, each with pass and fail fixtures and a table-driven edge test.
-- [ ] Dockerfile graph checks `CKV2_DOCKER_5`, `6`, `12`, `14` and `16` (environment variables set with `ENV` or `ARG`, or `export` inside `RUN`): needs `ENV` and `ARG` values in the Dockerfile attributes first.
-- [ ] Minor closer for Docker: `docs/fidelity.md` shows 17/17 for `CKV2_DOCKER_*`, or each leftover id has an explicit exclusion and the percentage is computed without it.
-- [ ] Decide the Kubernetes graph checks (`CKV2_K8S_1`–`6`, 0/6): implement, or name the engine limit in `docs/fidelity.md`. Not a Docker box; it follows the Docker boxes.
-- [ ] Split the fidelity table: one row for the 928-id Terraform resource directory (341/928, 36.7%), one row for `CKV_AWS_*` (341/361). Align the README sentence with those two rows. The README already cites 36.7%; `docs/fidelity.md` still uses the single mislabeled row.
+- [x] Dockerfile graph checks `CKV2_DOCKER_5`, `6`, `12`, `14` and `16` (environment variables set with `ENV` or `ARG`, or `export` inside `RUN`): `ENV` and `ARG` values are in the Dockerfile attributes. Shipped in 0.8.0.
+- [x] Minor closer for Docker: `docs/fidelity.md` shows 17/17 for `CKV2_DOCKER_*`. Shipped in 0.8.0.
+- [x] Decide the Kubernetes graph checks (`CKV2_K8S_1`–`6`, 0/6): all six are named engine exclusions in `docs/fidelity.md` (they need edges between Kubernetes resources). Decided in 0.8.0.
+- [x] Split the fidelity table: one row for the 928-id Terraform resource directory (352/928), one row for `CKV_AWS_*` (352/361). README aligned. Shipped in 0.8.0.
 - [x] `CKV_AWS_61`
-- [ ] `CKV_AWS_70`
+- [x] `CKV_AWS_70` (0.8.0)
 - [x] `CKV_AWS_93`
 - [x] `CKV_AWS_112`
 - [x] `CKV_AWS_113`
-- [ ] `CKV_AWS_121`
-- [ ] `CKV_AWS_165`
-- [ ] `CKV_AWS_192`
-- [ ] `CKV_AWS_208`
+- [x] `CKV_AWS_121` (0.8.0)
+- [x] `CKV_AWS_165` (0.8.0: named engine exclusion in fidelity.md)
+- [x] `CKV_AWS_192` (0.8.0)
+- [x] `CKV_AWS_208` (0.8.0)
 - [x] `CKV_AWS_213`
-- [ ] `CKV_AWS_250`
-- [ ] `CKV_AWS_256`
-- [ ] `CKV_AWS_274`
-- [ ] `CKV_AWS_342`
-- [ ] `CKV_AWS_355`
-- [ ] `CKV_AWS_375`
-- [ ] `CKV_AWS_379`
-- [ ] `CKV_AWS_385`
-- [ ] `CKV_AWS_387`
-- [ ] `CKV_AWS_393`
-- [ ] Policy-document walk for IAM JSON (the operator or helper the next five checks share). One release, no new check id yet.
-- [ ] `CKV_AWS_45`
-- [ ] `CKV_AWS_287`
-- [ ] `CKV_AWS_288`
-- [ ] `CKV_AWS_289`
-- [ ] `CKV_AWS_290`
-- [ ] Minor closer: fidelity.md shows 361/361, or each leftover id has an explicit exclusion and the percentage is computed without it.
+- [x] `CKV_AWS_250` (0.8.0)
+- [x] `CKV_AWS_256` (0.8.0)
+- [x] `CKV_AWS_274` (0.8.0)
+- [x] `CKV_AWS_342` (0.8.0)
+- [x] `CKV_AWS_355` (0.8.0: named engine exclusion in fidelity.md)
+- [x] `CKV_AWS_375` (0.8.0)
+- [x] `CKV_AWS_379` (0.8.0: named engine exclusion in fidelity.md)
+- [x] `CKV_AWS_385` (0.8.0)
+- [x] `CKV_AWS_387` (0.8.0)
+- [x] `CKV_AWS_393` (0.8.0: named engine exclusion in fidelity.md)
+- [x] Policy-document walk for IAM JSON: `no_element` over decoded `policy.Statement` already walks statements (used by `CKV_AWS_70`, `385`, `387`). The Cloudsplaining ids below need an IAM action database the walker does not have, so they are named exclusions. Decided in 0.8.0.
+- [x] `CKV_AWS_45` (0.8.0: named engine exclusion in fidelity.md)
+- [x] `CKV_AWS_287` (0.8.0: named engine exclusion in fidelity.md)
+- [x] `CKV_AWS_288` (0.8.0: named engine exclusion in fidelity.md)
+- [x] `CKV_AWS_289` (0.8.0: named engine exclusion in fidelity.md)
+- [x] `CKV_AWS_290` (0.8.0: named engine exclusion in fidelity.md)
+- [x] Minor closer: fidelity.md shows 352/361 with nine explicit exclusions; coverage of expressible ids is 100%. Shipped in 0.8.0.
 
 If a listed id cannot be expressed, document the missing operator in fidelity.md, tick that id's box with the exclusion, and do not invent a check that fails the wrong resources. The policy-document box is the intended home for the five IAM ids; only exclude one of them if that walker still cannot express it.
 
@@ -403,7 +402,7 @@ Any of these can ship on a day when the next milestone box is a one-check port t
 - [x] On the next version bump, clear the Cargo warnings in [#85](https://github.com/jose-compu/rustmaninoff/issues/85): drop unused workspace `readme` (keep the CLI readme), point workspace `homepage` at `https://jose-compu.github.io/rustmaninoff/`. Shipped in 0.5.4.
 - [ ] `CKV_K8S_95`: match Checkov's duration grammar, or narrow the fidelity note if the approximation is the intended behavior. One patch.
 - [ ] Multi-document Kubernetes YAML: `end_line` for earlier documents must not extend to EOF ([#119](https://github.com/jose-compu/rustmaninoff/issues/119)).
-- [ ] Dockerfile discovery must not treat `Dockerfile.dockerignore` as a Dockerfile ([#113](https://github.com/jose-compu/rustmaninoff/issues/113)).
+- [x] Dockerfile discovery must not treat `Dockerfile.dockerignore` as a Dockerfile ([#113](https://github.com/jose-compu/rustmaninoff/issues/113)). Shipped in 0.8.0.
 - [ ] Each Checkov-compare disagreement: fix the check, or add one row to the divergence table. One disagreement per patch. Open reports today: [#107](https://github.com/jose-compu/rustmaninoff/issues/107), [#108](https://github.com/jose-compu/rustmaninoff/issues/108), [#109](https://github.com/jose-compu/rustmaninoff/issues/109), [#110](https://github.com/jose-compu/rustmaninoff/issues/110), [#111](https://github.com/jose-compu/rustmaninoff/issues/111), [#114](https://github.com/jose-compu/rustmaninoff/issues/114).
 - [ ] False positives reported against a published CKV id: one id per patch, with a fixture that used to fail and now passes. Same open set as the line above, plus any new report.
 - [ ] Speed: a CI benchmark failure (median more than 15% slower, [#89](https://github.com/jose-compu/rustmaninoff/issues/89)) is fixed in the next patch, or that same patch explains the regression and updates the threshold. Do not merge an unexplained fail.

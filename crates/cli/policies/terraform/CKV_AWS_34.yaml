@@ -1,0 +1,46 @@
+metadata:
+  id: CKV_AWS_34
+  name: Ensure CloudFront distribution ViewerProtocolPolicy is set to HTTPS
+  category: ENCRYPTION
+  severity: MEDIUM
+  framework: terraform
+  guidelines: Adapted from Checkov CKV_AWS_34. Fails when the default or any ordered cache behavior sets `viewer_protocol_policy = "allow-all"`. https://github.com/bridgecrewio/checkov
+resource_types:
+- aws_cloudfront_distribution
+definition:
+  and:
+  - cond_type: attribute
+    attribute: default_cache_behavior.viewer_protocol_policy
+    operator: not_equals
+    value: allow-all
+  - cond_type: attribute
+    attribute: ordered_cache_behavior.viewer_protocol_policy
+    operator: not_equals
+    value: allow-all
+fixtures:
+  fail: |
+    resource "aws_cloudfront_distribution" "bad" {
+      enabled = true
+      default_cache_behavior {
+        target_origin_id       = "s3"
+        viewer_protocol_policy = "redirect-to-https"
+      }
+      ordered_cache_behavior {
+        path_pattern           = "/static/*"
+        target_origin_id       = "s3"
+        viewer_protocol_policy = "allow-all"
+      }
+    }
+  pass: |
+    resource "aws_cloudfront_distribution" "good" {
+      enabled = true
+      default_cache_behavior {
+        target_origin_id       = "s3"
+        viewer_protocol_policy = "redirect-to-https"
+      }
+      ordered_cache_behavior {
+        path_pattern           = "/static/*"
+        target_origin_id       = "s3"
+        viewer_protocol_policy = "https-only"
+      }
+    }

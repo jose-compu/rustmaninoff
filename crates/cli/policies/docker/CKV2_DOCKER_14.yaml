@@ -1,0 +1,42 @@
+metadata:
+  id: CKV2_DOCKER_14
+  name: "Ensure that certificate validation isn't disabled for git by setting the environment variable 'GIT_SSL_NO_VERIFY' to any value"
+  category: APPLICATION_SECURITY
+  severity: HIGH
+  framework: docker
+  guidelines: Matches Checkov graph check CKV2_DOCKER_14 (EnvGitSslNoVerify). Fails when an `ENV` or `ARG` value, or a `RUN` line (including `export`), matches Checkov's regex for that variable. Regexes are copied from Checkov and anchored at the start, as Checkov's `re.match` is. Line continuations are joined with a space. https://github.com/bridgecrewio/checkov
+resource_types:
+- dockerfile
+definition:
+  and:
+  - or:
+    - cond_type: attribute
+      attribute: ENV
+      operator: not_exists
+    - cond_type: attribute
+      attribute: ENV.value
+      operator: not_regex_match
+      value: "^(.*\\s+)?(GIT_SSL_NO_VERIFY(=|\\s+)[^\\s]+).*"
+  - or:
+    - cond_type: attribute
+      attribute: ARG
+      operator: not_exists
+    - cond_type: attribute
+      attribute: ARG.value
+      operator: not_regex_match
+      value: "^(.*\\s+)?(GIT_SSL_NO_VERIFY(=|\\s+)[^\\s]+).*"
+  - or:
+    - cond_type: attribute
+      attribute: RUN
+      operator: not_exists
+    - cond_type: attribute
+      attribute: RUN.value
+      operator: not_regex_match
+      value: "^(.*[\\s;&|]+)?(export\\s+)?(GIT_SSL_NO_VERIFY=(([^\\s]+)|('[^']+')|(\\\"[^s\\\"]+\\\"))).*"
+fixtures:
+  fail: |
+    FROM python:3.12-slim
+    ENV GIT_SSL_NO_VERIFY=1
+  pass: |
+    FROM python:3.12-slim
+    ENV GIT_TERMINAL_PROMPT=0

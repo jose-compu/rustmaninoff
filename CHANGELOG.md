@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.8.0 — 2026-12-12
+
+Closes milestone 0.8.0.
+
+### Added
+
+- Dockerfile parser: `ENV` and `ARG` instructions are attributes (`ENV.value`, `ARG.value`, raw text), and each `RUN` keeps its raw text in `RUN.value`.
+- `CKV2_DOCKER_5`, `6`, `12`, `14`, `16` with Checkov's regexes: `PYTHONHTTPSVERIFY=0`, `NODE_TLS_REJECT_UNAUTHORIZED=0`, `NPM_CONFIG_STRICT_SSL=false`, `GIT_SSL_NO_VERIFY` and `PIP_TRUSTED_HOST` set by `ENV`, `ARG`, or on a `RUN` line (including `export`). Docker graph coverage is 17/17.
+- Terraform `CKV_AWS_34` (CloudFront `allow-all` viewer protocol), `70` (S3 policy with a `*` principal and no narrowing condition), `121` (Config aggregator in all regions), `192` (WAFv2 Log4j managed rule), `208` (MQ broker version), `250` (RDS PostgreSQL `log_fdw` versions), `256` (DLM cross-region copy with CMK), `274` (AdministratorAccess attachment), `342` (WAF rule without action), `375` (S3 ACL global view), `385` (SNS cross-account principal without condition), `387` (SQS public wildcard). Each has pass and fail fixtures. `CKV_AWS_34` existed only for CloudFormation before.
+- `docs/fidelity.md`: separate rows for the 928-id Terraform resource directory (all clouds, 352/928) and `CKV_AWS_*` (352/361); an "expressible" column; an engine-exclusion table naming the missing feature for `CKV_AWS_45`, `165`, `287`–`290`, `355`, `379`, `393` and `CKV2_K8S_1`–`6`.
+
+### Changed
+
+- `CKV2_DOCKER_1`–`17` `RUN` conditions read `RUN.value`, so a `$VAR` elsewhere on the line no longer turns a finding into unknown.
+- The Terraform coverage rows count Terraform policies only; a CloudFormation-only id no longer counts toward Terraform coverage.
+
+### Fixed
+
+- `Dockerfile.dockerignore` (and any `*.dockerignore`) is no longer discovered as a Dockerfile ([#113](https://github.com/jose-compu/rustmaninoff/issues/113)).
+
+Existing scans can report new findings under the new ids. Catalog: **577** checks (Terraform 385, CloudFormation 51, Kubernetes 113, Docker 28).
+
 ## 0.7.3 — 2026-12-11
 
 - Ten new Dockerfile graph checks with Checkov's meaning. A `RUN` instruction fails when it:

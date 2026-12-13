@@ -1,0 +1,70 @@
+metadata:
+  id: CKV_AWS_387
+  name: "Ensure SQS policy does not allow public access through wildcards"
+  category: GENERAL_SECURITY
+  severity: HIGH
+  framework: terraform
+  guidelines: "Adapted from Checkov CKV_AWS_387. Fails when an Allow statement with a `*` or `sqs:` action has a `*` principal and no `Condition` key. https://github.com/bridgecrewio/checkov"
+resource_types:
+- aws_sqs_queue_policy
+definition:
+  cond_type: no_element
+  attribute: policy.Statement
+  where:
+    and:
+    - cond_type: attribute
+      attribute: Effect
+      operator: equals
+      value: Allow
+    - or:
+      - cond_type: attribute
+        attribute: Action
+        operator: equals_any
+        value: "*"
+      - cond_type: attribute
+        attribute: Action
+        operator: starting_with
+        value: "sqs:"
+      - cond_type: attribute
+        attribute: Action
+        operator: starting_with
+        value: "SQS:"
+    - or:
+      - cond_type: attribute
+        attribute: Principal
+        operator: equals
+        value: "*"
+      - cond_type: attribute
+        attribute: Principal.AWS
+        operator: equals_any
+        value: "*"
+    - cond_type: attribute
+      attribute: Condition
+      operator: not_exists
+fixtures:
+  fail: |
+    resource "aws_sqs_queue_policy" "bad" {
+      queue_url = "https://sqs.us-east-1.amazonaws.com/123456789012/q"
+      policy = jsonencode({
+        Version = "2012-10-17"
+        Statement = [{
+          Effect    = "Allow"
+          Principal = "*"
+          Action    = "sqs:SendMessage"
+          Resource  = "*"
+        }]
+      })
+    }
+  pass: |
+    resource "aws_sqs_queue_policy" "good" {
+      queue_url = "https://sqs.us-east-1.amazonaws.com/123456789012/q"
+      policy = jsonencode({
+        Version = "2012-10-17"
+        Statement = [{
+          Effect    = "Allow"
+          Principal = { AWS = "arn:aws:iam::123456789012:root" }
+          Action    = "sqs:SendMessage"
+          Resource  = "*"
+        }]
+      })
+    }

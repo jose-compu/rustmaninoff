@@ -756,3 +756,229 @@ fn ckv2_docker_run_regex_checks() {
         );
     }
 }
+
+#[test]
+fn dockerignore_next_to_a_dockerfile_is_not_a_dockerfile() {
+    assert!(!crate::is_dockerfile_name(Path::new(
+        "Dockerfile.dockerignore"
+    )));
+    assert!(!crate::is_dockerfile_name(Path::new(
+        "app.Dockerfile.dockerignore"
+    )));
+    assert!(crate::is_dockerfile_name(Path::new("Dockerfile.prod")));
+    assert!(crate::is_dockerfile_name(Path::new("app.Dockerfile")));
+}
+
+#[test]
+fn ckv2_docker_env_arg_checks() {
+    use Status::{Failed, Passed};
+    let cases: &[(&str, &str, Status)] = &[
+        ("CKV2_DOCKER_5", "ENV PYTHONHTTPSVERIFY=0", Failed),
+        ("CKV2_DOCKER_5", "ENV PYTHONHTTPSVERIFY 0", Failed),
+        ("CKV2_DOCKER_5", "ARG PYTHONHTTPSVERIFY=\"0\"", Failed),
+        ("CKV2_DOCKER_5", "ENV A=1 PYTHONHTTPSVERIFY=0", Failed),
+        (
+            "CKV2_DOCKER_5",
+            "RUN PYTHONHTTPSVERIFY=0 python app.py",
+            Failed,
+        ),
+        ("CKV2_DOCKER_5", "ENV MYPYTHONHTTPSVERIFY=0", Passed),
+        ("CKV2_DOCKER_5", "RUN PYTHONHTTPSVERIFY=0", Passed),
+        (
+            "CKV2_DOCKER_6",
+            "ENV NODE_TLS_REJECT_UNAUTHORIZED=0",
+            Failed,
+        ),
+        (
+            "CKV2_DOCKER_6",
+            "RUN NODE_TLS_REJECT_UNAUTHORIZED=0 node x.js",
+            Failed,
+        ),
+        (
+            "CKV2_DOCKER_6",
+            "ENV NODE_TLS_REJECT_UNAUTHORIZED=1",
+            Passed,
+        ),
+        ("CKV2_DOCKER_12", "ENV npm_config_strict_ssl=false", Failed),
+        (
+            "CKV2_DOCKER_12",
+            "RUN NPM_CONFIG_STRICT_SSL=false npm ci",
+            Failed,
+        ),
+        ("CKV2_DOCKER_12", "ENV NPM_CONFIG_STRICT_SSL=true", Passed),
+        ("CKV2_DOCKER_14", "ENV GIT_SSL_NO_VERIFY=$ANY", Failed),
+        ("CKV2_DOCKER_14", "ARG GIT_SSL_NO_VERIFY true", Failed),
+        (
+            "CKV2_DOCKER_14",
+            "RUN export GIT_SSL_NO_VERIFY=1 && git clone https://x.example/r",
+            Failed,
+        ),
+        ("CKV2_DOCKER_14", "ARG GIT_SSL_NO_VERIFY", Passed),
+        (
+            "CKV2_DOCKER_16",
+            "ENV PIP_TRUSTED_HOST=pypi.example.com",
+            Failed,
+        ),
+        (
+            "CKV2_DOCKER_16",
+            "RUN PIP_TRUSTED_HOST=pypi.example.com pip install x",
+            Failed,
+        ),
+        (
+            "CKV2_DOCKER_16",
+            "ENV PIP_INDEX_URL=https://pypi.org/simple",
+            Passed,
+        ),
+    ];
+    for (id, line, expected) in cases {
+        let alone = format!("FROM python:3.12-slim\n{line}\n");
+        assert_eq!(docker_status(id, &alone), *expected, "{id}: {line}");
+        let mixed = format!("FROM python:3.12-slim\nENV LANG=C.UTF-8\nRUN echo $HOME\n{line}\n");
+        assert_eq!(docker_status(id, &mixed), *expected, "{id} mixed: {line}");
+    }
+    for id in [
+        "CKV2_DOCKER_5",
+        "CKV2_DOCKER_6",
+        "CKV2_DOCKER_12",
+        "CKV2_DOCKER_14",
+        "CKV2_DOCKER_16",
+    ] {
+        assert_eq!(
+            docker_status(id, "FROM alpine:3.20\n"),
+            Passed,
+            "{id} empty"
+        );
+    }
+    // A `$VAR` elsewhere on a RUN line no longer hides a RUN regex finding.
+    assert_eq!(
+        docker_status(
+            "CKV2_DOCKER_3",
+            "FROM alpine:3.20\nRUN wget --no-check-certificate $URL\n"
+        ),
+        Failed
+    );
+}
+
+fn tf_status(check_id: &str, source: &str, name: &str) -> Status {
+    let policies: Vec<_> = builtin_policies()
+        .expect("embedded policies")
+        .into_iter()
+        .filter(|p| p.id.as_ref() == check_id && p.framework == Some(Framework::Terraform))
+        .collect();
+    assert!(!policies.is_empty(), "{check_id} missing");
+    let out = rustmaninoff_parser_terraform::parse_file(Path::new("main.tf"), source);
+    assert!(out.diagnostics.is_empty(), "{:?}", out.diagnostics);
+    rustmaninoff_engine::evaluate(&out.resources, &policies)
+        .iter()
+        .find(|f| f.check_id.as_ref() == check_id && f.resource_name.as_ref() == name)
+        .map(|f| f.status)
+        .unwrap_or_else(|| panic!("no {check_id} finding for {name}"))
+}
+
+#[test]
+fn ckv_aws_milestone_080_edges() {
+    use Status::{Failed, Passed};
+    let mq = |engine: &str, version: &str| {
+        format!("resource \"aws_mq_broker\" \"b\" {{\n  engine_type = \"{engine}\"\n  engine_version = \"{version}\"\n}}\n")
+    };
+    assert_eq!(
+        tf_status("CKV_AWS_208", &mq("ActiveMQ", "5.18.4"), "b"),
+        Passed
+    );
+    assert_eq!(
+        tf_status("CKV_AWS_208", &mq("ActiveMQ", "5.9.1"), "b"),
+        Failed
+    );
+    assert_eq!(
+        tf_status("CKV_AWS_208", &mq("RabbitMQ", "3.11.20"), "b"),
+        Passed
+    );
+    assert_eq!(
+        tf_status("CKV_AWS_208", &mq("RabbitMQ", "3.8.6"), "b"),
+        Failed
+    );
+    assert_eq!(
+        tf_status("CKV_AWS_208", &mq("RabbitMQ", "3.13"), "b"),
+        Passed
+    );
+    let pg = |engine: &str, version: &str| {
+        format!("resource \"aws_db_instance\" \"d\" {{\n  engine = \"{engine}\"\n  engine_version = \"{version}\"\n}}\n")
+    };
+    for (engine, version, expected) in [
+        ("postgres", "14.1", Passed),
+        ("postgres", "12.6", Failed),
+        ("postgres", "12.7", Passed),
+        ("postgres", "11.12", Passed),
+        ("postgres", "10.16", Failed),
+        ("postgres", "9.6.22", Passed),
+        ("postgres", "9.6.21", Failed),
+        ("postgres", "9.6", Passed),
+        ("postgres", "14", Passed),
+        ("aurora-postgresql", "11.9", Passed),
+        ("aurora-postgresql", "11.8", Failed),
+        ("aurora-postgresql", "10.14", Passed),
+        ("mysql", "5.7", Passed),
+    ] {
+        assert_eq!(
+            tf_status("CKV_AWS_250", &pg(engine, version), "d"),
+            expected,
+            "{engine} {version}"
+        );
+    }
+    let role = "resource \"aws_iam_role\" \"r\" {\n  managed_policy_arns = [\"arn:aws:iam::aws:policy/ReadOnlyAccess\", \"arn:aws:iam::aws:policy/AdministratorAccess\"]\n}\n";
+    assert_eq!(tf_status("CKV_AWS_274", role, "r"), Failed);
+    let amplify = "resource \"aws_iam_role\" \"r\" {\n  managed_policy_arns = [\"arn:aws:iam::aws:policy/AdministratorAccess-Amplify\"]\n}\n";
+    assert_eq!(tf_status("CKV_AWS_274", amplify, "r"), Passed);
+    let s3 = |principal: &str, condition: &str| {
+        format!("resource \"aws_s3_bucket_policy\" \"p\" {{\n  bucket = \"b\"\n  policy = jsonencode({{\n    Statement = [{{\n      Effect = \"Allow\"\n      Principal = {principal}\n      Action = \"s3:GetObject\"\n      {condition}\n    }}]\n  }})\n}}\n")
+    };
+    assert_eq!(
+        tf_status("CKV_AWS_70", &s3("{ AWS = [\"*\"] }", ""), "p"),
+        Failed
+    );
+    assert_eq!(
+        tf_status(
+            "CKV_AWS_70",
+            &s3("{ AWS = \"arn:aws:iam::123456789012:root\" }", ""),
+            "p"
+        ),
+        Passed
+    );
+    assert_eq!(
+        tf_status(
+            "CKV_AWS_70",
+            &s3(
+                "\"*\"",
+                "Condition = { ArnLike = { \"aws:PrincipalArn\" = \"arn:aws:iam::*\" } }"
+            ),
+            "p"
+        ),
+        Failed
+    );
+    assert_eq!(
+        tf_status("CKV_AWS_70", &s3("\"*\"", "Condition = { ArnLike = { \"aws:PrincipalArn\" = \"arn:aws:iam::123456789012:role/x\" } }"), "p"),
+        Passed
+    );
+    assert_eq!(
+        tf_status(
+            "CKV_AWS_70",
+            &s3(
+                "\"*\"",
+                "Condition = { StringEquals = { \"aws:sourceVpce\" = \"vpce-1\" } }"
+            ),
+            "p"
+        ),
+        Passed
+    );
+    assert_eq!(
+        tf_status(
+            "CKV_AWS_70",
+            &s3(
+                "\"*\"",
+                "Condition = { Bool = { \"aws:SecureTransport\" = \"true\" } }"
+            ),
+            "p"
+        ),
+        Failed
+    );
+}

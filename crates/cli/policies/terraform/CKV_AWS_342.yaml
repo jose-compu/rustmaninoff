@@ -1,0 +1,84 @@
+metadata:
+  id: CKV_AWS_342
+  name: "Ensure WAF rule has any actions"
+  category: APPLICATION_SECURITY
+  severity: MEDIUM
+  framework: terraform
+  guidelines: "Adapted from Checkov CKV_AWS_342. Fails when a `rule`, `rules` or `activated_rule` block has no non-empty `action`, no non-empty `override_action` and no managed rule group statement. https://github.com/bridgecrewio/checkov"
+resource_types:
+- aws_waf_web_acl
+- aws_wafregional_web_acl
+- aws_wafv2_web_acl
+- aws_wafv2_rule_group
+- aws_wafregional_rule_group
+- aws_waf_rule_group
+definition:
+  and:
+  - cond_type: no_element
+    attribute: rule
+    where:
+      and:
+      - cond_type: attribute
+        attribute: action
+        operator: is_empty
+      - cond_type: attribute
+        attribute: override_action
+        operator: is_empty
+      - cond_type: attribute
+        attribute: statement.managed_rule_group_statement
+        operator: not_exists
+  - cond_type: no_element
+    attribute: rules
+    where:
+      and:
+      - cond_type: attribute
+        attribute: action
+        operator: is_empty
+      - cond_type: attribute
+        attribute: override_action
+        operator: is_empty
+      - cond_type: attribute
+        attribute: statement.managed_rule_group_statement
+        operator: not_exists
+  - cond_type: no_element
+    attribute: activated_rule
+    where:
+      and:
+      - cond_type: attribute
+        attribute: action
+        operator: is_empty
+      - cond_type: attribute
+        attribute: override_action
+        operator: is_empty
+      - cond_type: attribute
+        attribute: statement.managed_rule_group_statement
+        operator: not_exists
+fixtures:
+  fail: |
+    resource "aws_waf_web_acl" "bad" {
+      name        = "bad"
+      metric_name = "bad"
+      default_action {
+        type = "ALLOW"
+      }
+      rules {
+        priority = 1
+        rule_id  = "abc"
+        action {}
+      }
+    }
+  pass: |
+    resource "aws_waf_web_acl" "good" {
+      name        = "good"
+      metric_name = "good"
+      default_action {
+        type = "ALLOW"
+      }
+      rules {
+        priority = 1
+        rule_id  = "abc"
+        action {
+          type = "BLOCK"
+        }
+      }
+    }

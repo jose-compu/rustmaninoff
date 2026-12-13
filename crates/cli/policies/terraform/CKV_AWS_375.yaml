@@ -1,0 +1,57 @@
+metadata:
+  id: CKV_AWS_375
+  name: "Ensure AWS S3 bucket does not have global view ACL permissions enabled"
+  category: NETWORKING
+  severity: HIGH
+  framework: terraform
+  guidelines: "Adapted from Checkov CKV_AWS_375. Fails when an `access_control_policy` grant gives `FULL_CONTROL` or `READ_ACP` to the AllUsers group URI. https://github.com/bridgecrewio/checkov"
+resource_types:
+- aws_s3_bucket_acl
+definition:
+  cond_type: no_element
+  attribute: access_control_policy.grant
+  where:
+    and:
+    - cond_type: attribute
+      attribute: permission
+      operator: within
+      value:
+      - FULL_CONTROL
+      - READ_ACP
+    - cond_type: attribute
+      attribute: grantee.uri
+      operator: equals_any
+      value: http://acs.amazonaws.com/groups/global/AllUsers
+fixtures:
+  fail: |
+    resource "aws_s3_bucket_acl" "bad" {
+      bucket = "logs"
+      access_control_policy {
+        grant {
+          grantee {
+            type = "Group"
+            uri  = "http://acs.amazonaws.com/groups/global/AllUsers"
+          }
+          permission = "READ_ACP"
+        }
+        owner {
+          id = "owner"
+        }
+      }
+    }
+  pass: |
+    resource "aws_s3_bucket_acl" "good" {
+      bucket = "logs"
+      access_control_policy {
+        grant {
+          grantee {
+            type = "Group"
+            uri  = "http://acs.amazonaws.com/groups/global/AllUsers"
+          }
+          permission = "READ"
+        }
+        owner {
+          id = "owner"
+        }
+      }
+    }
