@@ -148,14 +148,26 @@ pub fn execute(cli: Cli) -> anyhow::Result<i32> {
 }
 
 pub fn scan(request: &ScanRequest) -> anyhow::Result<ScanResult> {
+    // Load the built-in policies while files are discovered, parsed and expanded.
+    let policy_loader = std::thread::spawn(|| {
+        let _ = shared_policies();
+    });
     let files = discover(&request.path, &request.excluded);
     let tf_ctx = terraform_eval_context(request)?;
-    let parsed: Vec<ParseOutput> = files
+    let parsed: Vec<(PathBuf, String, ParseOutput)> = files
         .par_iter()
         .filter_map(|path| {
             classify_and_parse(path, &request.frameworks, &tf_ctx, request.plan_scope)
+                .map(|(source, output)| (path.clone(), source, output))
         })
         .collect();
+    let (tf_files, mut parsed): (Vec<(PathBuf, String)>, Vec<ParseOutput>) = parsed
+        .into_iter()
+        .map(|(path, source, output)| ((path, source), output))
+        .unzip();
+    if request.frameworks.contains(&Framework::Terraform) {
+        rustmaninoff_parser_terraform::expand_scan(&tf_files, &mut parsed, &tf_ctx);
+    }
     let mut resources = Vec::new();
     let mut diagnostics = Vec::new();
     let mut edges = Vec::new();
@@ -164,6 +176,7 @@ pub fn scan(request: &ScanRequest) -> anyhow::Result<ScanResult> {
         diagnostics.extend(output.diagnostics);
         edges.extend(output.edges);
     }
+    let _ = policy_loader.join();
     let policies = select_policies(request)?;
     let mut findings = evaluate(&resources, policies.as_ref());
     findings.extend(evaluate_graph(&resources, &edges, policies.as_ref()));
@@ -393,21 +406,27 @@ fn classify_and_parse(
     frameworks: &[Framework],
     tf_ctx: &rustmaninoff_parser_terraform::EvalContext,
     plan_scope: rustmaninoff_parser_terraform::PlanScope,
-) -> Option<ParseOutput> {
+) -> Option<(String, ParseOutput)> {
     let meta = fs::symlink_metadata(path).ok()?;
     let file_type = meta.file_type();
     if file_type.is_symlink() || !file_type.is_file() {
         return None;
     }
     if meta.len() > MAX_SOURCE_BYTES {
-        return Some(skipped_file(path, "file exceeds 10MB and was skipped"));
+        return Some((
+            String::new(),
+            skipped_file(path, "file exceeds 10MB and was skipped"),
+        ));
     }
     let source = fs::read_to_string(path).ok()?;
     if source.len() as u64 > MAX_SOURCE_BYTES {
-        return Some(skipped_file(path, "file exceeds 10MB and was skipped"));
+        return Some((
+            String::new(),
+            skipped_file(path, "file exceeds 10MB and was skipped"),
+        ));
     }
     if let Some(message) = input_limit(&source) {
-        return Some(skipped_file(path, message));
+        return Some((String::new(), skipped_file(path, message)));
     }
     let kind = detect(path, &source)?;
     if !frameworks.contains(&kind) {
@@ -424,7 +443,7 @@ fn classify_and_parse(
         Framework::Kubernetes => rustmaninoff_parser_k8s::parse_file(path, &source),
         Framework::Docker => rustmaninoff_parser_docker::parse_file(path, &source),
     };
-    Some(output)
+    Some((source, output))
 }
 
 fn skipped_file(path: &Path, message: &str) -> ParseOutput {

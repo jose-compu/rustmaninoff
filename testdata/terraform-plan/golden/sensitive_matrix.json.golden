@@ -45,7 +45,7 @@
         "file_path": "testdata/terraform-plan/sensitive_matrix.tfplan.json",
         "framework": "terraform_plan",
         "guideline": "Adapted from Checkov CKV_AWS_20. https://github.com/bridgecrewio/checkov",
-        "resource": "aws_s3_bucket.module.child.logs",
+        "resource": "aws_s3_bucket.nested",
         "severity": "HIGH",
         "skip_reason": null
       },
@@ -60,7 +60,7 @@
         "file_path": "testdata/terraform-plan/sensitive_matrix.tfplan.json",
         "framework": "terraform_plan",
         "guideline": "Adapted from Checkov CKV_AWS_20. https://github.com/bridgecrewio/checkov",
-        "resource": "aws_s3_bucket.nested",
+        "resource": "module.child.aws_s3_bucket.logs",
         "severity": "HIGH",
         "skip_reason": null
       }
@@ -76,5 +76,5 @@
     "unknown": 0
   },
   "tool": "rustmaninoff",
-  "version": "0.8.0"
+  "version": "0.9.0"
 }

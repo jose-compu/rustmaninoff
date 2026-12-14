@@ -982,3 +982,205 @@ fn ckv_aws_milestone_080_edges() {
         Failed
     );
 }
+
+fn write_tree(root: &Path, files: &[(&str, &str)]) {
+    for (rel, body) in files {
+        let path = root.join(rel);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, body).unwrap();
+    }
+}
+
+fn temp_root(tag: &str) -> std::path::PathBuf {
+    let nanos = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let dir = std::env::temp_dir().join(format!("rustmaninoff-{tag}-{nanos}"));
+    fs::create_dir_all(&dir).unwrap();
+    dir
+}
+
+fn scan_dir(root: &Path, checks: &[&str]) -> crate::ScanResult {
+    let request = crate::ScanRequest {
+        path: root.to_path_buf(),
+        frameworks: vec![Framework::Terraform],
+        checks: checks.iter().map(|c| c.to_string()).collect(),
+        skip_checks: Vec::new(),
+        external_dirs: Vec::new(),
+        fail_on: Severity::Low,
+        var_files: Vec::new(),
+        show_unknown: true,
+        show_passed: true,
+        compact: false,
+        soft_fail: true,
+        outputs: Vec::new(),
+        json_file: None,
+        sarif_file: None,
+        junit_file: None,
+        excluded: Vec::new(),
+        plan_scope: rustmaninoff_parser_terraform::PlanScope::Changes,
+    };
+    crate::scan(&request).expect("scan")
+}
+
+fn addresses(result: &crate::ScanResult, check: &str, status: Status) -> Vec<String> {
+    let mut out: Vec<String> = result
+        .findings
+        .iter()
+        .filter(|f| f.check_id.as_ref() == check && f.status == status)
+        .map(|f| f.resource_address.to_string())
+        .collect();
+    out.sort();
+    out
+}
+
+const VOL: &str = "resource \"aws_ebs_volume\" \"v\" {\n  availability_zone = \"us-east-1a\"\n}\n";
+
+#[test]
+fn local_module_resources_fail_with_module_addresses() {
+    let root = temp_root("module");
+    write_tree(
+        &root,
+        &[
+            (
+                "main.tf",
+                "module \"vol\" {\n  source = \"./mods/vol\"\n}\nmodule \"nested\" {\n  source = \"./mods/outer\"\n}\nmodule \"registry\" {\n  source = \"terraform-aws-modules/ebs/aws\"\n}\n",
+            ),
+            ("mods/vol/main.tf", VOL),
+            ("mods/outer/main.tf", "module \"inner\" {\n  source = \"../vol\"\n}\n"),
+        ],
+    );
+    let result = scan_dir(&root, &["CKV_AWS_3"]);
+    assert_eq!(
+        addresses(&result, "CKV_AWS_3", Status::Failed),
+        vec![
+            "module.nested.module.inner.aws_ebs_volume.v",
+            "module.vol.aws_ebs_volume.v"
+        ]
+    );
+    assert!(result.diagnostics.iter().any(|d| d
+        .message
+        .contains("registry and git modules are not loaded")));
+    fs::remove_dir_all(&root).ok();
+}
+
+#[test]
+fn missing_module_directory_is_a_diagnostic() {
+    let root = temp_root("missing");
+    write_tree(
+        &root,
+        &[(
+            "main.tf",
+            "module \"vol\" {\n  source = \"./mods/absent\"\n}\n",
+        )],
+    );
+    let result = scan_dir(&root, &["CKV_AWS_3"]);
+    assert_eq!(result.diagnostics.len(), 1);
+    assert!(result.diagnostics[0].message.contains("not found"));
+    fs::remove_dir_all(&root).ok();
+}
+
+#[test]
+fn module_inputs_override_variable_defaults() {
+    let root = temp_root("inputs");
+    write_tree(
+        &root,
+        &[
+            ("main.tf", "module \"a\" {\n  source = \"./m\"\n  enc = false\n}\nmodule \"b\" {\n  source = \"./m\"\n}\n"),
+            (
+                "m/main.tf",
+                "variable \"enc\" {\n  default = true\n}\nresource \"aws_ebs_volume\" \"v\" {\n  availability_zone = \"us-east-1a\"\n  encrypted = var.enc\n}\n",
+            ),
+        ],
+    );
+    let result = scan_dir(&root, &["CKV_AWS_3"]);
+    assert_eq!(
+        addresses(&result, "CKV_AWS_3", Status::Failed),
+        vec!["module.a.aws_ebs_volume.v"]
+    );
+    assert_eq!(
+        addresses(&result, "CKV_AWS_3", Status::Passed),
+        vec!["module.b.aws_ebs_volume.v"]
+    );
+    fs::remove_dir_all(&root).ok();
+}
+
+#[test]
+fn static_count_and_for_each_expand_to_indexed_addresses() {
+    let root = temp_root("expand");
+    write_tree(
+        &root,
+        &[(
+            "main.tf",
+            "variable \"n\" {\n  default = 2\n}\n\
+             resource \"aws_ebs_volume\" \"c\" {\n  count = var.n\n  availability_zone = \"us-east-1a\"\n  encrypted = count.index == 0\n}\n\
+             resource \"aws_ebs_volume\" \"s\" {\n  for_each = toset([\"a\", \"b\"])\n  availability_zone = \"us-east-1a\"\n}\n\
+             resource \"aws_ebs_volume\" \"m\" {\n  for_each = { one = true, two = false }\n  availability_zone = \"us-east-1a\"\n  encrypted = each.value\n}\n\
+             resource \"aws_ebs_volume\" \"z\" {\n  count = 0\n  availability_zone = \"us-east-1a\"\n}\n\
+             resource \"aws_ebs_volume\" \"u\" {\n  count = var.missing\n  availability_zone = \"us-east-1a\"\n}\n\
+             module \"twice\" {\n  source = \"./m\"\n  count = 2\n}\n",
+        ),
+        ("m/main.tf", VOL)],
+    );
+    let result = scan_dir(&root, &["CKV_AWS_3"]);
+    assert_eq!(
+        addresses(&result, "CKV_AWS_3", Status::Failed),
+        vec![
+            "aws_ebs_volume.c[1]",
+            "aws_ebs_volume.m[\"two\"]",
+            "aws_ebs_volume.s[\"a\"]",
+            "aws_ebs_volume.s[\"b\"]",
+            "aws_ebs_volume.u",
+            "module.twice[0].aws_ebs_volume.v",
+            "module.twice[1].aws_ebs_volume.v",
+        ]
+    );
+    assert_eq!(
+        addresses(&result, "CKV_AWS_3", Status::Passed),
+        vec!["aws_ebs_volume.c[0]", "aws_ebs_volume.m[\"one\"]"]
+    );
+    fs::remove_dir_all(&root).ok();
+}
+
+#[test]
+fn references_through_locals_vars_and_modules_build_graph_edges() {
+    let root = temp_root("refs");
+    write_tree(
+        &root,
+        &[
+            (
+                "main.tf",
+                "locals {\n  b = aws_s3_bucket.logs.id\n}\nresource \"aws_s3_bucket\" \"logs\" {\n  bucket = \"logs\"\n}\n\
+                 resource \"aws_s3_bucket_logging\" \"l\" {\n  bucket = local.b\n  target_bucket = local.b\n  target_prefix = \"x\"\n}\n",
+            ),
+        ],
+    );
+    let result = scan_dir(&root, &["CKV2_AWS_S3_BUCKET_LOGGING"]);
+    assert_eq!(
+        addresses(&result, "CKV2_AWS_S3_BUCKET_LOGGING", Status::Passed),
+        vec!["aws_s3_bucket.logs"]
+    );
+    fs::remove_dir_all(&root).ok();
+
+    let root = temp_root("modrefs");
+    write_tree(
+        &root,
+        &[
+            (
+                "main.tf",
+                "module \"s3\" {\n  source = \"./mods/s3\"\n}\nresource \"aws_s3_bucket_logging\" \"l\" {\n  bucket = module.s3.bucket_id\n  target_bucket = module.s3.bucket_id\n  target_prefix = \"x\"\n}\n",
+            ),
+            (
+                "mods/s3/main.tf",
+                "resource \"aws_s3_bucket\" \"logs\" {\n  bucket = \"logs\"\n}\noutput \"bucket_id\" {\n  value = aws_s3_bucket.logs.id\n}\n",
+            ),
+        ],
+    );
+    let result = scan_dir(&root, &["CKV2_AWS_S3_BUCKET_LOGGING"]);
+    assert_eq!(
+        addresses(&result, "CKV2_AWS_S3_BUCKET_LOGGING", Status::Passed),
+        vec!["module.s3.aws_s3_bucket.logs"]
+    );
+    fs::remove_dir_all(&root).ok();
+}

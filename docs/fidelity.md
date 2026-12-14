@@ -125,6 +125,8 @@ Opt-in `terraform_plan` runs the same check ids as the HCL path for resources th
 | `testdata/terraform-plan/s3_public_fail_sensitive_tag.tfplan.json` | Sensitive leaves show `(sensitive value)`, not cleartext | Default |
 | `testdata/terraform-plan/s3_public_fail.tf` | Same `CKV_AWS_20` failure as the public plan fixture (locked by `plan_and_tf_twin_share_check_id`) | HCL path |
 
+**Modules:** local modules (`./`, `../`) are expanded since 0.9.0, with Checkov-style `module.<name>.<type>.<resource>` addresses.
+
 **Not claimed:** registry and git Terraform modules; binary plan files (JSON only); Helm and Kustomize; a default directory scan picking up `*.tfplan.json`; inventing a graph link from a name that only matches another resource.
 
 ## Refresh

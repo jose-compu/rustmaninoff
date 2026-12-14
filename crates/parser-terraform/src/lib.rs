@@ -1,6 +1,7 @@
 //! Parse Terraform `.tf` and `.tf.json` into resources.
 
 mod eval;
+mod expand;
 mod plan;
 
 pub use plan::{
@@ -18,6 +19,7 @@ use rustmaninoff_ir::{
 };
 
 pub use eval::{parse_tfvars, EvalContext};
+pub use expand::expand_scan;
 
 pub fn parse_file(path: &Path, source: &str) -> ParseOutput {
     parse_file_with_context(path, source, &EvalContext::default())
@@ -31,7 +33,10 @@ pub fn parse_file_with_context(path: &Path, source: &str, external: &EvalContext
         return parse_json(path, source, external);
     }
     match hcl::from_str::<Body>(source) {
-        Ok(body) => parse_body(path, source, &body, external),
+        Ok(body) => {
+            expand::remember_body(path, &body);
+            parse_body(path, source, &body, external)
+        }
         Err(err) => ParseOutput {
             resources: Vec::new(),
             diagnostics: vec![rustmaninoff_ir::Diagnostic {
@@ -272,14 +277,14 @@ fn resource_refs_from_template(template: &TemplateExpr) -> Vec<ResourceRef> {
     refs
 }
 
-fn resource_type_name(kind: ResourceKind, type_name: &str) -> String {
+pub(crate) fn resource_type_name(kind: ResourceKind, type_name: &str) -> String {
     match kind {
         ResourceKind::Data => format!("data.{type_name}"),
         ResourceKind::Managed => type_name.to_string(),
     }
 }
 
-fn insert_type(attributes: &mut Value, type_name: &str) {
+pub(crate) fn insert_type(attributes: &mut Value, type_name: &str) {
     if let Value::Object(map) = attributes {
         map.entry("type".to_string())
             .or_insert_with(|| Value::string(type_name));
@@ -322,7 +327,7 @@ fn body_to_value(body: &Body, ctx: &EvalContext) -> Value {
     Value::Object(map)
 }
 
-fn normalize_tree(value: &mut Value) {
+pub(crate) fn normalize_tree(value: &mut Value) {
     match value {
         Value::Array(items) => {
             for item in items {
