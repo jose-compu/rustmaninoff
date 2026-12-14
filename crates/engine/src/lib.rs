@@ -14,6 +14,24 @@ use rustmaninoff_ir::{Edge, Framework, Resource};
 
 /// Evaluate attribute policies against `resources`.
 ///
+/// Checkov-style address. A module resource is stored as `module.<m>.<name>` and reported as
+/// `module.<m>.<type>.<name>`; root resources are `<type>.<name>`.
+pub fn resource_address(resource_type: &str, name: &str) -> String {
+    if let Some(prefix_end) = name
+        .starts_with("module.")
+        .then(|| name.rfind('.'))
+        .flatten()
+    {
+        return format!(
+            "{}{}.{}",
+            &name[..=prefix_end],
+            resource_type,
+            &name[prefix_end + 1..]
+        );
+    }
+    format!("{resource_type}.{name}")
+}
+
 /// Graph (`connection`) policies are skipped here; use [`evaluate_graph`].
 ///
 /// Results that share a check id and resource are collapsed to the worst status,
@@ -160,7 +178,7 @@ fn visit_policies(
     mut eval: impl FnMut(&Policy) -> Status,
 ) -> Vec<Finding> {
     let shared = SharedIds {
-        address: Arc::from(format!("{}.{}", resource.resource_type, resource.name)),
+        address: Arc::from(resource_address(&resource.resource_type, &resource.name)),
         file: Arc::from(resource.file.display().to_string()),
         resource_type: Arc::from(resource.resource_type.as_str()),
         resource_name: Arc::from(resource.name.as_str()),

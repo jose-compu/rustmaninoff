@@ -1,6 +1,6 @@
 # Rustmaninoff roadmap
 
-Current release: **0.8.0** (2026-12-12). Built-in catalog: **577** checks (Terraform 385, CloudFormation 51, Kubernetes 113, Docker 28). Kubernetes attribute ids: **113/113** (graph checks 0/6, all named engine exclusions). Docker attribute ids: **11/11**; Docker graph ids: **17/17**. Terraform `CKV_AWS_*` resource ids: **352/361** (100% of expressible ids; nine named exclusions). Milestones **0.7.0** and **0.8.0** are closed. Open milestone: **0.9.0**.
+Current release: **0.9.0** (2026-12-14). Built-in catalog: **577** checks (Terraform 385, CloudFormation 51, Kubernetes 113, Docker 28). Kubernetes attribute ids: **113/113** (graph checks 0/6, all named engine exclusions). Docker attribute ids: **11/11**; Docker graph ids: **17/17**. Terraform `CKV_AWS_*` resource ids: **352/361** (100% of expressible ids; nine named exclusions). Milestones **0.7.0**, **0.8.0** and **0.9.0** are closed. Open milestone: **0.10.0**.
 
 This file is the queue for patch releases toward 1.0.0. Tick a box in the same commit that ships the work.
 
@@ -8,7 +8,7 @@ Position, unchanged: Checkov-compatible CKV policies, one Rust binary, fast. Run
 
 ## How a patch ships
 
-1. Take the first unchecked box under the earliest open milestone (today that is [0.9.0](#090--local-modules-count-and-for_each)).
+1. Take the first unchecked box under the earliest open milestone (today that is [0.10.0](#0100--helm-then-kustomize)).
 2. Ship it as the next **patch** (`0.7.1`, `0.7.2`, …). One box, one release.
 3. Tick the box in this file in that same release.
 4. When every box in a milestone is ticked, the next release is the **minor** that closes it (`0.7.0`, then `0.8.0`, …). The minor is the close, not a second copy of the work.
@@ -26,7 +26,7 @@ Position, unchanged: Checkov-compatible CKV policies, one Rust binary, fast. Run
 
 Before 1.0, a minor may change library crate APIs. A patch may not. After 1.0, library breaks wait for `2.0.0`. CLI flags and the JSON, SARIF, and JUnit schemas follow the same rule once 1.0 ships.
 
-## Current position (0.8.0)
+## Current position (0.9.0)
 
 Do not re-schedule this work.
 
@@ -53,6 +53,7 @@ Do not re-schedule this work.
 | Fidelity table splits attribute and graph checks (Docker graph 2/17, Kubernetes graph 0/6, Terraform graph 16/196); `CKV2_DOCKER_1`, `CKV2_DOCKER_2` | 0.7.1 |
 | CI runs affected tests on pull requests and `main`, a daily full run, one `ci-ok` gate, SHA-pinned actions | 0.7.2 |
 | Ten Dockerfile graph checks (`CKV2_DOCKER_3`, `4`, `7`–`11`, `13`, `15`, `17`); Docker graph 12/17 | 0.7.3 |
+| Milestone 0.9.0 closed: local modules, static `count` / `for_each`, resolved-reference graph edges, Checkov-style module addresses | 0.9.0 |
 | Milestone 0.8.0 closed: `ENV`/`ARG` in the Dockerfile IR and `CKV2_DOCKER_5`, `6`, `12`, `14`, `16` (Docker graph 17/17); twelve Terraform AWS ids; fidelity rows split (928-id directory vs `CKV_AWS_*`); named engine exclusions for nine AWS ids and `CKV2_K8S_1`–`6`; `Dockerfile.dockerignore` fix (#113) | 0.8.0 |
 
 577 checks break down as Terraform 385, CloudFormation 51, Kubernetes 113, Docker 28. Families: `CKV_AWS` 416 (Terraform and CloudFormation files together), `CKV_K8S` 113, `CKV_DOCKER` 11, `CKV2_AWS` 20, `CKV2_DOCKER` 17.
@@ -90,14 +91,14 @@ Known engine limits that later boxes depend on:
 - Default plan scans report resources the plan creates or updates (attributes from `change.after`); `--plan-scope all` keeps the whole `planned_values` walk ([#80](https://github.com/jose-compu/rustmaninoff/issues/80) shipped in 0.5.4).
 - Plan graph edges follow `depends_on` and address references, not resolved names that merely match ([#81](https://github.com/jose-compu/rustmaninoff/issues/81) shipped in 0.5.5).
 - SARIF relative paths and rule help links ship in 0.5.3 ([#84](https://github.com/jose-compu/rustmaninoff/issues/84)); GitHub Code Scanning can open matched files.
-- Local modules, `count`, and `for_each` are not expanded ([#17](https://github.com/jose-compu/rustmaninoff/issues/17)). Resolved interpolations do not become graph edges ([#19](https://github.com/jose-compu/rustmaninoff/issues/19)).
+- Local modules, `count`, and `for_each` are expanded since 0.9.0 ([#17](https://github.com/jose-compu/rustmaninoff/issues/17)). References through `var`, `local` and module outputs become graph edges since 0.9.0 ([#19](https://github.com/jose-compu/rustmaninoff/issues/19)).
 - There is no Helm or Kustomize framework ([#3](https://github.com/jose-compu/rustmaninoff/issues/3)). `Framework::parse("helm")` is `None`.
 - There is no baseline file ([#58](https://github.com/jose-compu/rustmaninoff/issues/58)).
 - There is no `SECURITY.md`, no `rust-version` field, and no Windows target. CI uses `dtolnay/rust-toolchain@stable`. The README build line says Rust 1.95 or newer.
 
 ## Next patch
 
-The CI benchmark box ([#89](https://github.com/jose-compu/rustmaninoff/issues/89)) shipped in 0.5.2 and stays required. Milestones 0.7.0 and 0.8.0 are closed. The next patch takes the first open box of [0.9.0](#090--local-modules-count-and-for_each): local module expansion.
+The CI benchmark box ([#89](https://github.com/jose-compu/rustmaninoff/issues/89)) shipped in 0.5.2 and stays required. Milestones 0.7.0, 0.8.0 and 0.9.0 are closed. The next patch takes the first open box of [0.10.0](#0100--helm-then-kustomize).
 
 ## Milestones
 
@@ -192,17 +193,17 @@ Goal: each missing `CKV_AWS_*` resource id is either a real check with fixtures,
 
 If a listed id cannot be expressed, document the missing operator in fidelity.md, tick that id's box with the exclusion, and do not invent a check that fails the wrong resources. The policy-document box is the intended home for the five IAM ids; only exclude one of them if that walker still cannot express it.
 
-### 0.9.0 — Local modules, count, and for_each
+### 0.9.0 — Local modules, count, and for_each (closed in 0.9.0)
 
 Goal: a child module and a static `count` / `for_each` fail the same CKV id as the expanded resource. No network on the default path. Required for 1.0.
 
-- [ ] Expand local module sources (`./` and `../`) into resources. Registry and git sources stay unloaded and produce a diagnostic ([#17](https://github.com/jose-compu/rustmaninoff/issues/17)).
-- [ ] Expand a static `count` into distinct resource addresses ([#17](https://github.com/jose-compu/rustmaninoff/issues/17)).
-- [ ] Expand a static `for_each` (list or map of literals) into distinct resource addresses ([#17](https://github.com/jose-compu/rustmaninoff/issues/17)).
-- [ ] When `count` or `for_each` is unknown, keep a single unknown resource and do not fail the process ([#17](https://github.com/jose-compu/rustmaninoff/issues/17)).
-- [ ] Build graph edges from resolved interpolations that point at another resource in the same scan ([#19](https://github.com/jose-compu/rustmaninoff/issues/19)).
-- [ ] Fixture: a child module with an unencrypted volume fails `CKV_AWS_3` (or whichever id the in-tree check is), and the same file with the module directory missing is a diagnostic, not a crash ([#17](https://github.com/jose-compu/rustmaninoff/issues/17)).
-- [ ] Minor closer: those fixtures pass and a scan still does not contact the Terraform registry.
+- [x] Expand local module sources (`./` and `../`) into resources. Registry and git sources stay unloaded and produce a diagnostic ([#17](https://github.com/jose-compu/rustmaninoff/issues/17)). Shipped in 0.9.0.
+- [x] Expand a static `count` into distinct resource addresses ([#17](https://github.com/jose-compu/rustmaninoff/issues/17)). Addresses are `type.name[0]`. Shipped in 0.9.0.
+- [x] Expand a static `for_each` (list or map of literals) into distinct resource addresses ([#17](https://github.com/jose-compu/rustmaninoff/issues/17)). Addresses are `type.name["key"]`. Shipped in 0.9.0.
+- [x] When `count` or `for_each` is unknown, keep a single unknown resource and do not fail the process ([#17](https://github.com/jose-compu/rustmaninoff/issues/17)). Shipped in 0.9.0.
+- [x] Build graph edges from resolved interpolations that point at another resource in the same scan ([#19](https://github.com/jose-compu/rustmaninoff/issues/19)). References through `var`, `local` and `module` outputs link to the resource. Shipped in 0.9.0.
+- [x] Fixture: a child module with an unencrypted volume fails `CKV_AWS_3` (or whichever id the in-tree check is), and the same file with the module directory missing is a diagnostic, not a crash ([#17](https://github.com/jose-compu/rustmaninoff/issues/17)). Covered by `local_module_resources_fail_with_module_addresses` and `missing_module_directory_is_a_diagnostic`. Shipped in 0.9.0.
+- [x] Minor closer: those fixtures pass and a scan still does not contact the Terraform registry. Shipped in 0.9.0.
 
 ### 0.10.0 — Helm, then Kustomize
 

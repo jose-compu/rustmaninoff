@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.9.0 — 2026-12-14
+
+Closes milestone 0.9.0 ([#17](https://github.com/jose-compu/rustmaninoff/issues/17), [#19](https://github.com/jose-compu/rustmaninoff/issues/19)).
+
+### Added
+
+- Local modules: `module` blocks with a `./` or `../` source are expanded, including nested modules and module `count` / `for_each` (`module.twice[0]`, `module.each["x"]`). Resources are reported as `module.<name>.<type>.<resource>`.
+- Module inputs override variable defaults and are evaluated in resource expressions.
+- Static `count` expands to `type.name[0]`, `type.name[1]`, ...; static `for_each` (set, list or map of literals) expands to `type.name["key"]`. `count.index`, `each.key` and `each.value` are resolved in attributes. `count = 0` yields no resource. An unknown `count` or `for_each` keeps a single resource.
+- Graph edges from references that go through `var`, `local` or `module.<name>` (for example a logging resource that points at `module.s3.bucket_id`).
+
+### Changed
+
+- Plan scans report child-module resources in Checkov's format (`module.child.aws_s3_bucket.logs` instead of `aws_s3_bucket.module.child.logs`).
+- A module directory that a local module calls is reported through its module instances, not also as a standalone copy.
+
+### Diagnostics
+
+- Registry and git module sources are not loaded and produce a diagnostic. There is no network access.
+- A local module whose directory is missing, or a module without a literal `source`, produces a diagnostic. The scan continues.
+
+Catalog unchanged: **577** checks.
+
 ## 0.8.0 — 2026-12-12
 
 Closes milestone 0.8.0.
