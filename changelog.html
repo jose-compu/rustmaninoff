@@ -77,8 +77,20 @@
 
   <div class="wrap">
     <p class="kicker" style="margin-top:1.6rem;">Release notes</p>
-    <p class="note">See the repository <a href="https://github.com/jose-compu/rustmaninoff/blob/main/CHANGELOG.md">CHANGELOG.md</a> for 0.8.0.</p>
+    <p class="note">See the repository <a href="https://github.com/jose-compu/rustmaninoff/blob/main/CHANGELOG.md">CHANGELOG.md</a> for 0.9.0.</p>
 <h1 style="margin:0 0 1.2rem;letter-spacing:-0.03em;">Changelog</h1>
+
+    <article class="card">
+      <h2 style="margin-top:0;">0.9.0 — 2026-12-14</h2>
+      <h3>Added</h3>
+      <ul>
+        <li>Closes milestone 0.9.0. Local modules (<code>./</code>, <code>../</code>, nested too) are expanded and reported as <code>module.&lt;name&gt;.&lt;type&gt;.&lt;resource&gt;</code>. Module inputs override variable defaults.</li>
+        <li>Static <code>count</code> expands to <code>type.name[0]</code>; static <code>for_each</code> expands to <code>type.name["key"]</code>. An unknown <code>count</code> or <code>for_each</code> keeps one resource.</li>
+        <li>Graph edges from references through <code>var</code>, <code>local</code> and <code>module</code> outputs.</li>
+        <li>Registry and git modules are never downloaded and produce a diagnostic. A missing module directory is a diagnostic, not a crash.</li>
+      </ul>
+      <p class="note"><a href="https://github.com/jose-compu/rustmaninoff/releases/tag/v0.9.0">GitHub release v0.9.0</a> · <a href="https://github.com/jose-compu/rustmaninoff/compare/v0.8.0...v0.9.0">Full changelog</a></p>
+    </article>
 
     <article class="card">
       <h2 style="margin-top:0;">0.8.0 — 2026-12-12</h2>
@@ -429,7 +441,7 @@
     </article>
 
     <footer class="footer">
-      <span>v0.8.0</span>
+      <span>v0.9.0</span>
       <a href="https://github.com/jose-compu/rustmaninoff">jose-compu/rustmaninoff</a>
       <a href="llms.txt">llms.txt</a>
       <span>Apache-2.0</span>
