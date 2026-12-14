@@ -33,7 +33,10 @@ pub fn parse_file_with_context(path: &Path, source: &str, external: &EvalContext
         return parse_json(path, source, external);
     }
     match hcl::from_str::<Body>(source) {
-        Ok(body) => parse_body(path, source, &body, external),
+        Ok(body) => {
+            expand::remember_body(path, &body);
+            parse_body(path, source, &body, external)
+        }
         Err(err) => ParseOutput {
             resources: Vec::new(),
             diagnostics: vec![rustmaninoff_ir::Diagnostic {

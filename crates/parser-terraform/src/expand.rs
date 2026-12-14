@@ -64,24 +64,36 @@ fn is_tf(path: &Path) -> bool {
 }
 
 pub(crate) fn collect(path: &Path, source: &str) -> Option<FileInfo> {
-    if !is_tf(path) {
+    if !needs_collect(path, source) {
         return None;
     }
-    if !(source.contains("module")
-        || source.contains("count")
-        || source.contains("for_each")
-        || source.contains("var.")
-        || source.contains("local."))
-    {
-        return None;
-    }
-    let body: Body = if path.to_string_lossy().ends_with(".json") {
-        serde_json::from_str::<serde_json::Value>(source)
-            .ok()
-            .and_then(|v| serde_json::from_value(v).ok())?
-    } else {
-        hcl::from_str::<Body>(source).ok()?
-    };
+    let body = parse_body_any(path, source)?;
+    collect_body(path, source, &body)
+}
+
+fn needs_collect(path: &Path, source: &str) -> bool {
+    is_tf(path)
+        && (source.contains("module")
+            || source.contains("count")
+            || source.contains("for_each")
+            || source.contains("var.")
+            || source.contains("local."))
+}
+
+/// Whether a file can mention the instance scope at all.
+fn may_be_scoped(source: &str) -> bool {
+    ["var.", "local.", "count.", "each.", "module."]
+        .iter()
+        .any(|k| source.contains(k))
+}
+
+fn is_json(path: &Path) -> bool {
+    path.extension().and_then(|ext| ext.to_str()) == Some("json")
+        || path.to_string_lossy().ends_with(".tf.json")
+        || path.to_string_lossy().ends_with(".tofu.json")
+}
+
+fn collect_body(_path: &Path, source: &str, body: &Body) -> Option<FileInfo> {
     let mut info = FileInfo::default();
     let mut module_lines: Vec<usize> = source
         .lines()
@@ -494,19 +506,85 @@ fn substitute(value: &mut Value, scope: &Scope) {
 struct LoadedFile {
     path: PathBuf,
     source: String,
-    info: Option<FileInfo>,
+    /// Raw HCL body, parsed once per file and shared by collect, raw bodies and resources.
+    body: std::sync::OnceLock<Option<std::sync::Arc<Body>>>,
+    info: std::sync::OnceLock<Option<FileInfo>>,
     /// (resource type, name) -> raw attribute expressions, only for files with variables or expansion.
-    raw: HashMap<(String, String), Body>,
+    raw: std::sync::OnceLock<HashMap<(String, String), Body>>,
+    /// Parsed once per file; every module instance clones from here instead of reparsing.
+    parsed: std::sync::OnceLock<ParseOutput>,
+    scoped: std::sync::OnceLock<bool>,
 }
 
-fn parse_body_any(path: &Path, source: &str) -> Option<Body> {
-    if path.to_string_lossy().ends_with(".json") {
+impl LoadedFile {
+    fn body(&self) -> Option<&Body> {
+        self.body
+            .get_or_init(|| parse_body_any(&self.path, &self.source))
+            .as_deref()
+    }
+
+    fn info(&self) -> Option<&FileInfo> {
+        self.info
+            .get_or_init(|| {
+                if !needs_collect(&self.path, &self.source) {
+                    return None;
+                }
+                self.body()
+                    .and_then(|b| collect_body(&self.path, &self.source, b))
+            })
+            .as_ref()
+    }
+
+    fn scoped(&self) -> bool {
+        *self.scoped.get_or_init(|| may_be_scoped(&self.source))
+    }
+
+    fn raw(&self) -> &HashMap<(String, String), Body> {
+        self.raw.get_or_init(|| match self.body() {
+            Some(b) if self.scoped() => raw_bodies_from(b),
+            _ => HashMap::new(),
+        })
+    }
+
+    fn parsed(&self, external: &EvalContext) -> &ParseOutput {
+        self.parsed.get_or_init(|| {
+            if is_json(&self.path) {
+                return crate::parse_json(&self.path, &self.source, external);
+            }
+            match self.body() {
+                Some(b) => crate::parse_body(&self.path, &self.source, b, external),
+                None => crate::parse_file_with_context(&self.path, &self.source, external),
+            }
+        })
+    }
+}
+
+/// HCL bodies parsed by the scanner (on worker threads), reused by expansion.
+static BODIES: std::sync::Mutex<Option<HashMap<PathBuf, std::sync::Arc<Body>>>> =
+    std::sync::Mutex::new(None);
+
+fn bodies() -> std::sync::MutexGuard<'static, Option<HashMap<PathBuf, std::sync::Arc<Body>>>> {
+    BODIES.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+pub(crate) fn remember_body(path: &Path, body: &Body) {
+    let mut guard = bodies();
+    let map = guard.get_or_insert_with(HashMap::new);
+    map.insert(path.to_path_buf(), std::sync::Arc::new(body.clone()));
+}
+
+fn parse_body_any(path: &Path, source: &str) -> Option<std::sync::Arc<Body>> {
+    if let Some(body) = bodies().as_ref().and_then(|m| m.get(path)).cloned() {
+        return Some(body);
+    }
+    let body = if path.to_string_lossy().ends_with(".json") {
         serde_json::from_str::<serde_json::Value>(source)
             .ok()
             .and_then(|v| serde_json::from_value(v).ok())
     } else {
         hcl::from_str::<Body>(source).ok()
-    }
+    };
+    body.map(std::sync::Arc::new)
 }
 
 fn mentions_scope(body: Option<&Body>) -> bool {
@@ -518,13 +596,17 @@ fn mentions_scope(body: Option<&Body>) -> bool {
 }
 
 fn raw_bodies(path: &Path, source: &str) -> HashMap<(String, String), Body> {
-    let mut out = HashMap::new();
     if !is_tf(path) {
-        return out;
+        return HashMap::new();
     }
     let Some(body) = parse_body_any(path, source) else {
-        return out;
+        return HashMap::new();
     };
+    raw_bodies_from(&body)
+}
+
+fn raw_bodies_from(body: &Body) -> HashMap<(String, String), Body> {
+    let mut out = HashMap::new();
     for block in body.blocks() {
         if !matches!(block.identifier(), "resource" | "data") {
             continue;
@@ -582,12 +664,29 @@ struct Unit {
 
 struct Scan<'a> {
     external: &'a EvalContext,
-    cache: HashMap<PathBuf, Vec<LoadedFile>>,
+    cache: std::sync::Mutex<HashMap<PathBuf, std::sync::Arc<Vec<LoadedFile>>>>,
+    /// Canonical directories, so repeated lookups do not hit the filesystem again.
+    dirs: std::sync::Mutex<HashMap<PathBuf, PathBuf>>,
 }
 
 impl Scan<'_> {
-    fn dir_files(&mut self, dir: &Path) -> Vec<LoadedFile> {
-        if let Some(files) = self.cache.get(dir) {
+    fn normalize(&self, path: &Path) -> PathBuf {
+        let mut dirs = self.dirs.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(d) = dirs.get(path) {
+            return d.clone();
+        }
+        let d = normalize_dir(path);
+        dirs.insert(path.to_path_buf(), d.clone());
+        d
+    }
+
+    fn dir_files(&self, dir: &Path) -> std::sync::Arc<Vec<LoadedFile>> {
+        if let Some(files) = self
+            .cache
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .get(dir)
+        {
             return files.clone();
         }
         let mut files = Vec::new();
@@ -609,42 +708,46 @@ impl Scan<'_> {
                 let Ok(source) = std::fs::read_to_string(&path) else {
                     continue;
                 };
-                let info = collect(&path, &source);
-                let raw = raw_bodies(&path, &source);
                 files.push(LoadedFile {
                     path,
                     source,
-                    info,
-                    raw,
+                    body: std::sync::OnceLock::new(),
+                    info: std::sync::OnceLock::new(),
+                    raw: std::sync::OnceLock::new(),
+                    parsed: std::sync::OnceLock::new(),
+                    scoped: std::sync::OnceLock::new(),
                 });
             }
         }
-        self.cache.insert(dir.to_path_buf(), files.clone());
+        let files = std::sync::Arc::new(files);
+        self.cache
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .insert(dir.to_path_buf(), files.clone());
         files
     }
 
     /// Parse one module directory with the given scope, expand its resources and nested modules.
-    fn module_unit(&mut self, dir: &Path, scope: &Scope, depth: usize, chain: &[PathBuf]) -> Unit {
+    fn module_unit(&self, dir: &Path, scope: &Scope, depth: usize, chain: &[PathBuf]) -> Unit {
         let mut unit = Unit {
             resources: Vec::new(),
             edges: Vec::new(),
             diagnostics: Vec::new(),
         };
         let files = self.dir_files(dir);
-        for file in &files {
-            let parsed = crate::parse_file_with_context(&file.path, &file.source, self.external);
-            unit.diagnostics.extend(parsed.diagnostics);
-            for mut resource in parsed.resources {
+        for file in files.iter() {
+            let parsed = file.parsed(self.external);
+            unit.diagnostics.extend(parsed.diagnostics.iter().cloned());
+            for resource in &parsed.resources {
+                let mut resource = resource.clone();
                 let key = (resource.resource_type.clone(), resource.name.clone());
-                let raw = file.raw.get(&key);
-                reevaluate(&mut resource, raw, scope);
-                let expansion = file
-                    .info
-                    .as_ref()
-                    .and_then(|i| i.expansions.get(&key))
-                    .cloned();
+                let raw = file.raw().get(&key);
+                if file.scoped() {
+                    reevaluate(&mut resource, raw, scope);
+                }
+                let expansion = file.info().and_then(|i| i.expansions.get(&key)).cloned();
                 let mut instances = expand_resource(resource, expansion.as_ref(), scope);
-                if expansion.is_some() {
+                if expansion.is_some() && file.scoped() {
                     // Instances carry count.index / each.*; evaluate them per instance.
                     let list = expansion
                         .as_ref()
@@ -661,12 +764,12 @@ impl Scan<'_> {
                 }
                 unit.resources.extend(instances);
             }
-            unit.edges.extend(parsed.edges);
+            unit.edges.extend(parsed.edges.iter().cloned());
         }
         // Nested module calls, one pseudo resource per call for `module.x` references.
         let calls: Vec<(PathBuf, Vec<ModuleCall>)> = files
             .iter()
-            .filter_map(|f| f.info.as_ref().map(|i| (f.path.clone(), i.modules.clone())))
+            .filter_map(|f| f.info().map(|i| (f.path.clone(), i.modules.clone())))
             .collect();
         for (caller, calls) in calls {
             for call in calls {
@@ -676,20 +779,17 @@ impl Scan<'_> {
         unit
     }
 
-    fn defaults_for(&mut self, dir: &Path, scope_specials: &Scope) -> BTreeMap<String, Value> {
+    fn defaults_for(&self, dir: &Path, scope_specials: &Scope) -> BTreeMap<String, Value> {
         let mut vars = BTreeMap::new();
         for (k, v) in &self.external.variables {
             vars.insert(k.clone(), v.clone());
         }
         let files = self.dir_files(dir);
-        let mut defaults = Vec::new();
-        for file in &files {
-            if let Some(info) = &file.info {
-                for (name, expr) in &info.var_defaults {
-                    defaults.push((name.clone(), expr.clone()));
-                }
-            }
-        }
+        let defaults: Vec<(&String, &Expression)> = files
+            .iter()
+            .filter_map(|f| f.info())
+            .flat_map(|info| info.var_defaults.iter())
+            .collect();
         // Defaults may reference other variables; resolve in two passes.
         let mut scope = Scope {
             vars: BTreeMap::new(),
@@ -697,12 +797,12 @@ impl Scan<'_> {
         };
         for (name, expr) in &defaults {
             let v = eval(expr, &scope).unwrap_or_else(|| crate::expr_to_value_raw(expr));
-            vars.entry(name.clone()).or_insert(v);
+            vars.entry((*name).clone()).or_insert(v);
         }
         scope.vars = vars.clone();
         for (name, expr) in &defaults {
             if let Some(v) = eval(expr, &scope) {
-                vars.insert(name.clone(), v);
+                vars.insert((**name).clone(), v);
             }
         }
         vars
@@ -710,7 +810,7 @@ impl Scan<'_> {
 
     #[allow(clippy::too_many_arguments)]
     fn instantiate(
-        &mut self,
+        &self,
         caller: &Path,
         call: &ModuleCall,
         scope: &Scope,
@@ -740,7 +840,7 @@ impl Scan<'_> {
             return;
         }
         let base = caller.parent().unwrap_or(Path::new("."));
-        let dir = normalize_dir(&base.join(source));
+        let dir = self.normalize(&base.join(source));
         if !dir.is_dir() {
             push_diag(format!(
                 "module \"{}\" source \"{source}\" not found (looked in {}); module not expanded",
@@ -823,6 +923,29 @@ impl Scan<'_> {
             unit.resources.push(pseudo);
         }
     }
+}
+
+fn instantiate_root(scan: &Scan<'_>, dir: &Path, calls: &[(PathBuf, ModuleCall)]) -> Unit {
+    let mut unit = Unit {
+        resources: Vec::new(),
+        edges: Vec::new(),
+        diagnostics: Vec::new(),
+    };
+    let root_scope = Scope {
+        vars: scan.defaults_for(dir, &Scope::default()),
+        specials: Vec::new(),
+    };
+    for (caller, call) in calls {
+        scan.instantiate(
+            caller,
+            call,
+            &root_scope,
+            1,
+            &[dir.to_path_buf()],
+            &mut unit,
+        );
+    }
+    unit
 }
 
 fn prefix_edge(mut edge: Edge, prefix: &str) -> Edge {
@@ -1129,6 +1252,7 @@ pub fn expand_scan(
     outputs: &mut Vec<ParseOutput>,
     external: &EvalContext,
 ) {
+    let _guard = BodyCacheGuard;
     if files.len() != outputs.len() {
         return;
     }
@@ -1139,16 +1263,17 @@ pub fn expand_scan(
     if !(any_modules || any_expand || any_refs) {
         return;
     }
-    let mut scan = Scan {
+    let scan = Scan {
         external,
-        cache: HashMap::new(),
+        cache: std::sync::Mutex::new(HashMap::new()),
+        dirs: std::sync::Mutex::new(HashMap::new()),
     };
 
     // Group discovered files by directory.
     let mut dirs: BTreeMap<PathBuf, Vec<usize>> = BTreeMap::new();
     for (i, (path, _)) in files.iter().enumerate() {
         if is_tf(path) {
-            dirs.entry(normalize_dir(path.parent().unwrap_or(Path::new("."))))
+            dirs.entry(scan.normalize(path.parent().unwrap_or(Path::new("."))))
                 .or_default()
                 .push(i);
         }
@@ -1166,19 +1291,19 @@ pub fn expand_scan(
                         .or_default()
                         .push((files[i].0.clone(), call.clone()));
                     if let Some(src) = call.source.as_deref().filter(|s| is_local_source(s)) {
-                        let target = normalize_dir(&dir.join(src));
+                        let target = scan.normalize(&dir.join(src));
                         if target.is_dir() {
                             called.insert(target.clone());
                             // Nested module dirs are reached through instantiation.
                             let mut stack = vec![target];
                             while let Some(d) = stack.pop() {
-                                for f in scan.dir_files(&d) {
-                                    if let Some(info) = &f.info {
+                                for f in scan.dir_files(&d).iter() {
+                                    if let Some(info) = f.info() {
                                         for c in &info.modules {
                                             if let Some(s) =
                                                 c.source.as_deref().filter(|s| is_local_source(s))
                                             {
-                                                let t = normalize_dir(&d.join(s));
+                                                let t = scan.normalize(&d.join(s));
                                                 if t.is_dir() && called.insert(t.clone()) {
                                                     stack.push(t);
                                                 }
@@ -1200,9 +1325,21 @@ pub fn expand_scan(
         .cloned()
         .collect();
     let mut appended = ParseOutput::default();
+    // Module calls per root directory, instantiated in parallel and appended in root order.
+    let mut units: Vec<Option<Unit>> = (0..root_dirs.len()).map(|_| None).collect();
+    let threads = std::thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(1)
+        .min(root_dirs.len().max(1));
+    let parallel = threads > 1
+        && root_dirs
+            .iter()
+            .filter(|d| calls_by_dir.get(*d).map(|c| !c.is_empty()).unwrap_or(false))
+            .count()
+            > 1;
 
     if any_modules || any_expand {
-        for dir in &root_dirs {
+        for (dir_index, dir) in root_dirs.iter().enumerate() {
             let idx = &dirs[dir];
             // Root resources: expand count / for_each in place.
             for &i in idx {
@@ -1244,102 +1381,71 @@ pub fn expand_scan(
                 }
                 outputs[i].resources = resources;
             }
-            if let Some(calls) = calls_by_dir.get(dir).cloned() {
-                let mut unit = Unit {
-                    resources: Vec::new(),
-                    edges: Vec::new(),
-                    diagnostics: Vec::new(),
-                };
-                let root_scope = Scope {
-                    vars: scan.defaults_for(dir, &Scope::default()),
-                    specials: Vec::new(),
-                };
-                for (caller, call) in calls {
-                    scan.instantiate(
-                        &caller,
-                        &call,
-                        &root_scope,
-                        1,
-                        std::slice::from_ref(dir),
-                        &mut unit,
-                    );
+            if !parallel {
+                if let Some(calls) = calls_by_dir.get(dir) {
+                    units[dir_index] = Some(instantiate_root(&scan, dir, calls));
                 }
-                appended.resources.extend(unit.resources);
-                appended.edges.extend(unit.edges);
-                appended.diagnostics.extend(unit.diagnostics);
             }
         }
+        if parallel {
+            let scan_ref = &scan;
+            let calls_ref = &calls_by_dir;
+            let roots_ref = &root_dirs;
+            let next = std::sync::atomic::AtomicUsize::new(0);
+            let results: std::sync::Mutex<Vec<(usize, Unit)>> = std::sync::Mutex::new(Vec::new());
+            std::thread::scope(|scope| {
+                for _ in 0..threads {
+                    scope.spawn(|| loop {
+                        let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                        let Some(dir) = roots_ref.get(i) else { break };
+                        if let Some(calls) = calls_ref.get(dir) {
+                            let unit = instantiate_root(scan_ref, dir, calls);
+                            results
+                                .lock()
+                                .unwrap_or_else(|e| e.into_inner())
+                                .push((i, unit));
+                        }
+                    });
+                }
+            });
+            for (i, unit) in results.into_inner().unwrap_or_else(|e| e.into_inner()) {
+                units[i] = Some(unit);
+            }
+        }
+        for unit in units.into_iter().flatten() {
+            appended.resources.extend(unit.resources);
+            appended.edges.extend(unit.edges);
+            appended.diagnostics.extend(unit.diagnostics);
+        }
         // Module directories: replace standalone copies with the instantiated ones.
-        for dir in called.iter() {
-            let Some(idx) = dirs.get(dir) else { continue };
-            let replacements: Vec<Resource> = appended
-                .resources
-                .iter()
-                .filter(|r| {
-                    normalize_dir(r.file.parent().unwrap_or(Path::new("."))) == *dir
-                        && r.resource_type != MODULE_TYPE
-                })
-                .cloned()
-                .collect();
-            let edges: Vec<Edge> = appended
-                .edges
-                .iter()
-                .filter(|e| {
-                    e.from
-                        .file
-                        .as_ref()
-                        .map(|f| normalize_dir(f.parent().unwrap_or(Path::new("."))) == *dir)
-                        .unwrap_or(false)
-                })
-                .cloned()
-                .collect();
-            let called_ok = !replacements.is_empty() || appended.resources.iter().any(|_| false);
-            let _ = called_ok;
-            for (n, &i) in idx.iter().enumerate() {
-                outputs[i]
-                    .resources
-                    .retain(|r| r.framework != rustmaninoff_ir::Framework::Terraform);
-                outputs[i].edges.clear();
-                if n == 0 {
-                    outputs[i].resources.extend(
-                        replacements
-                            .iter()
-                            .filter(|r| r.file == files[i].0)
-                            .cloned(),
-                    );
-                    outputs[i].edges.extend(
-                        edges
-                            .iter()
-                            .filter(|e| e.from.file.as_ref() == Some(&files[i].0))
-                            .cloned(),
-                    );
-                } else {
-                    outputs[i].resources.extend(
-                        replacements
-                            .iter()
-                            .filter(|r| r.file == files[i].0)
-                            .cloned(),
-                    );
-                    outputs[i].edges.extend(
-                        edges
-                            .iter()
-                            .filter(|e| e.from.file.as_ref() == Some(&files[i].0))
-                            .cloned(),
-                    );
+        if !called.is_empty() {
+            let mut called_files: HashMap<PathBuf, usize> = HashMap::new();
+            for dir in called.iter() {
+                let Some(idx) = dirs.get(dir) else { continue };
+                for &i in idx {
+                    called_files.insert(files[i].0.clone(), i);
+                    outputs[i]
+                        .resources
+                        .retain(|r| r.framework != rustmaninoff_ir::Framework::Terraform);
+                    outputs[i].edges.clear();
                 }
             }
-            // Remove moved resources from appended.
-            appended.resources.retain(|r| {
-                !(r.resource_type != MODULE_TYPE
-                    && normalize_dir(r.file.parent().unwrap_or(Path::new("."))) == *dir)
-            });
-            appended.edges.retain(|e| {
-                !e.from
-                    .file
-                    .as_ref()
-                    .map(|f| normalize_dir(f.parent().unwrap_or(Path::new("."))) == *dir)
-                    .unwrap_or(false)
-            });
+            let mut kept: Vec<Resource> = Vec::with_capacity(appended.resources.len());
+            for r in appended.resources.drain(..) {
+                match called_files.get(&r.file) {
+                    Some(&i) if r.resource_type != MODULE_TYPE => outputs[i].resources.push(r),
+                    _ => kept.push(r),
+                }
+            }
+            appended.resources = kept;
+            let mut kept_edges: Vec<Edge> = Vec::with_capacity(appended.edges.len());
+            for e in appended.edges.drain(..) {
+                match e.from.file.as_ref().and_then(|f| called_files.get(f)) {
+                    Some(&i) => outputs[i].edges.push(e),
+                    None => kept_edges.push(e),
+                }
+            }
+            appended.edges = kept_edges;
         }
         // Root files that call modules which were never expanded still report diagnostics.
         outputs.push(appended);
@@ -1561,5 +1667,13 @@ fn collect_resource_refs(expr: &Expression, out: &mut Vec<(String, String)>) {
         }
         Expression::FuncCall(call) => call.args.iter().for_each(|a| collect_resource_refs(a, out)),
         _ => {}
+    }
+}
+
+struct BodyCacheGuard;
+
+impl Drop for BodyCacheGuard {
+    fn drop(&mut self) {
+        *bodies() = None;
     }
 }

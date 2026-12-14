@@ -148,6 +148,10 @@ pub fn execute(cli: Cli) -> anyhow::Result<i32> {
 }
 
 pub fn scan(request: &ScanRequest) -> anyhow::Result<ScanResult> {
+    // Load the built-in policies while files are discovered, parsed and expanded.
+    let policy_loader = std::thread::spawn(|| {
+        let _ = shared_policies();
+    });
     let files = discover(&request.path, &request.excluded);
     let tf_ctx = terraform_eval_context(request)?;
     let parsed: Vec<(PathBuf, String, ParseOutput)> = files
@@ -172,6 +176,7 @@ pub fn scan(request: &ScanRequest) -> anyhow::Result<ScanResult> {
         diagnostics.extend(output.diagnostics);
         edges.extend(output.edges);
     }
+    let _ = policy_loader.join();
     let policies = select_policies(request)?;
     let mut findings = evaluate(&resources, policies.as_ref());
     findings.extend(evaluate_graph(&resources, &edges, policies.as_ref()));
