@@ -1,6 +1,6 @@
 # Rustmaninoff roadmap
 
-Current release: **0.9.0** (2026-12-14). Built-in catalog: **577** checks (Terraform 385, CloudFormation 51, Kubernetes 113, Docker 28). Kubernetes attribute ids: **113/113** (graph checks 0/6, all named engine exclusions). Docker attribute ids: **11/11**; Docker graph ids: **17/17**. Terraform `CKV_AWS_*` resource ids: **352/361** (100% of expressible ids; nine named exclusions). Milestones **0.7.0**, **0.8.0** and **0.9.0** are closed. Open milestone: **0.10.0**.
+Current release: **0.9.1** (2026-12-17). Built-in catalog: **577** checks (Terraform 385, CloudFormation 51, Kubernetes 113, Docker 28). Kubernetes attribute ids: **113/113** (graph checks 0/6, all named engine exclusions). Docker attribute ids: **11/11**; Docker graph ids: **17/17**. Terraform `CKV_AWS_*` resource ids: **352/361** (100% of expressible ids; nine named exclusions). Milestones **0.7.0**, **0.8.0** and **0.9.0** are closed. Open milestone: **0.10.0**.
 
 This file is the queue for patch releases toward 1.0.0. Tick a box in the same commit that ships the work.
 
@@ -26,7 +26,7 @@ Position, unchanged: Checkov-compatible CKV policies, one Rust binary, fast. Run
 
 Before 1.0, a minor may change library crate APIs. A patch may not. After 1.0, library breaks wait for `2.0.0`. CLI flags and the JSON, SARIF, and JUnit schemas follow the same rule once 1.0 ships.
 
-## Current position (0.9.0)
+## Current position (0.9.1)
 
 Do not re-schedule this work.
 
@@ -53,6 +53,7 @@ Do not re-schedule this work.
 | Fidelity table splits attribute and graph checks (Docker graph 2/17, Kubernetes graph 0/6, Terraform graph 16/196); `CKV2_DOCKER_1`, `CKV2_DOCKER_2` | 0.7.1 |
 | CI runs affected tests on pull requests and `main`, a daily full run, one `ci-ok` gate, SHA-pinned actions | 0.7.2 |
 | Ten Dockerfile graph checks (`CKV2_DOCKER_3`, `4`, `7`–`11`, `13`, `15`, `17`); Docker graph 12/17 | 0.7.3 |
+| False-positive fixes: `CKV_K8S_23` pod-level `securityContext`, `CKV_AWS_49` `Deny`, `CKV_DOCKER_7` stage aliases, `CKV_DOCKER_10` variable `WORKDIR`, multi-document YAML line ranges (#109, #110, #111, #114, #119) | 0.9.1 |
 | Milestone 0.9.0 closed: local modules, static `count` / `for_each`, resolved-reference graph edges, Checkov-style module addresses | 0.9.0 |
 | Milestone 0.8.0 closed: `ENV`/`ARG` in the Dockerfile IR and `CKV2_DOCKER_5`, `6`, `12`, `14`, `16` (Docker graph 17/17); twelve Terraform AWS ids; fidelity rows split (928-id directory vs `CKV_AWS_*`); named engine exclusions for nine AWS ids and `CKV2_K8S_1`–`6`; `Dockerfile.dockerignore` fix (#113) | 0.8.0 |
 
@@ -109,7 +110,7 @@ Each box is one patch unless the text says it is the minor closer.
 | [0.6.0](#060--plan-scans-and-sarif-that-match-the-ci-artifact) | Closed in 0.6.0 | Yes — shipped |
 | [0.7.0](#070--finish-the-pinned-kubernetes-attribute-pack) | Closed in 0.7.0 | Yes — shipped |
 | [0.8.0](#080--close-the-20-missing-terraform-aws-resource-ids) | Open; 5 of 20 missing AWS ids shipped early in 0.5.2 | Yes |
-| [0.9.0](#090--local-modules-count-and-for_each) | Not started ([#17](https://github.com/jose-compu/rustmaninoff/issues/17), [#19](https://github.com/jose-compu/rustmaninoff/issues/19)) | Yes |
+| [0.9.0](#090--local-modules-count-and-for_each) | Closed in 0.9.0 | Yes, shipped |
 | [0.10.0](#0100--helm-then-kustomize) | Not started ([#3](https://github.com/jose-compu/rustmaninoff/issues/3)) | Yes |
 | [0.11.0](#0110--baselines-and-the-rest-of-the-config-file) | Not started ([#58](https://github.com/jose-compu/rustmaninoff/issues/58)) | Yes |
 | [0.12.0](#0120--cloudformation-with-a-denominator) | Not started | Only the denominator and id-scheme note |

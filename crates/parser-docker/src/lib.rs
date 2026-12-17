@@ -141,16 +141,23 @@ fn attributes_from_instructions(instructions: &[Instruction]) -> Value {
     let mut expose = Vec::new();
     let mut maintainer = false;
     let mut privileged = false;
+    let mut stages: Vec<String> = Vec::new();
     for instruction in instructions {
         match instruction.name.as_str() {
-            "FROM" => from.push(from_object(&instruction.args)),
+            "FROM" => {
+                from.push(from_object(&instruction.args, &stages));
+                if let Some(alias) = from_alias(&instruction.args) {
+                    stages.push(alias.to_ascii_lowercase());
+                }
+            }
             "USER" => user = Some(maybe_string(first_token(&instruction.args))),
             "ADD" => add.push(arg_object(&instruction.args)),
             "COPY" => copy.push(arg_object(&instruction.args)),
             "HEALTHCHECK" if !instruction.args.trim().eq_ignore_ascii_case("NONE") => {
                 healthcheck = Some(maybe_string(instruction.args.trim()));
             }
-            "WORKDIR" => workdir.push(maybe_string(instruction.args.trim())),
+            // Raw text: CKV_DOCKER_10 treats a leading variable as absolute (#114).
+            "WORKDIR" => workdir.push(Value::string(instruction.args.trim())),
             "EXPOSE" => expose.push(maybe_string(instruction.args.trim())),
             "MAINTAINER" => maintainer = true,
             "RUN" => {
@@ -212,11 +219,17 @@ fn attributes_from_instructions(instructions: &[Instruction]) -> Value {
     Value::Object(map)
 }
 
-fn from_object(args: &str) -> Value {
+fn from_object(args: &str, stages: &[String]) -> Value {
     let image = from_image(args);
     let mut map = BTreeMap::new();
     map.insert("image".into(), maybe_string(&image));
-    map.insert("unpinned".into(), from_unpinned(&image));
+    // "FROM builder" names an earlier build stage, not a registry image (#111).
+    let unpinned = if stages.contains(&image.to_ascii_lowercase()) {
+        Value::Bool(false)
+    } else {
+        from_unpinned(&image)
+    };
+    map.insert("unpinned".into(), unpinned);
     if let Some(alias) = from_alias(args) {
         map.insert("alias".into(), maybe_string(&alias));
     }
@@ -377,6 +390,40 @@ HEALTHCHECK CMD curl -f http://localhost/ || exit 1
             Some("echo $HOME")
         );
         assert!(lookup(attrs, "RUN.command").unknown);
+    }
+
+    #[test]
+    fn stage_aliases_are_not_unpinned_images() {
+        let source =
+            "FROM golang:1.22@sha256:abc AS builder\nFROM builder AS sdk\nFROM SDK\nFROM alpine\n";
+        let output = parse_file(Path::new("Dockerfile"), source);
+        let attrs = &output.resources[0].attributes;
+        let unpinned: Vec<_> = lookup(attrs, "FROM.unpinned")
+            .values
+            .into_iter()
+            .cloned()
+            .collect();
+        assert_eq!(
+            unpinned,
+            vec![
+                Value::Bool(false),
+                Value::Bool(false),
+                Value::Bool(false),
+                Value::Bool(true)
+            ]
+        );
+    }
+
+    #[test]
+    fn workdir_keeps_variables_as_text() {
+        let source = "FROM alpine:3.20\nWORKDIR $GOPATH/src/app\nWORKDIR ${APP_HOME}\n";
+        let output = parse_file(Path::new("Dockerfile"), source);
+        let attrs = &output.resources[0].attributes;
+        let Some(Value::Array(items)) = attrs.get("WORKDIR") else {
+            panic!("WORKDIR missing");
+        };
+        let workdirs: Vec<_> = items.iter().map(Value::as_str).collect();
+        assert_eq!(workdirs, vec![Some("$GOPATH/src/app"), Some("${APP_HOME}")]);
     }
 
     #[test]

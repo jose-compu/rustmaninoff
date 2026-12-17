@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.9.1 - 2026-12-17
+
+False-positive fixes found on real repositories.
+
+### Fixed
+
+- `CKV_K8S_23` honors the pod-level `securityContext` as Checkov does: `runAsNonRoot: true` or `runAsUser >= 1` on the pod applies to every container that does not override it ([#109](https://github.com/jose-compu/rustmaninoff/issues/109)).
+- `CKV_AWS_49` ignores `Deny` statements. Only `Allow` statements (the default when `effect` is omitted) with a `*` action fail ([#110](https://github.com/jose-compu/rustmaninoff/issues/110)).
+- `CKV_DOCKER_7` no longer flags `FROM builder` when `builder` is a stage alias declared earlier in the same Dockerfile (case-insensitive) ([#111](https://github.com/jose-compu/rustmaninoff/issues/111)).
+- `CKV_DOCKER_10` accepts `WORKDIR` paths that start with a variable, such as `$GOPATH/src/app` or `${APP_HOME}` ([#114](https://github.com/jose-compu/rustmaninoff/issues/114)).
+- Multi-document Kubernetes YAML: each document's line range now ends at its own `---` separator instead of the end of the file, so findings, SARIF regions and skip windows stay inside the document ([#119](https://github.com/jose-compu/rustmaninoff/issues/119)).
+
+Each fix has a regression test. Catalog unchanged: **577** checks.
+
 ## 0.9.0 — 2026-12-14
 
 Closes milestone 0.9.0 ([#17](https://github.com/jose-compu/rustmaninoff/issues/17), [#19](https://github.com/jose-compu/rustmaninoff/issues/19)).

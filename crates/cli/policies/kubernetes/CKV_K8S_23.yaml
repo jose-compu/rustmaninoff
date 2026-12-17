@@ -14,10 +14,11 @@ resource_types:
 - CronJob
 - ReplicaSet
 definition:
+  # Parser-derived: pod-level securityContext (runAsNonRoot / runAsUser) applies to
+  # containers that do not override it, as Checkov resolves it.
   cond_type: attribute
-  attribute: _containers.securityContext.runAsNonRoot
-  operator: equals
-  value: true
+  attribute: _runs_as_non_root
+  operator: is_true
 fixtures:
   fail: "apiVersion: v1\nkind: Pod\nmetadata:\n  name: bad\n  namespace: prod\nspec:\n  containers:\n    - name: app\n   \
     \   image: nginx:1.25\n      securityContext:\n        runAsNonRoot: false\n"
