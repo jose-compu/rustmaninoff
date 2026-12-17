@@ -92,7 +92,8 @@ data "aws_ami" "ubuntu" {
         .is_some());
     assert!(lookup(&sg.attributes, "tag").unknown);
     assert!(lookup(&sg.attributes, "maybe").unknown);
-    assert!(lookup(&sg.attributes, "rule").unknown);
+    // A dynamic block over a known empty list generates no blocks.
+    assert_eq!(sg.attributes.get("rule"), Some(&Value::Array(Vec::new())));
     let ingress = lookup(&sg.attributes, "ingress").values[0];
     assert_eq!(lookup(ingress, "to_port").values[0].as_f64(), Some(65535.0));
     let rule = output

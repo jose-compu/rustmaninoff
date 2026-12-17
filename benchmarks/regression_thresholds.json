@@ -1,4 +1,5 @@
 {
   "warn_pct": 5,
-  "fail_pct": 15
+  "fail_pct": 15,
+  "min_delta_ms": 3
 }

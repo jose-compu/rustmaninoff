@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.9.2 - 2026-12-17
+
+Terraform static evaluation goes further, and the CI benchmark gate is steadier.
+
+### Added
+
+- `dynamic` blocks are expanded when their `for_each` is statically known (a literal, a variable default, a local or a module input). Checks see the generated nested blocks, including `iterator` names and `.key` / `.value`. An unknown `for_each` keeps the block unknown, with no crash.
+- Static evaluation of common Terraform functions: `merge`, `lookup`, `length`, `format`, `concat`, `tostring`, `tonumber`, `tobool`, `coalesce`, `coalescelist`, `lower`, `upper`, `trimspace`, `join`, `split`, `keys`, `values`, `contains`, `compact`, `flatten`, `distinct`, `element`, `toset`, `tolist` and `tomap`. A call with an unknown argument stays unknown.
+
+### Changed
+
+- The CI benchmark samples the baseline and pull request binaries interleaved, 7 runs each. A regression must be above 15% and at least 3 ms slower, and a failing scenario is re-measured once with twice the samples before the job fails.
+- `docs/fidelity.md` lists the evaluated expressions and the known limits.
+
+Catalog unchanged: **577** checks.
+
 ## 0.9.1 - 2026-12-17
 
 False-positive fixes found on real repositories.

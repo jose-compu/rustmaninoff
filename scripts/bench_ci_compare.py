@@ -35,8 +35,14 @@ def load_thresholds() -> tuple[float, float]:
     return warn, fail
 
 
+def load_min_delta_ms() -> float:
+    """Absolute floor: a slowdown smaller than this many ms is timer noise."""
+    data = json.loads(THRESHOLDS_PATH.read_text())
+    return float(os.environ.get("BENCH_MIN_DELTA_MS", data.get("min_delta_ms", 0)))
+
+
 def load_runs() -> int:
-    return max(1, int(os.environ.get("BENCH_RUNS", "3")))
+    return max(1, int(os.environ.get("BENCH_RUNS", "7")))
 
 
 def median(values: list[float]) -> float:
@@ -117,6 +123,46 @@ def run_once(bin_path: Path, argv: tuple[str, ...]) -> tuple[float, int | None]:
     return (end - start) * 1000.0, rss_kb
 
 
+def summarize(times: list[float], rss_values: list[int]) -> dict[str, Any]:
+    return {
+        "median_ms": median(times),
+        "min_ms": min(times),
+        "max_ms": max(times),
+        "samples_ms": times,
+        "peak_rss_kb": max(rss_values) if rss_values else None,
+    }
+
+
+def bench_pair(
+    baseline_bin: Path, candidate_bin: Path, scenario: Scenario, runs: int
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Interleave baseline and candidate samples (ABBA order) so runner drift hits both."""
+    bins = (baseline_bin, candidate_bin)
+    times: tuple[list[float], list[float]] = ([], [])
+    rss: tuple[list[int], list[int]] = ([], [])
+    for which in (0, 1):
+        run_once(bins[which], scenario.argv)
+    for i in range(runs):
+        order = (0, 1) if i % 2 == 0 else (1, 0)
+        for which in order:
+            ms, peak = run_once(bins[which], scenario.argv)
+            times[which].append(ms)
+            if peak is not None:
+                rss[which].append(peak)
+    return summarize(times[0], rss[0]), summarize(times[1], rss[1])
+
+
+def classify(delta_ms: float, delta_pct: float, warn_pct: float, fail_pct: float, min_delta_ms: float) -> str:
+    """Return "fail", "warn" or "ok". Both the percentage and the absolute floor must trip."""
+    if delta_ms < min_delta_ms:
+        return "ok"
+    if delta_pct > fail_pct:
+        return "fail"
+    if delta_pct > warn_pct:
+        return "warn"
+    return "ok"
+
+
 def bench_scenario(bin_path: Path, scenario: Scenario, runs: int) -> dict[str, Any]:
     warmup_argv = scenario.argv
     run_once(bin_path, warmup_argv)
@@ -190,14 +236,25 @@ def compare(
     runs: int,
 ) -> tuple[list[dict[str, Any]], list[str], list[str]]:
     warn_pct, fail_pct = load_thresholds()
+    min_delta_ms = load_min_delta_ms()
     rows: list[dict[str, Any]] = []
     warnings: list[str] = []
     failures: list[str] = []
     for scenario in build_scenarios():
-        base = bench_scenario(baseline_bin, scenario, runs)
-        cand = bench_scenario(candidate_bin, scenario, runs)
+        base, cand = bench_pair(baseline_bin, candidate_bin, scenario, runs)
         delta_ms = cand["median_ms"] - base["median_ms"]
         delta_pct = pct_delta(base["median_ms"], cand["median_ms"])
+        verdict = classify(delta_ms, delta_pct, warn_pct, fail_pct, min_delta_ms)
+        remeasured = False
+        first_pct = delta_pct
+        if verdict == "fail":
+            # One automatic re-measure with twice the samples. A real regression
+            # fails both times; a noisy runner rarely does.
+            base, cand = bench_pair(baseline_bin, candidate_bin, scenario, runs * 2)
+            delta_ms = cand["median_ms"] - base["median_ms"]
+            delta_pct = pct_delta(base["median_ms"], cand["median_ms"])
+            verdict = classify(delta_ms, delta_pct, warn_pct, fail_pct, min_delta_ms)
+            remeasured = True
         row = {
             "name": scenario.name,
             "baseline_median_ms": base["median_ms"],
@@ -210,12 +267,18 @@ def compare(
             "candidate_peak_rss_kb": cand["peak_rss_kb"],
             "delta_ms": delta_ms,
             "delta_pct": delta_pct,
+            "remeasured": remeasured,
         }
         rows.append(row)
-        if delta_pct > fail_pct:
-            failures.append(f"{scenario.name}: median {delta_pct:.1f}% slower than baseline")
-        elif delta_pct > warn_pct:
-            warnings.append(f"{scenario.name}: median {delta_pct:.1f}% slower than baseline")
+        note = f" (re-measured; first run {first_pct:+.1f}%)" if remeasured else ""
+        if verdict == "fail":
+            failures.append(
+                f"{scenario.name}: median {delta_pct:.1f}% (+{delta_ms:.0f} ms) slower than baseline{note}"
+            )
+        elif verdict == "warn" or remeasured:
+            warnings.append(
+                f"{scenario.name}: median {delta_pct:+.1f}% ({delta_ms:+.0f} ms) vs baseline{note}"
+            )
     return rows, warnings, failures
 
 
@@ -288,6 +351,8 @@ def main() -> int:
         "failures": failures,
         "warn_pct": load_thresholds()[0],
         "fail_pct": load_thresholds()[1],
+        "min_delta_ms": load_min_delta_ms(),
+        "runs": runs,
     }
     if args.json_out:
         args.json_out.write_text(json.dumps(payload, indent=2) + "\n")

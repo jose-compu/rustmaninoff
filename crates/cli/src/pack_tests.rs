@@ -1274,3 +1274,30 @@ fn ckv_docker_10_accepts_variable_workdir() {
         );
     }
 }
+
+#[test]
+fn dynamic_blocks_and_functions_reach_checks_through_modules() {
+    let root = temp_root("dynamic");
+    let ingress = "  dynamic \"ingress\" {\n    for_each = PORTS\n    content {\n      from_port   = ingress.value\n      to_port     = ingress.value\n      protocol    = \"tcp\"\n      cidr_blocks = [\"0.0.0.0/0\"]\n    }\n  }\n";
+    let main = format!(
+        "module \"sg\" {{\n  source = \"./mods/sg\"\n  ports  = concat([22], [443])\n  tags   = merge({{ team = \"core\" }}, {{ env = \"prod\" }})\n}}\nresource \"aws_security_group\" \"https_only\" {{\n  description = \"https\"\n{}}}\nresource \"aws_security_group\" \"unknown\" {{\n  description = \"outside\"\n{}}}\n",
+        ingress.replace("PORTS", "toset([443])"),
+        ingress.replace("PORTS", "var.from_outside")
+    );
+    let module = format!(
+        "variable \"ports\" {{\n  default = []\n}}\nvariable \"tags\" {{\n  default = {{}}\n}}\nresource \"aws_security_group\" \"this\" {{\n  description = \"module\"\n  tags        = var.tags\n{}}}\n",
+        ingress.replace("PORTS", "var.ports")
+    );
+    write_tree(&root, &[("main.tf", &main), ("mods/sg/main.tf", &module)]);
+    let result = scan_dir(&root, &["CKV_AWS_24"]);
+    assert_eq!(
+        addresses(&result, "CKV_AWS_24", Status::Failed),
+        vec!["module.sg.aws_security_group.this"]
+    );
+    assert_eq!(
+        addresses(&result, "CKV_AWS_24", Status::Passed),
+        vec!["aws_security_group.https_only"]
+    );
+    // An unknown for_each keeps the block unknown: neither pass nor fail.
+    fs::remove_dir_all(&root).ok();
+}
