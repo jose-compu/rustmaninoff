@@ -53,6 +53,9 @@ enum SymRef {
 struct Scope {
     vars: BTreeMap<String, Value>,
     specials: Vec<(&'static str, &'static str, Value)>,
+    locals: BTreeMap<String, Value>,
+    /// Dynamic block iterators, innermost last: (name, {key, value}).
+    iterators: Vec<(String, Value)>,
 }
 
 fn is_tf(path: &Path) -> bool {
@@ -288,7 +291,7 @@ fn eval(expr: &Expression, scope: &Scope) -> Option<Value> {
         Expression::Null => Some(Value::Null),
         Expression::String(s) => {
             if let Some(inner) = whole_interpolation(s) {
-                return eval(&hcl::from_str::<Expression>(inner).ok()?, scope);
+                return eval(&parse_expr(inner)?, scope);
             }
             if s.contains("${") {
                 return None;
@@ -340,7 +343,21 @@ fn eval(expr: &Expression, scope: &Scope) -> Option<Value> {
                     steps.remove(0);
                     v
                 }
-                _ => return None,
+                "local" => {
+                    let Some(Step::Key(name)) = steps.first() else {
+                        return None;
+                    };
+                    let v = scope.locals.get(name)?.clone();
+                    steps.remove(0);
+                    v
+                }
+                other => scope
+                    .iterators
+                    .iter()
+                    .rev()
+                    .find(|(name, _)| name == other)?
+                    .1
+                    .clone(),
             };
             for step in steps {
                 base = match (step, base) {
@@ -384,9 +401,14 @@ fn eval(expr: &Expression, scope: &Scope) -> Option<Value> {
             Some(Value::Object(map))
         }
         Expression::FuncCall(call)
-            if matches!(call.name.name.as_str(), "toset" | "tolist" | "tomap") =>
+            if !call.expand_final && crate::funcs::supported(call.name.name.as_str()) =>
         {
-            eval(call.args.first()?, scope)
+            let args = call
+                .args
+                .iter()
+                .map(|a| eval(a, scope))
+                .collect::<Option<Vec<_>>>()?;
+            crate::funcs::call(call.name.name.as_str(), &args)
         }
         _ => None,
     }
@@ -794,6 +816,7 @@ impl Scan<'_> {
         let mut scope = Scope {
             vars: BTreeMap::new(),
             specials: scope_specials.specials.clone(),
+            ..Scope::default()
         };
         for (name, expr) in &defaults {
             let v = eval(expr, &scope).unwrap_or_else(|| crate::expr_to_value_raw(expr));
@@ -868,6 +891,7 @@ impl Scan<'_> {
             let mut child = Scope {
                 vars: self.defaults_for(&dir, &inst_scope),
                 specials: inst_scope.specials.clone(),
+                ..Scope::default()
             };
             for (name, expr) in &call.inputs {
                 let v = eval(expr, &inst_scope).unwrap_or_else(|| crate::expr_to_value_raw(expr));
@@ -934,6 +958,7 @@ fn instantiate_root(scan: &Scan<'_>, dir: &Path, calls: &[(PathBuf, ModuleCall)]
     let root_scope = Scope {
         vars: scan.defaults_for(dir, &Scope::default()),
         specials: Vec::new(),
+        ..Scope::default()
     };
     for (caller, call) in calls {
         scan.instantiate(
@@ -967,6 +992,7 @@ fn body_value(body: &Body, scope: &Scope) -> Value {
         map.insert(key.to_string(), eval_scoped(attribute.expr(), scope));
     }
     let mut blocks: BTreeMap<String, Vec<Value>> = BTreeMap::new();
+    let mut unknown_dynamic = Vec::new();
     for block in body.blocks() {
         if block.identifier() == "dynamic" {
             let name = block
@@ -974,12 +1000,10 @@ fn body_value(body: &Body, scope: &Scope) -> Value {
                 .first()
                 .map(|l| l.as_str().to_string())
                 .unwrap_or_else(|| "dynamic".to_string());
-            map.insert(
-                name,
-                Value::Unknown {
-                    expr: "dynamic".into(),
-                },
-            );
+            match dynamic_blocks(block, scope) {
+                Some(items) => blocks.entry(name).or_default().extend(items),
+                None => unknown_dynamic.push(name),
+            }
             continue;
         }
         blocks
@@ -987,10 +1011,83 @@ fn body_value(body: &Body, scope: &Scope) -> Value {
             .or_default()
             .push(body_value(block.body(), scope));
     }
+    finish_blocks(&mut map, blocks, unknown_dynamic);
+    Value::Object(map)
+}
+
+/// Insert nested blocks; a dynamic block whose for_each is unknown stays unknown
+/// unless static blocks of the same name exist.
+pub(crate) fn finish_blocks(
+    map: &mut BTreeMap<String, Value>,
+    blocks: BTreeMap<String, Vec<Value>>,
+    unknown_dynamic: Vec<String>,
+) {
     for (name, items) in blocks {
         map.insert(name, Value::Array(items));
     }
-    Value::Object(map)
+    for name in unknown_dynamic {
+        map.entry(name).or_insert_with(|| Value::Unknown {
+            expr: "dynamic".into(),
+        });
+    }
+}
+
+/// Generate the nested blocks of a dynamic block when its for_each is statically
+/// known. None keeps the block unknown.
+fn dynamic_blocks(block: &hcl::structure::Block, scope: &Scope) -> Option<Vec<Value>> {
+    let body = block.body();
+    let mut iterator = block.labels().first()?.as_str().to_string();
+    let mut for_each = None;
+    for attribute in body.attributes() {
+        match attribute.key() {
+            "for_each" => for_each = Some(eval_scoped(attribute.expr(), scope)),
+            "iterator" => match attribute.expr() {
+                Expression::Variable(v) => iterator = v.as_str().to_string(),
+                _ => return None,
+            },
+            _ => {}
+        }
+    }
+    let content = body.blocks().find(|b| b.identifier() == "content")?;
+    let pairs: Vec<(Value, Value)> = match for_each? {
+        Value::Array(items) => items
+            .into_iter()
+            .enumerate()
+            .map(|(i, v)| (Value::Number(i.into()), v))
+            .collect(),
+        Value::Object(map) => map
+            .into_iter()
+            .map(|(k, v)| (Value::String(k), v))
+            .collect(),
+        Value::Null => Vec::new(),
+        _ => return None,
+    };
+    Some(
+        pairs
+            .into_iter()
+            .map(|(key, value)| {
+                let mut inner = scope.clone();
+                let mut it = BTreeMap::new();
+                it.insert("key".to_string(), key);
+                it.insert("value".to_string(), value);
+                inner.iterators.push((iterator.clone(), Value::Object(it)));
+                body_value(content.body(), &inner)
+            })
+            .collect(),
+    )
+}
+
+/// Dynamic block expansion for a file scanned without module or instance scope.
+pub(crate) fn dynamic_with_ctx(
+    block: &hcl::structure::Block,
+    ctx: &EvalContext,
+) -> Option<Vec<Value>> {
+    let scope = Scope {
+        vars: ctx.variables.clone(),
+        locals: ctx.locals.clone(),
+        ..Scope::default()
+    };
+    dynamic_blocks(block, &scope)
 }
 
 /// Evaluate with the instance scope; fall back to the parser's own conversion.
@@ -1020,6 +1117,14 @@ fn eval_scoped(expr: &Expression, scope: &Scope) -> Value {
         {
             eval_scoped(&call.args[0], scope)
         }
+        Expression::FuncCall(call)
+            if !call.expand_final && crate::funcs::supported(call.name.name.as_str()) =>
+        {
+            let args: Vec<Value> = call.args.iter().map(|a| eval_scoped(a, scope)).collect();
+            crate::funcs::call(call.name.name.as_str(), &args).unwrap_or_else(|| Value::Unknown {
+                expr: call.name.name.to_string(),
+            })
+        }
         Expression::Conditional(c) => match eval_scoped(&c.cond_expr, scope) {
             Value::Bool(true) => eval_scoped(&c.true_expr, scope),
             Value::Bool(false) => eval_scoped(&c.false_expr, scope),
@@ -1045,7 +1150,7 @@ fn template_scoped(text: &str, scope: &Scope) -> Value {
         return Value::string(text.to_string());
     }
     if let Some(inner) = whole_interpolation(text) {
-        if let Ok(expr) = hcl::from_str::<Expression>(inner) {
+        if let Some(expr) = parse_expr(inner) {
             let v = eval_scoped(&expr, scope);
             if !matches!(v, Value::Unknown { .. }) {
                 return v;
@@ -1066,9 +1171,7 @@ fn template_scoped(text: &str, scope: &Scope) -> Value {
                 expr: "interpolation".into(),
             };
         };
-        let piece = hcl::from_str::<Expression>(after[..end].trim())
-            .ok()
-            .map(|e| eval_scoped(&e, scope));
+        let piece = parse_expr(after[..end].trim()).map(|e| eval_scoped(&e, scope));
         match piece {
             Some(Value::String(s)) => out.push_str(&s),
             Some(Value::Number(n)) => out.push_str(&n.to_string()),
@@ -1083,6 +1186,13 @@ fn template_scoped(text: &str, scope: &Scope) -> Value {
     }
     out.push_str(rest);
     Value::string(out)
+}
+
+/// Parse an interpolation body as an expression.
+fn parse_expr(text: &str) -> Option<Expression> {
+    text.parse::<Expression>()
+        .ok()
+        .or_else(|| hcl::from_str::<Expression>(text).ok())
 }
 
 fn num(v: &Value) -> Option<f64> {
@@ -1352,6 +1462,7 @@ pub fn expand_scan(
                 let scope = Scope {
                     vars: scan.defaults_for(dir, &Scope::default()),
                     specials: Vec::new(),
+                    ..Scope::default()
                 };
                 let mut resources = Vec::new();
                 let raw = raw_bodies(&files[i].0, &files[i].1);

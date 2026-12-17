@@ -2,6 +2,7 @@
 
 mod eval;
 mod expand;
+mod funcs;
 mod plan;
 
 pub use plan::{
@@ -300,6 +301,7 @@ fn body_to_value(body: &Body, ctx: &EvalContext) -> Value {
         );
     }
     let mut blocks: BTreeMap<String, Vec<Value>> = BTreeMap::new();
+    let mut unknown_dynamic = Vec::new();
     for block in body.blocks() {
         if block.identifier() == "dynamic" {
             let name = block
@@ -308,12 +310,10 @@ fn body_to_value(body: &Body, ctx: &EvalContext) -> Value {
                 .next()
                 .map(|label| label.as_str().to_string())
                 .unwrap_or_else(|| "dynamic".to_string());
-            map.insert(
-                name,
-                Value::Unknown {
-                    expr: "dynamic".into(),
-                },
-            );
+            match expand::dynamic_with_ctx(block, ctx) {
+                Some(items) => blocks.entry(name).or_default().extend(items),
+                None => unknown_dynamic.push(name),
+            }
             continue;
         }
         blocks
@@ -321,9 +321,7 @@ fn body_to_value(body: &Body, ctx: &EvalContext) -> Value {
             .or_default()
             .push(body_to_value(block.body(), ctx));
     }
-    for (name, items) in blocks {
-        map.insert(name, Value::Array(items));
-    }
+    expand::finish_blocks(&mut map, blocks, unknown_dynamic);
     Value::Object(map)
 }
 
@@ -496,6 +494,16 @@ fn func_value(call: &FuncCall, ctx: &EvalContext) -> Value {
     if name == "jsonencode" {
         if let Some(arg) = call.args.first() {
             return expr_to_value_with_ctx(arg, ctx);
+        }
+    }
+    if !call.expand_final && funcs::supported(name) {
+        let args: Vec<Value> = call
+            .args
+            .iter()
+            .map(|arg| expr_to_value_with_ctx(arg, ctx))
+            .collect();
+        if let Some(value) = funcs::call(name, &args) {
+            return value;
         }
     }
     Value::Unknown {
@@ -905,6 +913,111 @@ resource "aws_ebs_volume" "x" {
         assert_eq!(size.values[0].as_f64(), Some(8.0));
         let tfvars = parse_tfvars("encrypted = true\n").expect("tfvars");
         assert_eq!(tfvars.get("encrypted"), Some(&Value::Bool(true)));
+    }
+
+    #[test]
+    fn dynamic_blocks_expand_when_for_each_is_known() {
+        let source = r#"
+variable "ports" {
+  default = [22, 443]
+}
+locals {
+  extra = { http = 80 }
+}
+resource "aws_security_group" "web" {
+  ingress {
+    from_port = 8080
+    to_port   = 8080
+  }
+  dynamic "ingress" {
+    for_each = var.ports
+    content {
+      from_port   = ingress.value
+      to_port     = ingress.value
+      cidr_blocks = ["0.0.0.0/0"]
+      description = "port-${ingress.key}"
+    }
+  }
+  dynamic "egress" {
+    for_each = local.extra
+    iterator = rule
+    content {
+      from_port   = rule.value
+      description = rule.key
+    }
+  }
+  dynamic "tag" {
+    for_each = var.unknown_list
+    content {
+      key = tag.value
+    }
+  }
+}
+"#;
+        let output = parse_file(Path::new("main.tf"), source);
+        assert!(output.diagnostics.is_empty(), "{:?}", output.diagnostics);
+        let attrs = &output.resources[0].attributes;
+        let Some(Value::Array(ingress)) = attrs.get("ingress") else {
+            panic!("ingress: {:?}", attrs.get("ingress"));
+        };
+        let ports: Vec<_> = ingress
+            .iter()
+            .map(|block| block.get("from_port").and_then(Value::as_f64))
+            .collect();
+        assert_eq!(ports, vec![Some(8080.0), Some(22.0), Some(443.0)]);
+        assert_eq!(
+            ingress[2].get("description").and_then(Value::as_str),
+            Some("port-1")
+        );
+        let Some(Value::Array(egress)) = attrs.get("egress") else {
+            panic!("egress");
+        };
+        assert_eq!(egress.len(), 1);
+        assert_eq!(
+            egress[0].get("description").and_then(Value::as_str),
+            Some("http")
+        );
+        assert!(matches!(attrs.get("tag"), Some(Value::Unknown { .. })));
+    }
+
+    #[test]
+    fn common_functions_evaluate_statically() {
+        let source = r#"
+variable "tags" {
+  default = { team = "core" }
+}
+locals {
+  name = format("%s-%d", "logs", 2)
+}
+resource "aws_s3_bucket" "b" {
+  bucket   = local.name
+  tags     = merge(var.tags, { env = "prod" })
+  owner    = lookup(var.tags, "team", "none")
+  missing  = lookup(var.tags, "nope", "fallback")
+  n        = length(concat(["a"], ["b", "c"]))
+  label    = coalesce("", tostring(5))
+  pending  = lookup(var.not_set, "x", "y")
+}
+"#;
+        let output = parse_file(Path::new("main.tf"), source);
+        let attrs = &output.resources[0].attributes;
+        assert_eq!(attrs.get("bucket").and_then(Value::as_str), Some("logs-2"));
+        assert_eq!(
+            attrs.pointer("tags.env").and_then(Value::as_str),
+            Some("prod")
+        );
+        assert_eq!(
+            attrs.pointer("tags.team").and_then(Value::as_str),
+            Some("core")
+        );
+        assert_eq!(attrs.get("owner").and_then(Value::as_str), Some("core"));
+        assert_eq!(
+            attrs.get("missing").and_then(Value::as_str),
+            Some("fallback")
+        );
+        assert_eq!(attrs.get("n").and_then(Value::as_f64), Some(3.0));
+        assert_eq!(attrs.get("label").and_then(Value::as_str), Some("5"));
+        assert!(matches!(attrs.get("pending"), Some(Value::Unknown { .. })));
     }
 
     #[test]

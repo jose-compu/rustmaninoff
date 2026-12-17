@@ -1,6 +1,6 @@
 # Rustmaninoff roadmap
 
-Current release: **0.9.1** (2026-12-17). Built-in catalog: **577** checks (Terraform 385, CloudFormation 51, Kubernetes 113, Docker 28). Kubernetes attribute ids: **113/113** (graph checks 0/6, all named engine exclusions). Docker attribute ids: **11/11**; Docker graph ids: **17/17**. Terraform `CKV_AWS_*` resource ids: **352/361** (100% of expressible ids; nine named exclusions). Milestones **0.7.0**, **0.8.0** and **0.9.0** are closed. Open milestone: **0.10.0**.
+Current release: **0.9.2** (2026-12-17). Built-in catalog: **577** checks (Terraform 385, CloudFormation 51, Kubernetes 113, Docker 28). Kubernetes attribute ids: **113/113** (graph checks 0/6, all named engine exclusions). Docker attribute ids: **11/11**; Docker graph ids: **17/17**. Terraform `CKV_AWS_*` resource ids: **352/361** (100% of expressible ids; nine named exclusions). Milestones **0.7.0**, **0.8.0** and **0.9.0** are closed. Open milestone: **0.10.0**.
 
 This file is the queue for patch releases toward 1.0.0. Tick a box in the same commit that ships the work.
 
@@ -26,7 +26,7 @@ Position, unchanged: Checkov-compatible CKV policies, one Rust binary, fast. Run
 
 Before 1.0, a minor may change library crate APIs. A patch may not. After 1.0, library breaks wait for `2.0.0`. CLI flags and the JSON, SARIF, and JUnit schemas follow the same rule once 1.0 ships.
 
-## Current position (0.9.1)
+## Current position (0.9.2)
 
 Do not re-schedule this work.
 
@@ -53,6 +53,7 @@ Do not re-schedule this work.
 | Fidelity table splits attribute and graph checks (Docker graph 2/17, Kubernetes graph 0/6, Terraform graph 16/196); `CKV2_DOCKER_1`, `CKV2_DOCKER_2` | 0.7.1 |
 | CI runs affected tests on pull requests and `main`, a daily full run, one `ci-ok` gate, SHA-pinned actions | 0.7.2 |
 | Ten Dockerfile graph checks (`CKV2_DOCKER_3`, `4`, `7`–`11`, `13`, `15`, `17`); Docker graph 12/17 | 0.7.3 |
+| Terraform `dynamic` blocks with a known `for_each`, static `merge` / `lookup` / `length` / `format` and other common functions; steadier CI benchmark gate | 0.9.2 |
 | False-positive fixes: `CKV_K8S_23` pod-level `securityContext`, `CKV_AWS_49` `Deny`, `CKV_DOCKER_7` stage aliases, `CKV_DOCKER_10` variable `WORKDIR`, multi-document YAML line ranges (#109, #110, #111, #114, #119) | 0.9.1 |
 | Milestone 0.9.0 closed: local modules, static `count` / `for_each`, resolved-reference graph edges, Checkov-style module addresses | 0.9.0 |
 | Milestone 0.8.0 closed: `ENV`/`ARG` in the Dockerfile IR and `CKV2_DOCKER_5`, `6`, `12`, `14`, `16` (Docker graph 17/17); twelve Terraform AWS ids; fidelity rows split (928-id directory vs `CKV_AWS_*`); named engine exclusions for nine AWS ids and `CKV2_K8S_1`–`6`; `Dockerfile.dockerignore` fix (#113) | 0.8.0 |
@@ -92,6 +93,7 @@ Known engine limits that later boxes depend on:
 - Default plan scans report resources the plan creates or updates (attributes from `change.after`); `--plan-scope all` keeps the whole `planned_values` walk ([#80](https://github.com/jose-compu/rustmaninoff/issues/80) shipped in 0.5.4).
 - Plan graph edges follow `depends_on` and address references, not resolved names that merely match ([#81](https://github.com/jose-compu/rustmaninoff/issues/81) shipped in 0.5.5).
 - SARIF relative paths and rule help links ship in 0.5.3 ([#84](https://github.com/jose-compu/rustmaninoff/issues/84)); GitHub Code Scanning can open matched files.
+- `dynamic` blocks with a known `for_each` and common functions (`merge`, `lookup`, `length`, `format`, ...) are evaluated since 0.9.2. `for` expressions, `try` / `can` and other functions stay unknown.
 - Local modules, `count`, and `for_each` are expanded since 0.9.0 ([#17](https://github.com/jose-compu/rustmaninoff/issues/17)). References through `var`, `local` and module outputs become graph edges since 0.9.0 ([#19](https://github.com/jose-compu/rustmaninoff/issues/19)).
 - There is no Helm or Kustomize framework ([#3](https://github.com/jose-compu/rustmaninoff/issues/3)). `Framework::parse("helm")` is `None`.
 - There is no baseline file ([#58](https://github.com/jose-compu/rustmaninoff/issues/58)).

@@ -127,6 +127,10 @@ Opt-in `terraform_plan` runs the same check ids as the HCL path for resources th
 
 **Modules:** local modules (`./`, `../`) are expanded since 0.9.0, with Checkov-style `module.<name>.<type>.<resource>` addresses.
 
+**Expressions:** static evaluation covers variables, locals, module inputs, `count` / `for_each`, `dynamic` blocks whose `for_each` is known (since 0.9.2), and the functions `merge`, `lookup`, `length`, `format`, `concat`, `tostring`, `tonumber`, `tobool`, `coalesce`, `coalescelist`, `lower`, `upper`, `trimspace`, `join`, `split`, `keys`, `values`, `contains`, `compact`, `flatten`, `distinct`, `element`, `toset`, `tolist`, `tomap` (since 0.9.2).
+
+**Known limits:** other functions, `for` expressions, `try` / `can`, `format` flags and widths, and attributes of other resources or data sources stay unknown. A `dynamic` block over an unknown `for_each` stays unknown (neither pass nor fail); over a set, `key` is the list position.
+
 **Not claimed:** registry and git Terraform modules; binary plan files (JSON only); Helm and Kustomize; a default directory scan picking up `*.tfplan.json`; inventing a graph link from a name that only matches another resource.
 
 ## Refresh

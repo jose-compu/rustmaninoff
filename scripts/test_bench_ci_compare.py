@@ -20,6 +20,38 @@ class BenchCiCompareTests(unittest.TestCase):
         self.assertAlmostEqual(bench.pct_delta(100.0, 115.0), 15.0)
         self.assertAlmostEqual(bench.pct_delta(50.0, 48.0), -4.0)
 
+    def test_classify_needs_pct_and_absolute_floor(self) -> None:
+        # +20% but only 2 ms on a small scenario: noise, not a regression.
+        self.assertEqual(bench.classify(2.0, 20.0, 5, 15, 3), "ok")
+        self.assertEqual(bench.classify(6.0, 20.3, 5, 15, 3), "fail")
+        self.assertEqual(bench.classify(4.0, 10.0, 5, 15, 3), "warn")
+        self.assertEqual(bench.classify(111.0, 528.0, 5, 15, 3), "fail")
+        self.assertEqual(bench.classify(-5.0, -10.0, 5, 15, 3), "ok")
+
+    def test_compare_remeasures_once_before_failing(self) -> None:
+        calls: list[int] = []
+        samples = iter([(30.0, 36.1), (30.0, 29.5)])
+
+        def fake_pair(_b, _c, _scenario, runs):
+            calls.append(runs)
+            base, cand = next(samples)
+            return (
+                bench.summarize([base], []),
+                bench.summarize([cand], []),
+            )
+
+        old_pair, old_scen = bench.bench_pair, bench.build_scenarios
+        bench.bench_pair = fake_pair
+        bench.build_scenarios = lambda: [bench.Scenario("S", ())]
+        try:
+            rows, warnings, failures = bench.compare(Path("a"), Path("b"), 7)
+        finally:
+            bench.bench_pair, bench.build_scenarios = old_pair, old_scen
+        self.assertEqual(calls, [7, 14])
+        self.assertEqual(failures, [])
+        self.assertTrue(rows[0]["remeasured"])
+        self.assertEqual(len(warnings), 1)
+
     def test_build_table_contains_marker(self) -> None:
         rows = [
             {
