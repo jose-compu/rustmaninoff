@@ -26,14 +26,17 @@ pub fn parse_file(path: &Path, source: &str) -> ParseOutput {
                 continue;
             }
         };
-        push_value(path, source, &skips, start_line, parsed, &mut output);
+        // Checkov reads each document's own node marks, so a range stops at the
+        // next separator instead of running to the end of the file (#119).
+        let end_line = start_line + document.lines().count();
+        push_value(path, end_line, &skips, start_line, parsed, &mut output);
     }
     output
 }
 
 fn push_value(
     path: &Path,
-    source: &str,
+    end_line: usize,
     skips: &[rustmaninoff_ir::LocatedSkip],
     start_line: usize,
     value: Value,
@@ -42,18 +45,18 @@ fn push_value(
     match &value {
         Value::Array(items) => {
             for item in items.clone() {
-                push_value(path, source, skips, start_line, item, output);
+                push_value(path, end_line, skips, start_line, item, output);
             }
         }
         Value::Object(_) if value.get("kind").and_then(Value::as_str) == Some("List") => {
             if let Some(Value::Array(items)) = value.get("items").cloned() {
                 for item in items {
-                    push_value(path, source, skips, start_line, item, output);
+                    push_value(path, end_line, skips, start_line, item, output);
                 }
             }
         }
         Value::Object(_) => {
-            if let Some(resource) = resource_from_object(path, source, skips, start_line, value) {
+            if let Some(resource) = resource_from_object(path, end_line, skips, start_line, value) {
                 collect_k8s_edges(output, &resource);
                 output.resources.push(resource);
             }
@@ -102,7 +105,7 @@ fn collect_k8s_edges(output: &mut ParseOutput, resource: &Resource) {
 
 fn resource_from_object(
     path: &Path,
-    source: &str,
+    end_line: usize,
     located: &[rustmaninoff_ir::LocatedSkip],
     start_line: usize,
     mut attributes: Value,
@@ -122,16 +125,17 @@ fn resource_from_object(
     }
     if let Some(pod_spec) = pod_spec(&kind, &attributes) {
         let containers = merged_containers(&pod_spec);
+        let non_root = Value::Bool(pod_runs_as_non_root(&pod_spec));
         let pod_metadata = pod_metadata(&kind, &attributes);
         if let Value::Object(map) = &mut attributes {
             map.insert("_pod_spec".to_string(), pod_spec);
             map.insert("_containers".to_string(), containers);
+            map.insert("_runs_as_non_root".to_string(), non_root);
             if let Some(pod_metadata) = pod_metadata {
                 map.insert("_pod_metadata".to_string(), pod_metadata);
             }
         }
     }
-    let end_line = start_line + source[line_byte(source, start_line)..].lines().count();
     Some(Resource {
         framework: Framework::Kubernetes,
         kind: rustmaninoff_ir::ResourceKind::Managed,
@@ -182,6 +186,71 @@ fn merged_containers(pod_spec: &Value) -> Value {
     Value::Array(containers)
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Verdict {
+    Passed,
+    Failed,
+    Absent,
+}
+
+fn security_context(spec: &Value) -> Option<&Value> {
+    match spec.get("securityContext") {
+        Some(ctx @ Value::Object(_)) => Some(ctx),
+        _ => None,
+    }
+}
+
+fn truthy(value: &Value) -> bool {
+    match value {
+        Value::Bool(flag) => *flag,
+        Value::Null => false,
+        Value::Number(number) => number.as_f64().is_some_and(|n| n != 0.0),
+        Value::String(text) => !text.is_empty(),
+        Value::Array(items) => !items.is_empty(),
+        Value::Object(map) => !map.is_empty(),
+        Value::Unknown { .. } => true,
+    }
+}
+
+fn run_as_non_root(spec: &Value) -> Verdict {
+    match security_context(spec).and_then(|ctx| ctx.get("runAsNonRoot")) {
+        Some(value) if truthy(value) => Verdict::Passed,
+        Some(_) => Verdict::Failed,
+        None => Verdict::Absent,
+    }
+}
+
+fn run_as_user(spec: &Value) -> Verdict {
+    match security_context(spec).and_then(|ctx| ctx.get("runAsUser")) {
+        Some(Value::Number(number)) if number.as_i64().is_some_and(|uid| uid >= 1) => {
+            Verdict::Passed
+        }
+        Some(_) => Verdict::Failed,
+        None => Verdict::Absent,
+    }
+}
+
+/// Effective non-root verdict for a pod spec, resolved as Checkov's CKV_K8S_23 does:
+/// the pod-level securityContext applies to every container unless a container
+/// overrides it (#109).
+fn pod_runs_as_non_root(pod_spec: &Value) -> bool {
+    let containers: Vec<&Value> = match pod_spec.get("containers") {
+        Some(Value::Array(items)) => items.iter().collect(),
+        _ => Vec::new(),
+    };
+    if run_as_non_root(pod_spec) == Verdict::Passed {
+        return !containers
+            .iter()
+            .any(|c| run_as_non_root(c) == Verdict::Failed && run_as_user(c) != Verdict::Passed);
+    }
+    if run_as_user(pod_spec) == Verdict::Passed {
+        return !containers.iter().any(|c| run_as_user(c) == Verdict::Failed);
+    }
+    containers
+        .iter()
+        .all(|c| run_as_non_root(c) == Verdict::Passed || run_as_user(c) == Verdict::Passed)
+}
+
 fn split_documents(source: &str) -> Vec<(usize, String)> {
     let mut docs = Vec::new();
     let mut start_line = 1usize;
@@ -200,17 +269,6 @@ fn split_documents(source: &str) -> Vec<(usize, String)> {
         docs.push((start_line, current));
     }
     docs
-}
-
-fn line_byte(source: &str, line: usize) -> usize {
-    if line <= 1 {
-        return 0;
-    }
-    source
-        .match_indices('\n')
-        .nth(line - 2)
-        .map(|(index, _)| index + 1)
-        .unwrap_or(0)
 }
 
 #[cfg(test)]
@@ -329,6 +387,19 @@ spec:
             "metadata.annotations.nginx.ingress.kubernetes.io/ssl-redirect",
         );
         assert!(unquoted.missing || unquoted.values.is_empty());
+    }
+
+    #[test]
+    fn earlier_documents_end_at_their_own_separator() {
+        let source = "---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: good\nspec:\n  containers:\n    - name: app\n      image: nginx:1.25\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: bad\nspec:\n  containers:\n    - name: app\n      image: nginx:1.25\n";
+        let output = parse_file(Path::new("multi.yaml"), source);
+        assert_eq!(output.resources.len(), 2);
+        let (good, bad) = (&output.resources[0], &output.resources[1]);
+        assert_eq!((good.name.as_str(), good.start_line), ("good", 2));
+        assert!(good.end_line <= 10, "good ends at {}", good.end_line);
+        assert_eq!((bad.name.as_str(), bad.start_line), ("bad", 11));
+        assert!(good.end_line < bad.start_line);
+        assert_eq!(bad.end_line, 19);
     }
 
     #[test]

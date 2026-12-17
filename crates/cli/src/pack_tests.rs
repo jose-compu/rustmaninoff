@@ -1184,3 +1184,93 @@ fn references_through_locals_vars_and_modules_build_graph_edges() {
     );
     fs::remove_dir_all(&root).ok();
 }
+
+#[test]
+fn ckv_k8s_23_honors_pod_level_security_context() {
+    use Status::{Failed, Passed};
+    let pod = |pod_ctx: &str, container_ctx: &str| {
+        format!(
+            "apiVersion: v1\nkind: Pod\nmetadata:\n  name: p\nspec:\n{pod_ctx}  containers:\n    - name: app\n      image: nginx:1.25\n{container_ctx}"
+        )
+    };
+    let pod_non_root = "  securityContext:\n    runAsNonRoot: true\n";
+    let pod_user = "  securityContext:\n    runAsUser: 1000\n";
+    let c_root_false = "      securityContext:\n        runAsNonRoot: false\n";
+    let c_root_false_user =
+        "      securityContext:\n        runAsNonRoot: false\n        runAsUser: 1000\n";
+    let c_user_zero = "      securityContext:\n        runAsUser: 0\n";
+    let cases: &[(&str, &str, Status)] = &[
+        (pod_non_root, "", Passed),
+        (pod_non_root, c_root_false, Failed),
+        (pod_non_root, c_root_false_user, Passed),
+        (pod_user, "", Passed),
+        (pod_user, c_user_zero, Failed),
+        ("", "", Failed),
+        ("", c_root_false_user, Passed),
+    ];
+    for (pod_ctx, container_ctx, expected) in cases {
+        assert_eq!(
+            k8s_status("CKV_K8S_23", &pod(pod_ctx, container_ctx)),
+            *expected,
+            "pod={pod_ctx:?} container={container_ctx:?}"
+        );
+    }
+    let statefulset = "apiVersion: apps/v1\nkind: StatefulSet\nmetadata:\n  name: vault\nspec:\n  template:\n    spec:\n      securityContext:\n        runAsNonRoot: true\n        runAsUser: 100\n      containers:\n        - name: vault\n          image: hashicorp/vault:1.15\n";
+    assert_eq!(k8s_status("CKV_K8S_23", statefulset), Passed);
+}
+
+#[test]
+fn ckv_aws_49_ignores_deny_statements() {
+    use Status::{Failed, Passed};
+    let doc = |statement: &str| {
+        format!("data \"aws_iam_policy_document\" \"p\" {{\n  statement {{\n{statement}    resources = [\"*\"]\n  }}\n}}\n")
+    };
+    let cases: &[(&str, Status)] = &[
+        ("    effect  = \"Deny\"\n    actions = [\"*\"]\n", Passed),
+        (
+            "    effect  = \"Deny\"\n    actions = [\"sqs:*\"]\n",
+            Passed,
+        ),
+        ("    effect  = \"Allow\"\n    actions = [\"*\"]\n", Failed),
+        ("    actions = [\"*\"]\n", Failed),
+    ];
+    for (statement, expected) in cases {
+        assert_eq!(
+            tf_status("CKV_AWS_49", &doc(statement), "p"),
+            *expected,
+            "{statement}"
+        );
+    }
+}
+
+#[test]
+fn ckv_docker_7_skips_internal_stage_aliases() {
+    use Status::{Failed, Passed};
+    let pinned = "FROM ghcr.io/acme/base:1.0@sha256:abc AS builder\nFROM builder AS sdk\nFROM sdk AS server\nUSER app\n";
+    assert_eq!(docker_status("CKV_DOCKER_7", pinned), Passed);
+    let mixed_case = "FROM node:20 AS Build\nFROM build\nUSER app\n";
+    assert_eq!(docker_status("CKV_DOCKER_7", mixed_case), Passed);
+    let unknown_name = "FROM node:20 AS build\nFROM other\nUSER app\n";
+    assert_eq!(docker_status("CKV_DOCKER_7", unknown_name), Failed);
+}
+
+#[test]
+fn ckv_docker_10_accepts_variable_workdir() {
+    use Status::{Failed, Passed};
+    let df = |workdir: &str| format!("FROM alpine:3.20\nWORKDIR {workdir}\nUSER app\n");
+    let cases: &[(&str, Status)] = &[
+        ("$GOPATH/src/github.com/oauth2-proxy/oauth2-proxy", Passed),
+        ("${APP_HOME}", Passed),
+        ("\"$HOME/app\"", Passed),
+        ("/app", Passed),
+        ("C:\\app", Passed),
+        ("app", Failed),
+    ];
+    for (workdir, expected) in cases {
+        assert_eq!(
+            docker_status("CKV_DOCKER_10", &df(workdir)),
+            *expected,
+            "{workdir}"
+        );
+    }
+}

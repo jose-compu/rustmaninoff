@@ -11,10 +11,16 @@ definition:
   cond_type: no_element
   attribute: statement
   where:
-    cond_type: attribute
-    attribute: actions
-    operator: contains
-    value: "*"
+    and:
+    - cond_type: attribute
+      attribute: actions
+      operator: contains
+      value: "*"
+    # Only Allow statements (the default) grant access; Deny with "*" restricts it.
+    - cond_type: attribute
+      attribute: effect
+      operator: not_equals
+      value: Deny
 fixtures:
   fail: |
     data "aws_iam_policy_document" "bad" {
