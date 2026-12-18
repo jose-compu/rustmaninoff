@@ -17,13 +17,13 @@ pub struct SarifOptions<'a> {
 }
 
 pub fn render_sarif(findings: &[Finding], options: &SarifOptions<'_>) -> String {
-    let failed: Vec<_> = findings
+    let reported: Vec<_> = findings
         .iter()
-        .filter(|finding| finding.status == Status::Failed)
+        .filter(|finding| matches!(finding.status, Status::Failed | Status::Skipped))
         .collect();
     let mut rules = Vec::new();
     let mut seen = Vec::new();
-    for finding in &failed {
+    for finding in &reported {
         if seen.contains(&finding.check_id) {
             continue;
         }
@@ -43,7 +43,7 @@ pub fn render_sarif(findings: &[Finding], options: &SarifOptions<'_>) -> String 
         }
         rules.push(rule);
     }
-    let results = failed
+    let results = reported
         .iter()
         .map(|finding| {
             let mut result = serde_json::json!({
@@ -61,6 +61,13 @@ pub fn render_sarif(findings: &[Finding], options: &SarifOptions<'_>) -> String 
                 result["properties"] = serde_json::json!({
                     "resourceAddress": finding.resource_address.as_ref(),
                 });
+            }
+            if finding.status == Status::Skipped {
+                let mut suppression = serde_json::json!({ "kind": "inSource" });
+                if let Some(reason) = finding.skip_reason.as_deref().filter(|r| !r.is_empty()) {
+                    suppression["justification"] = serde_json::json!(reason);
+                }
+                result["suppressions"] = serde_json::json!([suppression]);
             }
             result
         })

@@ -50,7 +50,7 @@ fn assert_fixture(
         Framework::Terraform => "fixture.tf",
         Framework::TerraformPlan => "fixture.tfplan.json",
         Framework::CloudFormation => "fixture.yaml",
-        Framework::Kubernetes => "fixture.yaml",
+        Framework::Kubernetes | Framework::Helm => "fixture.yaml",
         Framework::Docker => "Dockerfile",
     };
     let output = match framework {
@@ -59,7 +59,9 @@ fn assert_fixture(
             rustmaninoff_parser_terraform::parse_plan(Path::new(name), source)
         }
         Framework::CloudFormation => rustmaninoff_parser_cfn::parse_file(Path::new(name), source),
-        Framework::Kubernetes => rustmaninoff_parser_k8s::parse_file(Path::new(name), source),
+        Framework::Kubernetes | Framework::Helm => {
+            rustmaninoff_parser_k8s::parse_file(Path::new(name), source)
+        }
         Framework::Docker => rustmaninoff_parser_docker::parse_file(Path::new(name), source),
     };
     assert!(
@@ -456,6 +458,9 @@ resource "aws_ebs_volume" "bad" {
         junit_file: None,
         excluded: vec![".git".into()],
         plan_scope: rustmaninoff_parser_terraform::PlanScope::Changes,
+        helm_values: Vec::new(),
+        include_helm_tests: false,
+        helm_allow_remote: false,
     };
     let result = scan(&request).expect("scan");
     assert_eq!(result.exit_code, 1);
@@ -1020,6 +1025,9 @@ fn scan_dir(root: &Path, checks: &[&str]) -> crate::ScanResult {
         junit_file: None,
         excluded: Vec::new(),
         plan_scope: rustmaninoff_parser_terraform::PlanScope::Changes,
+        helm_values: Vec::new(),
+        include_helm_tests: false,
+        helm_allow_remote: false,
     };
     crate::scan(&request).expect("scan")
 }

@@ -333,6 +333,8 @@ fn write_failure_is_reported() {
             &[rustmaninoff_ir::Framework::Terraform],
             &rustmaninoff_parser_terraform::EvalContext::default(),
             rustmaninoff_parser_terraform::PlanScope::Changes,
+            rustmaninoff_parser_k8s::ParseOptions::default(),
+            false,
         )
         .is_none());
     }

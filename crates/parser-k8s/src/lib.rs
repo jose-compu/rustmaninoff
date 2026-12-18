@@ -2,12 +2,25 @@
 
 use std::path::Path;
 
+pub mod helm;
+
 use rustmaninoff_ir::{
     extract_skip_comments, lookup, skips_between, skips_from_annotations, Edge, EdgeKind,
-    Framework, ParseOutput, Resource, ResourceRef, Value,
+    Framework, ParseOutput, Resource, ResourceRef, Skip, Value,
 };
 
+/// Options controlling Kubernetes manifest parsing.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct ParseOptions {
+    /// When false (default), Helm test hook resources are marked SKIPPED with reason "helm test hook".
+    pub include_helm_tests: bool,
+}
+
 pub fn parse_file(path: &Path, source: &str) -> ParseOutput {
+    parse_file_with_options(path, source, ParseOptions::default())
+}
+
+pub fn parse_file_with_options(path: &Path, source: &str, options: ParseOptions) -> ParseOutput {
     let mut output = ParseOutput::default();
     let skips = extract_skip_comments(source);
     for (start_line, document) in split_documents(source) {
@@ -29,7 +42,15 @@ pub fn parse_file(path: &Path, source: &str) -> ParseOutput {
         // Checkov reads each document's own node marks, so a range stops at the
         // next separator instead of running to the end of the file (#119).
         let end_line = start_line + document.lines().count();
-        push_value(path, end_line, &skips, start_line, parsed, &mut output);
+        push_value(
+            path,
+            end_line,
+            &skips,
+            start_line,
+            parsed,
+            options,
+            &mut output,
+        );
     }
     output
 }
@@ -40,23 +61,26 @@ fn push_value(
     skips: &[rustmaninoff_ir::LocatedSkip],
     start_line: usize,
     value: Value,
+    options: ParseOptions,
     output: &mut ParseOutput,
 ) {
     match &value {
         Value::Array(items) => {
             for item in items.clone() {
-                push_value(path, end_line, skips, start_line, item, output);
+                push_value(path, end_line, skips, start_line, item, options, output);
             }
         }
         Value::Object(_) if value.get("kind").and_then(Value::as_str) == Some("List") => {
             if let Some(Value::Array(items)) = value.get("items").cloned() {
                 for item in items {
-                    push_value(path, end_line, skips, start_line, item, output);
+                    push_value(path, end_line, skips, start_line, item, options, output);
                 }
             }
         }
         Value::Object(_) => {
-            if let Some(resource) = resource_from_object(path, end_line, skips, start_line, value) {
+            if let Some(resource) =
+                resource_from_object(path, end_line, skips, start_line, value, options)
+            {
                 collect_k8s_edges(output, &resource);
                 output.resources.push(resource);
             }
@@ -103,13 +127,40 @@ fn collect_k8s_edges(output: &mut ParseOutput, resource: &Resource) {
     }
 }
 
+/// Return true when a manifest is a Helm test hook (annotated `helm.sh/hook`
+/// containing `test` / `test-*`, or located under `templates/tests/`).
+pub fn is_helm_test_hook(path: &Path, attributes: &Value) -> bool {
+    let normalized = path.to_string_lossy().replace('\\', "/");
+    if normalized.starts_with("templates/tests/") || normalized.contains("/templates/tests/") {
+        return true;
+    }
+    let hooks = lookup(attributes, "metadata.annotations.\"helm.sh/hook\"");
+    for value in hooks.values {
+        if let Some(text) = value.as_str() {
+            if text.split(',').map(str::trim).any(|hook| {
+                hook.eq_ignore_ascii_case("test") || hook.to_ascii_lowercase().starts_with("test-")
+            }) {
+                return true;
+            }
+        }
+    }
+    false
+}
+
 fn resource_from_object(
     path: &Path,
     end_line: usize,
     located: &[rustmaninoff_ir::LocatedSkip],
     start_line: usize,
     mut attributes: Value,
+    options: ParseOptions,
 ) -> Option<Resource> {
+    // A YAML document without top-level string apiVersion and kind is not a
+    // Kubernetes manifest (e.g. Helm values.yaml, #107).
+    let api_version = attributes.get("apiVersion")?.as_str()?;
+    if api_version.is_empty() {
+        return None;
+    }
     let kind = attributes.get("kind")?.as_str()?.to_string();
     if kind.is_empty() {
         return None;
@@ -122,6 +173,12 @@ fn resource_from_object(
     let mut skips = skips_between(located, start_line, start_line.saturating_add(200));
     if let Some(metadata) = attributes.get("metadata") {
         skips.extend(skips_from_annotations(metadata));
+    }
+    if !options.include_helm_tests && is_helm_test_hook(path, &attributes) {
+        skips.push(Skip {
+            check_id: "*".to_string(),
+            reason: Some("helm test hook".to_string()),
+        });
     }
     if let Some(pod_spec) = pod_spec(&kind, &attributes) {
         let containers = merged_containers(&pod_spec);

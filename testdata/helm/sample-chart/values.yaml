@@ -1,0 +1,6 @@
+# Helm values file with Kubernetes-like keys (#107 regression fixture)
+kind: Deployment
+image: nginx:latest
+securityContext:
+  privileged: true
+  runAsUser: 0

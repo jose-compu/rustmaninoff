@@ -168,6 +168,7 @@ fn eval_graph_resource(
 fn policy_frameworks_for(framework: Framework) -> Vec<Framework> {
     match framework {
         Framework::TerraformPlan => vec![Framework::TerraformPlan, Framework::Terraform],
+        Framework::Helm => vec![Framework::Helm, Framework::Kubernetes],
         other => vec![other],
     }
 }
@@ -190,6 +191,7 @@ fn visit_policies(
             .skips
             .iter()
             .find(|skip| skip.check_id == policy.id.as_ref())
+            .or_else(|| resource.skips.iter().find(|skip| skip.check_id == "*"))
         {
             findings.push(make_finding(
                 policy,

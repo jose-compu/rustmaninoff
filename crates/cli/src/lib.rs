@@ -46,7 +46,7 @@ pub enum Command {
 pub struct ScanArgs {
     /// Directory or file to scan. Defaults to the current directory.
     pub path: Option<PathBuf>,
-    /// Comma-separated frameworks: terraform,terraform_plan,cloudformation,kubernetes,docker.
+    /// Comma-separated frameworks: terraform,terraform_plan,cloudformation,kubernetes,helm,docker.
     #[arg(long)]
     pub framework: Option<String>,
     /// Comma-separated check ids to run.
@@ -89,6 +89,15 @@ pub struct ScanArgs {
     /// Terraform plan scan scope: `changes` (default) or `all`.
     #[arg(long, default_value = "changes")]
     pub plan_scope: String,
+    /// Helm values YAML file. Repeatable; later files override earlier ones.
+    #[arg(long = "helm-values")]
+    pub helm_values: Vec<PathBuf>,
+    /// Include Helm test hook resources (`helm.sh/hook: test` or under `templates/tests/`).
+    #[arg(long)]
+    pub include_helm_tests: bool,
+    /// Allow Helm to fetch remote chart dependencies during rendering (disabled by default).
+    #[arg(long)]
+    pub helm_allow_remote: bool,
 }
 
 #[derive(Debug, Deserialize)]
@@ -107,6 +116,12 @@ struct FileConfig {
     show_unknown: bool,
     #[serde(default)]
     compact: bool,
+    #[serde(default)]
+    helm_values: Vec<PathBuf>,
+    #[serde(default)]
+    include_helm_tests: bool,
+    #[serde(default)]
+    helm_allow_remote: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -128,6 +143,9 @@ pub struct ScanRequest {
     pub junit_file: Option<PathBuf>,
     pub excluded: Vec<String>,
     pub plan_scope: rustmaninoff_parser_terraform::PlanScope,
+    pub helm_values: Vec<PathBuf>,
+    pub include_helm_tests: bool,
+    pub helm_allow_remote: bool,
 }
 
 pub struct ScanResult {
@@ -153,12 +171,28 @@ pub fn scan(request: &ScanRequest) -> anyhow::Result<ScanResult> {
         let _ = shared_policies();
     });
     let files = discover(&request.path, &request.excluded);
+    let chart_roots = if request.frameworks.contains(&Framework::Helm) {
+        discover_helm_charts(&request.path, &files)
+    } else {
+        Vec::new()
+    };
+    let k8s_opts = rustmaninoff_parser_k8s::ParseOptions {
+        include_helm_tests: request.include_helm_tests,
+    };
     let tf_ctx = terraform_eval_context(request)?;
     let parsed: Vec<(PathBuf, String, ParseOutput)> = files
         .par_iter()
         .filter_map(|path| {
-            classify_and_parse(path, &request.frameworks, &tf_ctx, request.plan_scope)
-                .map(|(source, output)| (path.clone(), source, output))
+            let in_helm_chart = chart_roots.iter().any(|root| path.starts_with(root));
+            classify_and_parse(
+                path,
+                &request.frameworks,
+                &tf_ctx,
+                request.plan_scope,
+                k8s_opts,
+                in_helm_chart,
+            )
+            .map(|(source, output)| (path.clone(), source, output))
         })
         .collect();
     let (tf_files, mut parsed): (Vec<(PathBuf, String)>, Vec<ParseOutput>) = parsed
@@ -167,6 +201,19 @@ pub fn scan(request: &ScanRequest) -> anyhow::Result<ScanResult> {
         .unzip();
     if request.frameworks.contains(&Framework::Terraform) {
         rustmaninoff_parser_terraform::expand_scan(&tf_files, &mut parsed, &tf_ctx);
+    }
+    if !chart_roots.is_empty() {
+        let helm_opts = rustmaninoff_parser_k8s::helm::HelmOptions {
+            values_files: request.helm_values.clone(),
+            include_helm_tests: request.include_helm_tests,
+            allow_remote_charts: request.helm_allow_remote,
+            helm_bin: None,
+        };
+        let helm_outputs: Vec<ParseOutput> = chart_roots
+            .par_iter()
+            .map(|chart_dir| rustmaninoff_parser_k8s::helm::render_chart(chart_dir, &helm_opts))
+            .collect();
+        parsed.extend(helm_outputs);
     }
     let mut resources = Vec::new();
     let mut diagnostics = Vec::new();
@@ -215,6 +262,7 @@ fn request_from_args(args: ScanArgs) -> anyhow::Result<ScanRequest> {
                 Framework::Terraform,
                 Framework::CloudFormation,
                 Framework::Kubernetes,
+                Framework::Helm,
                 Framework::Docker,
             ],
         },
@@ -246,6 +294,15 @@ fn request_from_args(args: ScanArgs) -> anyhow::Result<ScanRequest> {
         excluded.extend(config.excluded_paths.clone());
     }
     let plan_scope = parse_plan_scope(&args.plan_scope)?;
+    let mut helm_values = config
+        .as_ref()
+        .map(|item| item.helm_values.clone())
+        .unwrap_or_default();
+    helm_values.extend(args.helm_values);
+    let include_helm_tests =
+        args.include_helm_tests || config.as_ref().is_some_and(|item| item.include_helm_tests);
+    let helm_allow_remote =
+        args.helm_allow_remote || config.as_ref().is_some_and(|item| item.helm_allow_remote);
     Ok(ScanRequest {
         path,
         frameworks,
@@ -264,6 +321,9 @@ fn request_from_args(args: ScanArgs) -> anyhow::Result<ScanRequest> {
         junit_file: args.junit_file,
         excluded,
         plan_scope,
+        helm_values,
+        include_helm_tests,
+        helm_allow_remote,
     })
 }
 
@@ -401,11 +461,40 @@ pub(crate) fn is_dockerfile_name(path: &Path) -> bool {
         || lower.ends_with(".dockerfile")
 }
 
+fn discover_helm_charts(scan_root: &Path, files: &[PathBuf]) -> Vec<PathBuf> {
+    let mut roots: Vec<PathBuf> = files
+        .iter()
+        .filter(|path| path.file_name().and_then(|n| n.to_str()) == Some("Chart.yaml"))
+        .filter_map(|path| path.parent().map(Path::to_path_buf))
+        .collect();
+    if roots.is_empty()
+        && scan_root.is_file()
+        && scan_root.file_name().and_then(|n| n.to_str()) == Some("Chart.yaml")
+    {
+        if let Some(parent) = scan_root.parent() {
+            roots.push(parent.to_path_buf());
+        }
+    }
+    roots.sort();
+    roots.dedup();
+    // Skip vendored subcharts under <parent>/charts/; helm template renders them with the parent.
+    let all = roots.clone();
+    roots
+        .into_iter()
+        .filter(|dir| {
+            !all.iter()
+                .any(|parent| parent != dir && dir.starts_with(parent.join("charts")))
+        })
+        .collect()
+}
+
 fn classify_and_parse(
     path: &Path,
     frameworks: &[Framework],
     tf_ctx: &rustmaninoff_parser_terraform::EvalContext,
     plan_scope: rustmaninoff_parser_terraform::PlanScope,
+    k8s_opts: rustmaninoff_parser_k8s::ParseOptions,
+    in_helm_chart: bool,
 ) -> Option<(String, ParseOutput)> {
     let meta = fs::symlink_metadata(path).ok()?;
     let file_type = meta.file_type();
@@ -429,6 +518,9 @@ fn classify_and_parse(
         return Some((String::new(), skipped_file(path, message)));
     }
     let kind = detect(path, &source)?;
+    if in_helm_chart && kind == Framework::Kubernetes {
+        return None;
+    }
     if !frameworks.contains(&kind) {
         return None;
     }
@@ -440,7 +532,10 @@ fn classify_and_parse(
             rustmaninoff_parser_terraform::parse_plan_with_scope(path, &source, plan_scope)
         }
         Framework::CloudFormation => rustmaninoff_parser_cfn::parse_file(path, &source),
-        Framework::Kubernetes => rustmaninoff_parser_k8s::parse_file(path, &source),
+        Framework::Kubernetes => {
+            rustmaninoff_parser_k8s::parse_file_with_options(path, &source, k8s_opts)
+        }
+        Framework::Helm => return None,
         Framework::Docker => rustmaninoff_parser_docker::parse_file(path, &source),
     };
     Some((source, output))
@@ -619,6 +714,8 @@ fn write_output(text: &str, path: Option<&Path>) -> anyhow::Result<()> {
 
 #[cfg(test)]
 mod coverage;
+#[cfg(test)]
+mod helm_tests;
 #[cfg(test)]
 mod pack_tests;
 #[cfg(test)]

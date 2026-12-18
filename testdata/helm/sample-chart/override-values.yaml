@@ -1,0 +1,7 @@
+image: nginx:1.25.4
+securityContext:
+  privileged: false
+  runAsNonRoot: true
+  runAsUser: 10001
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
