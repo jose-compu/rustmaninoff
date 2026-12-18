@@ -179,6 +179,8 @@ jobs:
             --fail-on HIGH \
             --output sarif \
             --sarif-file rustmaninoff.sarif \
+            --github-summary "$GITHUB_STEP_SUMMARY" \
+            --annotations \
             --soft-fail \
             --compact
       - name: Upload SARIF

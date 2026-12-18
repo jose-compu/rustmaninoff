@@ -1,12 +1,19 @@
 //! Render scan results for humans and CI.
 
+mod github;
 mod sarif;
 
 use rustmaninoff_engine::{Finding, Status};
 use rustmaninoff_ir::Diagnostic;
 
+pub use github::{
+    annotation_level, cmd_escape_data, cmd_escape_prop, md_code_escape, md_escape,
+    render_github_annotations, render_github_summary, GithubAnnotationOptions,
+    GithubSummaryOptions, DEFAULT_ANNOTATION_LIMIT, MAX_ANNOTATION_LIMIT, SUMMARY_ROWS,
+};
 pub use sarif::{
-    render_sarif, SarifOptions, DEFAULT_RULE_INFORMATION_URI, SRCROOT_BASE_ID, TOOL_INFORMATION_URI,
+    partial_fingerprint, render_sarif, SarifOptions, DEFAULT_RULE_INFORMATION_URI, FINGERPRINT_KEY,
+    SRCROOT_BASE_ID, TOOL_INFORMATION_URI,
 };
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

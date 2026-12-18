@@ -1,5 +1,5 @@
 name: Rustmaninoff
-description: Fast Checkov-compatible IaC scanner (Terraform, K8s, Docker, CloudFormation) with SARIF.
+description: Fast Checkov-compatible IaC scanner (Terraform, K8s, Helm, Docker, CloudFormation) with SARIF, job summary, and inline annotations.
 author: jose-compu
 branding:
   icon: shield
@@ -13,7 +13,7 @@ inputs:
   version:
     description: rustmaninoff release version (without leading v), or "latest"
     required: false
-    default: "0.10.0"
+    default: "0.11.0"
   fail-on:
     description: Minimum severity that fails the job (LOW, MEDIUM, HIGH, CRITICAL)
     required: false
@@ -26,6 +26,18 @@ inputs:
     description: SARIF output path when sarif is requested
     required: false
     default: "rustmaninoff.sarif"
+  summary:
+    description: Write a Markdown job summary (counts by severity, top findings, SARIF link) to the workflow run summary
+    required: false
+    default: "true"
+  annotations:
+    description: Emit inline annotations (::error, ::warning, ::notice) for findings
+    required: false
+    default: "true"
+  annotation-limit:
+    description: Maximum number of annotations per run (0 to 1000); extra findings get one overflow note
+    required: false
+    default: "10"
   args:
     description: Extra CLI arguments appended to `rustmaninoff scan` (trusted input; restricted character set)
     required: false
@@ -39,6 +51,9 @@ outputs:
   sarif-file:
     description: Path to the SARIF file when sarif is requested
     value: ${{ inputs.sarif-file }}
+  findings:
+    description: Count of failed checks
+    value: ${{ steps.scan.outputs.findings }}
 
 runs:
   using: composite
@@ -80,22 +95,22 @@ runs:
         fi
 
         if [ "$version" = "latest" ]; then
-          api="https://api.github.com/repos/jose-compu/rustmaninoff/releases/latest"
-          tag="$(curl -fsSL "${curl_auth[@]}" -H "Accept: application/vnd.github+json" "$api" \
-            | python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"])')"
-          if [ -z "$tag" ] || ! [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.-]+)?$ ]]; then
-            echo "failed to resolve a valid latest release tag" >&2
+          tag="$(curl -fsSL "${curl_auth[@]}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/jose-compu/rustmaninoff/releases/latest" \
+            | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n1)"
+          if [ -z "$tag" ]; then
+            echo "failed to resolve latest release tag" >&2
             exit 1
           fi
         else
           tag="v${version}"
         fi
 
-        asset="rustmaninoff-${target}.tar.gz"
-        base="https://github.com/jose-compu/rustmaninoff/releases/download/${tag}"
-        url="${base}/${asset}"
-        sum_url="${base}/${asset}.sha256"
-        echo "Downloading ${url}"
+        asset="rustmaninoff-${tag}-${target}.tar.gz"
+        url="https://github.com/jose-compu/rustmaninoff/releases/download/${tag}/${asset}"
+        sum_url="${url}.sha256"
+
         tmp="$(mktemp -d)"
         trap 'rm -rf "$tmp"' EXIT
         curl -fsSL "${curl_auth[@]}" -o "$tmp/$asset" "$url"
@@ -128,12 +143,16 @@ runs:
         "$RUNNER_TEMP/rustmaninoff" --version
 
     - name: Scan
+      id: scan
       shell: bash
       env:
         INPUT_PATH: ${{ inputs.path }}
         INPUT_FAIL_ON: ${{ inputs.fail-on }}
         INPUT_OUTPUT: ${{ inputs.output }}
         INPUT_SARIF_FILE: ${{ inputs.sarif-file }}
+        INPUT_SUMMARY: ${{ inputs.summary }}
+        INPUT_ANNOTATIONS: ${{ inputs.annotations }}
+        INPUT_ANNOTATION_LIMIT: ${{ inputs.annotation-limit }}
         INPUT_ARGS: ${{ inputs.args }}
       run: |
         set -euo pipefail
@@ -142,6 +161,9 @@ runs:
         fail_on="${INPUT_FAIL_ON}"
         output="${INPUT_OUTPUT}"
         sarif_file="${INPUT_SARIF_FILE}"
+        summary="${INPUT_SUMMARY}"
+        annotations="${INPUT_ANNOTATIONS}"
+        annotation_limit="${INPUT_ANNOTATION_LIMIT}"
         args="${INPUT_ARGS}"
 
         # Reject metacharacters that would enable shell injection if ever mis-expanded.
@@ -164,6 +186,16 @@ runs:
           echo "invalid sarif-file input" >&2
           exit 1
         fi
+        for flag in "$summary" "$annotations"; do
+          if ! [[ "$flag" =~ ^(true|false)$ ]]; then
+            echo "invalid summary or annotations input (expected true|false)" >&2
+            exit 1
+          fi
+        done
+        if ! [[ "$annotation_limit" =~ ^[0-9]{1,4}$ ]] || [ "$annotation_limit" -gt 1000 ]; then
+          echo "invalid annotation-limit input (expected 0 to 1000)" >&2
+          exit 1
+        fi
         # Extra args are optional; allow a conservative CLI character set only.
         safe_args='^[A-Za-z0-9_./=,:@+[:space:]-]+$'
         if [ -n "$args" ] && ! [[ "$args" =~ $safe_args ]]; then
@@ -171,14 +203,50 @@ runs:
           exit 1
         fi
 
-        cmd=(rustmaninoff scan "$path" --fail-on "$fail_on" --output "$output")
-        case ",${output}," in
+        # Emit JSON into RUNNER_TEMP so the findings count output is always available
+        # without clobbering user workspace files.
+        json_file="${RUNNER_TEMP:-/tmp}/rustmaninoff-action.json"
+        rm -f "$json_file"
+        effective_output="$output"
+        added_json=false
+        case ",${effective_output}," in
+          *,json,*) ;;
+          *) effective_output="${effective_output},json"; added_json=true ;;
+        esac
+
+        cmd=(rustmaninoff scan "$path" --fail-on "$fail_on" --output "$effective_output")
+        if [ "$added_json" = "true" ]; then
+          cmd+=(--json-file "$json_file")
+        fi
+        case ",${effective_output}," in
           *,sarif,*) cmd+=(--sarif-file "$sarif_file") ;;
         esac
+        if [ "$annotations" = "true" ]; then
+          cmd+=(--annotations --annotation-limit "$annotation_limit")
+        fi
+        if [ "$summary" = "true" ] && [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+          cmd+=(--github-summary "$GITHUB_STEP_SUMMARY")
+          case ",${effective_output}," in
+            *,sarif,*) cmd+=(--summary-sarif "$sarif_file") ;;
+          esac
+        fi
         if [ -n "$args" ]; then
           # Word-split only after character allowlist validation above.
           # shellcheck disable=SC2206
           extra=( $args )
           cmd+=("${extra[@]}")
         fi
+
+        set +e
         "${cmd[@]}"
+        rc=$?
+        set -e
+
+        findings=0
+        if [ -f "$json_file" ]; then
+          findings="$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d.get("summary",{}).get("failed",0))' "$json_file" 2>/dev/null || echo 0)"
+        fi
+        if [ -n "${GITHUB_OUTPUT:-}" ]; then
+          echo "findings=${findings}" >> "$GITHUB_OUTPUT"
+        fi
+        exit "$rc"

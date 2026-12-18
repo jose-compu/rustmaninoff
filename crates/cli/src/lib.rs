@@ -14,7 +14,9 @@ use rustmaninoff_ir::{
     input_limit, Diagnostic, Framework, ParseOutput, MAX_POLICY_BYTES, MAX_SOURCE_BYTES,
 };
 use rustmaninoff_report::{
-    render_json, render_junit, render_sarif, render_text, RenderOptions, SarifOptions,
+    render_github_annotations, render_github_summary, render_json, render_junit, render_sarif,
+    render_text, GithubAnnotationOptions, GithubSummaryOptions, RenderOptions, SarifOptions,
+    DEFAULT_ANNOTATION_LIMIT, MAX_ANNOTATION_LIMIT,
 };
 use serde::Deserialize;
 
@@ -98,6 +100,18 @@ pub struct ScanArgs {
     /// Allow Helm to fetch remote chart dependencies during rendering (disabled by default).
     #[arg(long)]
     pub helm_allow_remote: bool,
+    /// Write a Markdown job summary to PATH (for example `$GITHUB_STEP_SUMMARY`).
+    #[arg(long)]
+    pub github_summary: Option<PathBuf>,
+    /// SARIF file path to link in the GitHub job summary (defaults to `--sarif-file`).
+    #[arg(long)]
+    pub summary_sarif: Option<String>,
+    /// Emit GitHub Actions inline annotations (`::error`, `::warning`, `::notice`).
+    #[arg(long)]
+    pub annotations: bool,
+    /// Maximum number of inline annotations per run (0 to 1000).
+    #[arg(long, default_value_t = DEFAULT_ANNOTATION_LIMIT)]
+    pub annotation_limit: usize,
 }
 
 #[derive(Debug, Deserialize)]
@@ -151,15 +165,36 @@ pub struct ScanRequest {
 pub struct ScanResult {
     pub findings: Vec<rustmaninoff_engine::Finding>,
     pub diagnostics: Vec<Diagnostic>,
+    pub scanned_files: usize,
     pub exit_code: i32,
+}
+
+#[derive(Clone, Debug, Default)]
+struct GithubReportOptions {
+    summary_path: Option<PathBuf>,
+    summary_sarif: Option<String>,
+    annotations: bool,
+    annotation_limit: usize,
 }
 
 pub fn execute(cli: Cli) -> anyhow::Result<i32> {
     match cli.command {
         Command::Scan(args) => {
+            if args.annotation_limit > MAX_ANNOTATION_LIMIT {
+                anyhow::bail!(
+                    "--annotation-limit must be between 0 and {MAX_ANNOTATION_LIMIT} (got {})",
+                    args.annotation_limit
+                );
+            }
+            let github_opts = GithubReportOptions {
+                summary_path: args.github_summary.clone(),
+                summary_sarif: args.summary_sarif.clone(),
+                annotations: args.annotations,
+                annotation_limit: args.annotation_limit,
+            };
             let request = request_from_args(args)?;
             let result = scan(&request)?;
-            emit(&request, &result)?;
+            emit(&request, &result, &github_opts)?;
             Ok(result.exit_code)
         }
     }
@@ -195,6 +230,7 @@ pub fn scan(request: &ScanRequest) -> anyhow::Result<ScanResult> {
             .map(|(source, output)| (path.clone(), source, output))
         })
         .collect();
+    let scanned_files = parsed.len() + chart_roots.len();
     let (tf_files, mut parsed): (Vec<(PathBuf, String)>, Vec<ParseOutput>) = parsed
         .into_iter()
         .map(|(path, source, output)| ((path, source), output))
@@ -240,6 +276,7 @@ pub fn scan(request: &ScanRequest) -> anyhow::Result<ScanResult> {
     Ok(ScanResult {
         findings,
         diagnostics,
+        scanned_files,
         exit_code,
     })
 }
@@ -664,7 +701,11 @@ fn collect_embedded(dir: &Dir<'_>, out: &mut Vec<Policy>) -> Result<(), PolicyEr
     Ok(())
 }
 
-fn emit(request: &ScanRequest, result: &ScanResult) -> anyhow::Result<()> {
+fn emit(
+    request: &ScanRequest,
+    result: &ScanResult,
+    github: &GithubReportOptions,
+) -> anyhow::Result<()> {
     let options = RenderOptions {
         show_passed: request.show_passed,
         show_unknown: request.show_unknown,
@@ -698,7 +739,53 @@ fn emit(request: &ScanRequest, result: &ScanResult) -> anyhow::Result<()> {
             other => anyhow::bail!("unknown output '{other}'"),
         }
     }
+    if github.annotations {
+        print!(
+            "{}",
+            render_github_annotations(
+                &result.findings,
+                &result.diagnostics,
+                &GithubAnnotationOptions {
+                    scan_root: Some(&request.path),
+                    fail_on: request.fail_on,
+                    limit: github.annotation_limit,
+                },
+            )
+        );
+    }
+    if let Some(summary_path) = &github.summary_path {
+        let sarif_ref = github
+            .summary_sarif
+            .as_deref()
+            .or_else(|| request.sarif_file.as_deref().and_then(|path| path.to_str()));
+        let repo = std::env::var("GITHUB_REPOSITORY").ok();
+        let run_id = std::env::var("GITHUB_RUN_ID").ok();
+        let markdown = render_github_summary(
+            &result.findings,
+            &result.diagnostics,
+            &GithubSummaryOptions {
+                scan_root: Some(&request.path),
+                scanned_files: result.scanned_files,
+                fail_on: request.fail_on,
+                sarif_file: sarif_ref,
+                repository: repo.as_deref(),
+                run_id: run_id.as_deref(),
+            },
+        );
+        append_output(&markdown, summary_path)?;
+    }
     Ok(())
+}
+
+fn append_output(text: &str, path: &Path) -> anyhow::Result<()> {
+    use std::io::Write;
+    let mut file = fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(path)
+        .map_err(|err| anyhow::anyhow!("failed to open {}: {err}", path.display()))?;
+    file.write_all(text.as_bytes())
+        .map_err(|err| anyhow::anyhow!("failed to write {}: {err}", path.display()))
 }
 
 fn write_output(text: &str, path: Option<&Path>) -> anyhow::Result<()> {
@@ -714,6 +801,8 @@ fn write_output(text: &str, path: Option<&Path>) -> anyhow::Result<()> {
 
 #[cfg(test)]
 mod coverage;
+#[cfg(test)]
+mod github_tests;
 #[cfg(test)]
 mod helm_tests;
 #[cfg(test)]

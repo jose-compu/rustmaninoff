@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.11.0 - 2026-12-18
+
+GitHub Actions reporting for every scan: Markdown job summaries, inline PR annotations, and cleaner SARIF fingerprints.
+
+### Added
+
+- GitHub Actions Markdown job summary via `--github-summary PATH` (and `--summary-sarif PATH`): renders scanned file and check counts, a severity breakdown table, the top 25 failed findings ordered by severity, parse errors when present, and links to the SARIF report / GitHub Code Scanning and workflow run. Always written even when the scan fails with exit code 1.
+- Inline PR and workflow annotations via `--annotations` and `--annotation-limit N` (default `10`, max `1000`): emits `::error`, `::warning`, and `::notice` workflow commands with file, line, `endLine`, check ID, and resource, plus one overflow notice when findings exceed the limit.
+- All untrusted finding text in job summaries and workflow commands is escaped (table pipes, HTML, backticks, control characters, bidirectional overrides, and workflow command property delimiters).
+- GitHub Action (`action.yml`) inputs `summary` (default `true`), `annotations` (default `true`), `annotation-limit` (default `10`), and `findings` output with the failed check count.
+- Stable, line-number-independent `partialFingerprints["rustmaninoffFingerprint/v1"]` on every SARIF 2.1.0 result so moving lines above a resource does not close and reopen Code Scanning alerts.
+
+### Changed
+
+- SARIF 2.1.0 output deduplicates exact duplicate findings, includes `endLine` on multi-line regions, and defaults rule `helpUri` to `https://rustmaninoff.dev/`.
+- Rustmaninoff's own CI `scan` job dogfoods `--github-summary` and `--annotations`.
+
+Catalog unchanged: **577** checks.
+
 ## 0.10.0 - 2026-12-18
 
 Helm 3 chart rendering, strict Kubernetes manifest detection, and default skipping of Helm test hooks.
