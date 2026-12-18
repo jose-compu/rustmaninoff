@@ -77,9 +77,23 @@
 
   <div class="wrap">
     <p class="kicker" style="margin-top:1.6rem;">Release notes</p>
-    <p class="note">See the repository <a href="https://github.com/jose-compu/rustmaninoff/blob/main/CHANGELOG.md">CHANGELOG.md</a> for 0.10.0.</p>
+    <p class="note">See the repository <a href="https://github.com/jose-compu/rustmaninoff/blob/main/CHANGELOG.md">CHANGELOG.md</a> for 0.11.0.</p>
 <h1 style="margin:0 0 1.2rem;letter-spacing:-0.03em;">Changelog</h1>
 
+    <article class="card">
+      <h2 style="margin-top:0;">0.11.0 - 2026-12-18</h2>
+      <h3>Added</h3>
+      <ul>
+        <li>GitHub Actions Markdown job summary via <code>--github-summary PATH</code> and <code>--summary-sarif PATH</code> (enabled by default in <code>action.yml</code> via <code>summary: true</code>): renders scanned file and check counts, a severity breakdown table, the top 25 failed findings ordered by severity, parse errors when present, and links to the SARIF report / GitHub Code Scanning and the workflow run. Always written even when the scan exits with code 1.</li>
+        <li>Inline PR and workflow annotations via <code>--annotations</code> and <code>--annotation-limit N</code> (default <code>10</code>, max <code>1000</code>): emits <code>::error</code>, <code>::warning</code>, and <code>::notice</code> workflow commands with file, line, <code>endLine</code>, check ID, and resource, plus one overflow notice when findings exceed the cap.</li>
+        <li>GitHub Action <code>findings</code> output reporting the failed check count, plus stable line-number-independent <code>partialFingerprints["rustmaninoffFingerprint/v1"]</code> on every SARIF 2.1.0 result.</li>
+      </ul>
+      <h3>Changed</h3>
+      <ul>
+        <li>SARIF 2.1.0 output deduplicates exact duplicate findings, emits <code>endLine</code> on multi-line regions, and defaults rule <code>helpUri</code> to <code>https://rustmaninoff.dev/</code>.</li>
+      </ul>
+      <p class="note"><a href="https://github.com/jose-compu/rustmaninoff/releases/tag/v0.11.0">GitHub release v0.11.0</a> · <a href="https://github.com/jose-compu/rustmaninoff/compare/v0.10.0...v0.11.0">Full changelog</a></p>
+    </article>
     <article class="card">
       <h2 style="margin-top:0;">0.10.0 - 2026-12-18</h2>
       <h3>Added</h3>
@@ -482,7 +496,7 @@
     </article>
 
     <footer class="footer">
-      <span>v0.10.0</span>
+      <span>v0.11.0</span>
       <a href="https://github.com/jose-compu/rustmaninoff">jose-compu/rustmaninoff</a>
       <a href="llms.txt">llms.txt</a>
       <span>Apache-2.0</span>
