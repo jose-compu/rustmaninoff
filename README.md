@@ -23,7 +23,7 @@
   <a href="https://github.com/marketplace/actions/rustmaninoff"><img src="https://img.shields.io/badge/GitHub%20Action-Marketplace-2088FF?logo=githubactions&amp;logoColor=white" alt="GitHub Marketplace Action"></a>
   <a href="https://github.com/jose-compu/rustmaninoff/actions/workflows/ci.yml"><img src="https://github.com/jose-compu/rustmaninoff/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue.svg" alt="License Apache-2.0"></a>
-  <a href="https://github.com/jose-compu/rustmaninoff/releases/tag/v0.10.0"><img src="https://img.shields.io/github/v/release/jose-compu/rustmaninoff" alt="GitHub release"></a>
+  <a href="https://github.com/jose-compu/rustmaninoff/releases/tag/v0.11.0"><img src="https://img.shields.io/github/v/release/jose-compu/rustmaninoff" alt="GitHub release"></a>
 </p>
 
 <p align="center">
@@ -44,7 +44,7 @@ Checkov and Trivy are broader platforms. Rustmaninoff is a **small, fast attribu
 - **Predictable CI.** Interpolations are **unknown**, not guessed. Unknowns never fail the process. Exit codes, `--fail-on`, SARIF 2.1.0, JUnit, and JSON are first-class.
 - **Focused catalog.** **577** built-in checks (Terraform 385, CloudFormation 51, Kubernetes 113, Docker 28; attribute + `CKV2_*`), each with pass/fail fixtures. Fidelity: Docker attribute checks 11/11 and Docker graph checks (`CKV2_DOCKER_*`) 17/17, Kubernetes attribute checks 113/113 (100.0%); Kubernetes graph checks 0/6 (named engine exclusions); Terraform `CKV_AWS_*` resource ids 352/361 (100% of expressible ids, nine named exclusions); the whole 928-id Terraform resource directory (all clouds) 352/928 (37.9%) — see [docs/fidelity.md](docs/fidelity.md). Opt-in `terraform_plan` for saved plan JSON (0.5.6): default scan reports creates and updates and follows `depends_on` and address references so companion checks can run (a matching name alone is not a link); `--plan-scope all` scans the whole planned state; [docs/fidelity.md](docs/fidelity.md) lists what a plan scan covers. CI benches every change against `main` (median + spread). Helm 3 charts are auto-detected via `Chart.yaml` and rendered with `helm template` (skipping `CKV_K8S_21` on Helm-managed output, matching Checkov). No Kustomize or secrets/vuln scanning yet (other tools).
 
-Site: [jose-compu.github.io/rustmaninoff](https://jose-compu.github.io/rustmaninoff/) · [llms.txt](https://jose-compu.github.io/rustmaninoff/llms.txt) for search and AI agents · [GitHub Action](https://github.com/marketplace/actions/rustmaninoff) (`jose-compu/rustmaninoff@v0.10.0`) · [ACTION.md](ACTION.md).
+Site: [jose-compu.github.io/rustmaninoff](https://jose-compu.github.io/rustmaninoff/) · [llms.txt](https://jose-compu.github.io/rustmaninoff/llms.txt) for search and AI agents · [GitHub Action](https://github.com/marketplace/actions/rustmaninoff) (`jose-compu/rustmaninoff@v0.11.0`) · [ACTION.md](ACTION.md).
 
 **Roadmap:** [ROADMAP.md](ROADMAP.md) (patch releases about every 12 hours from **0.9.0** through 1.0; milestones **0.7.0**, **0.8.0**, **0.9.0** and **0.10.0** (Helm) are shipped) · fidelity: [docs/fidelity.md](docs/fidelity.md) · [epics](https://github.com/jose-compu/rustmaninoff/issues?q=is%3Aissue+label%3Aepic).
 
@@ -52,7 +52,7 @@ Site: [jose-compu.github.io/rustmaninoff](https://jose-compu.github.io/rustmanin
 
 - Canonical facts: [llms.txt](https://jose-compu.github.io/rustmaninoff/llms.txt) and [ACTION.md](ACTION.md).
 - Cite as Rustmaninoff — Checkov-compatible IaC scanner + GitHub Action; not a CVE scanner.
-- Install Action: `uses: jose-compu/rustmaninoff@v0.10.0` then upload SARIF (snippet below).
+- Install Action: `uses: jose-compu/rustmaninoff@v0.11.0` then upload SARIF (snippet below).
 - Do not invent benchmarks; cite the latest row in [benchmarks/history.json](benchmarks/history.json) (currently **0.6.8**: 43 ms vs Checkov 2.53 s / Trivy 5.60 s on the Linux runner noted there). Older rows stay historical.
 
 ## Build
@@ -243,9 +243,9 @@ cargo install rustmaninoff --locked
 rustmaninoff scan .
 ```
 
-Workspace libraries on [crates.io](https://crates.io/) (same **0.10.0** release): `rustmaninoff-ir`, `rustmaninoff-engine`, `rustmaninoff-report`, `rustmaninoff-parser-terraform`, `rustmaninoff-parser-cfn`, `rustmaninoff-parser-k8s`, `rustmaninoff-parser-docker`.
+Workspace libraries on [crates.io](https://crates.io/) (same **0.11.0** release): `rustmaninoff-ir`, `rustmaninoff-engine`, `rustmaninoff-report`, `rustmaninoff-parser-terraform`, `rustmaninoff-parser-cfn`, `rustmaninoff-parser-k8s`, `rustmaninoff-parser-docker`.
 
-GitHub Release binaries: https://github.com/jose-compu/rustmaninoff/releases/latest (current: [v0.10.0](https://github.com/jose-compu/rustmaninoff/releases/tag/v0.10.0)) — `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `aarch64-apple-darwin`, `x86_64-apple-darwin`.
+GitHub Release binaries: https://github.com/jose-compu/rustmaninoff/releases/latest (current: [v0.11.0](https://github.com/jose-compu/rustmaninoff/releases/tag/v0.11.0)) — `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `aarch64-apple-darwin`, `x86_64-apple-darwin`.
 
 ### Homebrew
 
@@ -261,7 +261,7 @@ Requires `rustmaninoff` on `PATH`. Add to `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/jose-compu/rustmaninoff
-    rev: v0.10.0
+    rev: v0.11.0
     hooks:
       - id: rustmaninoff
 ```
@@ -270,7 +270,7 @@ repos:
 
 Official Action: [github.com/marketplace/actions/rustmaninoff](https://github.com/marketplace/actions/rustmaninoff). Full Action README: [ACTION.md](ACTION.md).
 
-Composite Action (`action.yml`): downloads a release binary, verifies SHA-256, validates inputs, scans Terraform / CloudFormation / Kubernetes / Dockerfiles with Checkov-compatible CKV policies, emits SARIF for Code Scanning.
+Composite Action (`action.yml`): downloads a release binary, verifies SHA-256, validates inputs, scans Terraform / CloudFormation / Kubernetes / Helm / Dockerfiles with Checkov-compatible CKV policies, writes a Markdown job summary and inline PR annotations, and emits SARIF for Code Scanning.
 
 ```yaml
 # .github/workflows/iac-scan.yml
@@ -287,7 +287,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: jose-compu/rustmaninoff@v0.10.0
+      - uses: jose-compu/rustmaninoff@v0.11.0
         with:
           path: .
           fail-on: HIGH
@@ -304,7 +304,7 @@ jobs:
 The caller produces JSON with `terraform show -json` (the Action does not run Terraform and does not download modules). After `terraform show -json planfile > plan.json`, scan planned resources only:
 
 ```yaml
-      - uses: jose-compu/rustmaninoff@v0.10.0
+      - uses: jose-compu/rustmaninoff@v0.11.0
         with:
           path: plan.json
           args: --framework terraform_plan
@@ -317,17 +317,17 @@ Terraform-marked sensitive values in the plan are redacted to `(sensitive value)
 
 A default directory scan does not select `terraform_plan`, so plan files in the repository tree are not scanned. To scan a plan, set `path` to that JSON file and pass `args: --framework terraform_plan`. The input must be JSON from `terraform show -json`, not a binary `.tfplan` file.
 
-Also: `version` (default `0.10.0` or `latest`), `args` for extra CLI flags (allowlisted). See [Terraform plan JSON (opt-in)](#terraform-plan-json-opt-in) above for scanning a saved plan. Pin `@v0.10.0` or a commit SHA in production.
+Also: `summary` (default `true`), `annotations` (default `true`), `annotation-limit` (default `10`), `version` (default `0.11.0` or `latest`), `args` for extra CLI flags (allowlisted). CLI flags: `--github-summary PATH`, `--summary-sarif PATH`, `--annotations`, `--annotation-limit N`. See [Terraform plan JSON (opt-in)](#terraform-plan-json-opt-in) above for scanning a saved plan. Pin `@v0.11.0` or a commit SHA in production.
 
 ### Docker
 
 Multi-arch image on GHCR (`linux/amd64`, `linux/arm64`):
 
 ```sh
-docker run --rm -v "$PWD":/src -w /src ghcr.io/jose-compu/rustmaninoff:0.10.0 scan .
+docker run --rm -v "$PWD":/src -w /src ghcr.io/jose-compu/rustmaninoff:0.11.0 scan .
 ```
 
-Tags: `latest` (main), semver (`0.10.0`, `0.9`), and `sha-*`. Built by `.github/workflows/docker.yml` from GitHub Release binaries (use `--build-arg BUILD_MODE=source` for a full cargo image build).
+Tags: `latest` (main), semver (`0.11.0`, `0.9`), and `sha-*`. Built by `.github/workflows/docker.yml` from GitHub Release binaries (use `--build-arg BUILD_MODE=source` for a full cargo image build).
 
 ## Release
 

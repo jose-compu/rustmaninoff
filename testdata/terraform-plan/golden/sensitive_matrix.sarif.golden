@@ -26,6 +26,9 @@
           "message": {
             "text": "Ensure the S3 bucket does not allow READ permissions to everyone"
           },
+          "partialFingerprints": {
+            "rustmaninoffFingerprint/v1": "c9df1b882814b32e64f0aae1ea935cbf"
+          },
           "properties": {
             "resourceAddress": "aws_s3_bucket.root"
           },
@@ -54,7 +57,7 @@
               }
             }
           ],
-          "version": "0.10.0"
+          "version": "0.11.0"
         }
       }
     }
