@@ -14,6 +14,7 @@ pub enum Framework {
     TerraformPlan,
     CloudFormation,
     Kubernetes,
+    Helm,
     Docker,
 }
 
@@ -24,6 +25,7 @@ impl Framework {
             "terraform_plan" | "terraform-plan" | "terraformplan" => Some(Self::TerraformPlan),
             "cloudformation" | "cfn" => Some(Self::CloudFormation),
             "kubernetes" | "k8s" => Some(Self::Kubernetes),
+            "helm" => Some(Self::Helm),
             "docker" | "dockerfile" => Some(Self::Docker),
             _ => None,
         }
@@ -35,6 +37,7 @@ impl Framework {
             Self::TerraformPlan => "terraform_plan",
             Self::CloudFormation => "cloudformation",
             Self::Kubernetes => "kubernetes",
+            Self::Helm => "helm",
             Self::Docker => "docker",
         }
     }

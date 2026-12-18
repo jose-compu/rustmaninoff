@@ -33,6 +33,9 @@ fn request(path: std::path::PathBuf) -> ScanRequest {
         junit_file: None,
         excluded: vec![".git".into()],
         plan_scope: PlanScope::Changes,
+        helm_values: Vec::new(),
+        include_helm_tests: false,
+        helm_allow_remote: false,
     }
 }
 

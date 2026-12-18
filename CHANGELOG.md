@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.10.0 - 2026-12-18
+
+Helm 3 chart rendering, strict Kubernetes manifest detection, and default skipping of Helm test hooks.
+
+### Added
+
+- Helm 3 chart rendering ([#3](https://github.com/jose-compu/rustmaninoff/issues/3)): detects `Chart.yaml` in default scans (and via `--framework helm`), renders charts with `helm template` using default values plus repeatable `--helm-values` files, and evaluates the rendered manifests against Kubernetes checks.
+- Skips `CKV_K8S_21` (default namespace) on Helm-managed output, matching Checkov.
+- Skips Helm charts with a diagnostic when the `helm` binary is missing from `PATH`.
+- Remote chart dependency fetching is disabled by default; pass `--helm-allow-remote` (or `helm_allow_remote: true` in `.rustmaninoff.yaml`) to allow `helm template --dependency-update`.
+- Helm test hook skipping ([#108](https://github.com/jose-compu/rustmaninoff/issues/108)): resources annotated `helm.sh/hook` containing `test` (including `test-success`, `test-failure`) or located under `templates/tests/` are skipped by default and reported as `SKIPPED` with reason `helm test hook` in CLI, JSON, and SARIF 2.1.0 (`suppressions[].justification`). Pass `--include-helm-tests` (or `include_helm_tests: true`) to scan them.
+
+### Fixed
+
+- Kubernetes parser now requires top-level string `apiVersion` and `kind` on every document ([#107](https://github.com/jose-compu/rustmaninoff/issues/107)). Helm `values.yaml` and other non-manifest YAML files no longer produce `Deployment.unnamed` false positives.
+
+Catalog unchanged: **577** checks.
+
 ## 0.9.2 - 2026-12-17
 
 Terraform static evaluation goes further, and the CI benchmark gate is steadier.

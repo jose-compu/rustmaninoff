@@ -7,7 +7,9 @@ fn framework_aliases_and_display() {
     assert_eq!(Framework::parse("k8s"), Some(Framework::Kubernetes));
     assert_eq!(Framework::parse("dockerfile"), Some(Framework::Docker));
     assert_eq!(Framework::parse("docker"), Some(Framework::Docker));
-    assert!(Framework::parse("helm").is_none());
+    assert_eq!(Framework::parse("helm"), Some(Framework::Helm));
+    assert_eq!(Framework::Helm.to_string(), "helm");
+    assert!(Framework::parse("unknown").is_none());
     assert_eq!(
         Framework::parse("terraform_plan"),
         Some(Framework::TerraformPlan)
