@@ -77,9 +77,19 @@
 
   <div class="wrap">
     <p class="kicker" style="margin-top:1.6rem;">Release notes</p>
-    <p class="note">See the repository <a href="https://github.com/jose-compu/rustmaninoff/blob/main/CHANGELOG.md">CHANGELOG.md</a> for 0.11.0.</p>
+    <p class="note">See the repository <a href="https://github.com/jose-compu/rustmaninoff/blob/main/CHANGELOG.md">CHANGELOG.md</a> for 0.12.0.</p>
 <h1 style="margin:0 0 1.2rem;letter-spacing:-0.03em;">Changelog</h1>
 
+    <article class="card">
+      <h2 style="margin-top:0;">0.12.0 - 2026-12-19</h2>
+      <h3>Added</h3>
+      <ul>
+        <li>Kustomize overlay rendering (<a href="https://github.com/jose-compu/rustmaninoff/issues/3">#3</a>): <code>Framework::Kustomize</code> and <code>--framework kustomize</code>. Directories with <code>kustomization.yaml</code>, <code>kustomization.yml</code>, or <code>Kustomization</code> are auto-detected in default scans and built with <code>kustomize build</code> when <code>kustomize</code> is on <code>PATH</code>.</li>
+        <li>Rendered manifests are evaluated with the <code>CKV_K8S_*</code> checks and reported on the overlay kustomization file. Raw manifests consumed by a successful build are not scanned twice.</li>
+        <li>Remote bases, resources, and components are refused with a diagnostic unless <code>--kustomize-allow-remote</code> (or <code>kustomize_allow_remote: true</code>) is set. A missing <code>kustomize</code> binary produces a diagnostic instead of a crash.</li>
+      </ul>
+      <p class="note"><a href="https://github.com/jose-compu/rustmaninoff/releases/tag/v0.12.0">GitHub release v0.12.0</a> · <a href="https://github.com/jose-compu/rustmaninoff/compare/v0.11.0...v0.12.0">Full changelog</a></p>
+    </article>
     <article class="card">
       <h2 style="margin-top:0;">0.11.0 - 2026-12-18</h2>
       <h3>Added</h3>
@@ -496,7 +506,7 @@
     </article>
 
     <footer class="footer">
-      <span>v0.11.0</span>
+      <span>v0.12.0</span>
       <a href="https://github.com/jose-compu/rustmaninoff">jose-compu/rustmaninoff</a>
       <a href="llms.txt">llms.txt</a>
       <span>Apache-2.0</span>
