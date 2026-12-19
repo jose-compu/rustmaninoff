@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.12.0 - 2026-12-19
+
+Kustomize overlay rendering.
+
+### Added
+
+- Kustomize overlay rendering ([#3](https://github.com/jose-compu/rustmaninoff/issues/3)): `Framework::Kustomize` and `--framework kustomize`. Directories with `kustomization.yaml`, `kustomization.yml`, or `Kustomization` are auto-detected in default scans and built with `kustomize build` when `kustomize` is on `PATH`. Only kustomizations that no other kustomization references (overlay roots) are built.
+- Rendered manifests are evaluated with the `CKV_K8S_*` checks and reported on the overlay kustomization file with framework `kustomize`. Raw manifests consumed by a successful build are not scanned again as plain Kubernetes files.
+- Remote bases, resources, and components (`https://`, `http://`, `git::`, `ssh://`, `git@`, `oci://`, host shorthands such as `github.com/`, and `helmCharts` repositories), including those in nested local bases, are refused with a diagnostic unless `--kustomize-allow-remote` (or `kustomize_allow_remote: true` in `.rustmaninoff.yaml`) is set.
+- A missing `kustomize` binary, or a failed `kustomize build`, produces a diagnostic instead of a crash; the raw manifests are still scanned as Kubernetes.
+- Fixtures under `testdata/kustomize/`: a local overlay fails the same `CKV_K8S_*` ids as the built YAML, a remote base is blocked by default, and a missing binary yields a diagnostic.
+
+Catalog unchanged: **577** checks.
+
 ## 0.11.0 - 2026-12-18
 
 GitHub Actions reporting for every scan: Markdown job summaries, inline PR annotations, and cleaner SARIF fingerprints.

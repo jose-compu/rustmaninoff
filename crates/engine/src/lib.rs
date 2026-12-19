@@ -169,6 +169,7 @@ fn policy_frameworks_for(framework: Framework) -> Vec<Framework> {
     match framework {
         Framework::TerraformPlan => vec![Framework::TerraformPlan, Framework::Terraform],
         Framework::Helm => vec![Framework::Helm, Framework::Kubernetes],
+        Framework::Kustomize => vec![Framework::Kustomize, Framework::Kubernetes],
         other => vec![other],
     }
 }

@@ -15,6 +15,7 @@ pub enum Framework {
     CloudFormation,
     Kubernetes,
     Helm,
+    Kustomize,
     Docker,
 }
 
@@ -26,6 +27,7 @@ impl Framework {
             "cloudformation" | "cfn" => Some(Self::CloudFormation),
             "kubernetes" | "k8s" => Some(Self::Kubernetes),
             "helm" => Some(Self::Helm),
+            "kustomize" => Some(Self::Kustomize),
             "docker" | "dockerfile" => Some(Self::Docker),
             _ => None,
         }
@@ -38,6 +40,7 @@ impl Framework {
             Self::CloudFormation => "cloudformation",
             Self::Kubernetes => "kubernetes",
             Self::Helm => "helm",
+            Self::Kustomize => "kustomize",
             Self::Docker => "docker",
         }
     }
