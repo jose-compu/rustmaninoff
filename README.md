@@ -200,6 +200,28 @@ xychart-beta
 
 Copper is Rustmaninoff, teal is Checkov, and steel blue is Trivy.
 
+### Large public repository
+
+Wall-clock CLI time on [cloudposse/terraform-aws-components](https://github.com/cloudposse/terraform-aws-components/tree/1f74a966a0b40ce7e5cae5baec690e5356cf46b8) pinned at commit `1f74a96` (tag `1.536.0`): 2,319 tracked files, including 1,801 Terraform files (564 `resource` blocks, 1,237 `module` blocks), 9 Helm charts, and 2 Dockerfiles. All three tools scanned the same checkout with the same scope (Terraform, Dockerfile, Helm, Kubernetes) and without downloading remote modules or chart dependencies. Median of three runs after one warmup, interleaved. Linux x86_64, 8 vCPU Intel Xeon, 16 GiB RAM, 2026-12-18.
+
+| Scanner | Median | Runs (wall clock) | vs Rustmaninoff |
+| --- | ---: | --- | ---: |
+| Rustmaninoff 0.11.0 | 320 ms | 320, 326, 316 ms | 1x |
+| Trivy 0.77.0 (`trivy config`) | 15.5 s | 15.6, 15.2, 15.5 s | ~48x |
+| Checkov 3.4.15 | 117.0 s | 117.3, 117.0, 116.3 s | ~366x |
+
+Commands:
+
+```sh
+rustmaninoff scan . --framework terraform,docker,helm,kubernetes --soft-fail --compact
+unshare -rn trivy config . --misconfig-scanners terraform,dockerfile,helm,kubernetes --skip-check-update --disable-telemetry --skip-version-check --quiet --exit-code 0
+checkov -d . --framework terraform dockerfile helm kubernetes --quiet --compact --soft-fail --skip-download
+```
+
+Trivy was measured in the same session as a repeat of the other two tools (Rustmaninoff 305, 310, 307 ms; Checkov 113.5, 115.9, 116.0 s). It ran under `unshare -rn` (network access disabled) so it could not fetch remote modules. Helm 3.17.3 was on `PATH` for chart rendering.
+
+Caveats: catalogs differ, and much of this repository uses registry modules. By default Trivy downloads remote Terraform modules while scanning (about 1.4 GB of module cache here), which makes it much slower; with network access its first run took about 316 s. Rustmaninoff and Checkov do not download remote modules by default (Rustmaninoff reports 1,680 diagnostics for remote module sources). Timings depend on the machine and on the binary build. The same comparison is on [rustmaninoff.dev](https://rustmaninoff.dev/#benchmark-large-repo).
+
 ```sh
 cargo build --release -p rustmaninoff
 ./scripts/bench.sh
