@@ -131,7 +131,7 @@ Opt-in `terraform_plan` runs the same check ids as the HCL path for resources th
 
 **Known limits:** other functions, `for` expressions, `try` / `can`, `format` flags and widths, and attributes of other resources or data sources stay unknown. A `dynamic` block over an unknown `for_each` stays unknown (neither pass nor fail); over a set, `key` is the list position.
 
-**Not claimed:** registry and git Terraform modules; binary plan files (JSON only); Helm and Kustomize; a default directory scan picking up `*.tfplan.json`; inventing a graph link from a name that only matches another resource.
+**Not claimed:** registry and git Terraform modules; binary plan files (JSON only); remote Helm chart dependencies and remote Kustomize bases unless explicitly allowed; a default directory scan picking up `*.tfplan.json`; inventing a graph link from a name that only matches another resource.
 
 ## Refresh
 

@@ -1,5 +1,5 @@
 name: Rustmaninoff
-description: Fast Checkov-compatible IaC scanner (Terraform, K8s, Helm, Docker, CloudFormation) with SARIF, job summary, and inline annotations.
+description: Fast Checkov-compatible IaC scanner (Terraform, K8s, Helm, Kustomize, Docker, CloudFormation) with SARIF, job summary, and inline annotations.
 author: jose-compu
 branding:
   icon: shield
@@ -13,7 +13,7 @@ inputs:
   version:
     description: rustmaninoff release version (without leading v), or "latest"
     required: false
-    default: "0.11.0"
+    default: "0.12.0"
   fail-on:
     description: Minimum severity that fails the job (LOW, MEDIUM, HIGH, CRITICAL)
     required: false

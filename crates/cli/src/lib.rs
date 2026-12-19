@@ -48,7 +48,7 @@ pub enum Command {
 pub struct ScanArgs {
     /// Directory or file to scan. Defaults to the current directory.
     pub path: Option<PathBuf>,
-    /// Comma-separated frameworks: terraform,terraform_plan,cloudformation,kubernetes,helm,docker.
+    /// Comma-separated frameworks: terraform,terraform_plan,cloudformation,kubernetes,helm,kustomize,docker.
     #[arg(long)]
     pub framework: Option<String>,
     /// Comma-separated check ids to run.
@@ -100,6 +100,9 @@ pub struct ScanArgs {
     /// Allow Helm to fetch remote chart dependencies during rendering (disabled by default).
     #[arg(long)]
     pub helm_allow_remote: bool,
+    /// Allow Kustomize to fetch remote bases, resources, and components (disabled by default).
+    #[arg(long)]
+    pub kustomize_allow_remote: bool,
     /// Write a Markdown job summary to PATH (for example `$GITHUB_STEP_SUMMARY`).
     #[arg(long)]
     pub github_summary: Option<PathBuf>,
@@ -136,6 +139,8 @@ struct FileConfig {
     include_helm_tests: bool,
     #[serde(default)]
     helm_allow_remote: bool,
+    #[serde(default)]
+    kustomize_allow_remote: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -160,6 +165,7 @@ pub struct ScanRequest {
     pub helm_values: Vec<PathBuf>,
     pub include_helm_tests: bool,
     pub helm_allow_remote: bool,
+    pub kustomize_allow_remote: bool,
 }
 
 pub struct ScanResult {
@@ -211,6 +217,31 @@ pub fn scan(request: &ScanRequest) -> anyhow::Result<ScanResult> {
     } else {
         Vec::new()
     };
+    let kustomize_roots = if request.frameworks.contains(&Framework::Kustomize) {
+        discover_kustomize_roots(&request.path, &files)
+    } else {
+        Vec::new()
+    };
+    let kustomize_outputs: Vec<rustmaninoff_parser_k8s::kustomize::KustomizeOutput> =
+        if kustomize_roots.is_empty() {
+            Vec::new()
+        } else {
+            let opts = rustmaninoff_parser_k8s::kustomize::KustomizeOptions {
+                allow_remote: request.kustomize_allow_remote,
+                kustomize_bin: None,
+            };
+            kustomize_roots
+                .par_iter()
+                .map(|dir| rustmaninoff_parser_k8s::kustomize::build_overlay(dir, &opts))
+                .collect()
+        };
+    // Raw manifests consumed by a successful Kustomize build are reported through the
+    // rendered output, so they are not scanned again as plain Kubernetes files.
+    let kustomize_inputs: std::collections::BTreeSet<PathBuf> = kustomize_outputs
+        .iter()
+        .flat_map(|item| item.inputs.iter().cloned())
+        .collect();
+    let kustomize_enabled = request.frameworks.contains(&Framework::Kustomize);
     let k8s_opts = rustmaninoff_parser_k8s::ParseOptions {
         include_helm_tests: request.include_helm_tests,
     };
@@ -219,6 +250,15 @@ pub fn scan(request: &ScanRequest) -> anyhow::Result<ScanResult> {
         .par_iter()
         .filter_map(|path| {
             let in_helm_chart = chart_roots.iter().any(|root| path.starts_with(root));
+            if kustomize_enabled && rustmaninoff_parser_k8s::kustomize::is_kustomization_file(path)
+            {
+                return None;
+            }
+            if !kustomize_inputs.is_empty()
+                && kustomize_inputs.contains(&path.canonicalize().unwrap_or_else(|_| path.clone()))
+            {
+                return None;
+            }
             classify_and_parse(
                 path,
                 &request.frameworks,
@@ -230,11 +270,12 @@ pub fn scan(request: &ScanRequest) -> anyhow::Result<ScanResult> {
             .map(|(source, output)| (path.clone(), source, output))
         })
         .collect();
-    let scanned_files = parsed.len() + chart_roots.len();
+    let scanned_files = parsed.len() + chart_roots.len() + kustomize_roots.len();
     let (tf_files, mut parsed): (Vec<(PathBuf, String)>, Vec<ParseOutput>) = parsed
         .into_iter()
         .map(|(path, source, output)| ((path, source), output))
         .unzip();
+    parsed.extend(kustomize_outputs.into_iter().map(|item| item.output));
     if request.frameworks.contains(&Framework::Terraform) {
         rustmaninoff_parser_terraform::expand_scan(&tf_files, &mut parsed, &tf_ctx);
     }
@@ -300,6 +341,7 @@ fn request_from_args(args: ScanArgs) -> anyhow::Result<ScanRequest> {
                 Framework::CloudFormation,
                 Framework::Kubernetes,
                 Framework::Helm,
+                Framework::Kustomize,
                 Framework::Docker,
             ],
         },
@@ -340,6 +382,10 @@ fn request_from_args(args: ScanArgs) -> anyhow::Result<ScanRequest> {
         args.include_helm_tests || config.as_ref().is_some_and(|item| item.include_helm_tests);
     let helm_allow_remote =
         args.helm_allow_remote || config.as_ref().is_some_and(|item| item.helm_allow_remote);
+    let kustomize_allow_remote = args.kustomize_allow_remote
+        || config
+            .as_ref()
+            .is_some_and(|item| item.kustomize_allow_remote);
     Ok(ScanRequest {
         path,
         frameworks,
@@ -361,6 +407,7 @@ fn request_from_args(args: ScanArgs) -> anyhow::Result<ScanRequest> {
         helm_values,
         include_helm_tests,
         helm_allow_remote,
+        kustomize_allow_remote,
     })
 }
 
@@ -477,7 +524,9 @@ fn is_candidate(path: &Path) -> bool {
         Some("tf" | "tofu" | "json" | "yaml" | "yml") => true,
         _ => {
             let name = path.to_string_lossy();
-            name.ends_with(".tf.json") || name.ends_with(".tofu.json")
+            name.ends_with(".tf.json")
+                || name.ends_with(".tofu.json")
+                || path.file_name().and_then(|n| n.to_str()) == Some("Kustomization")
         }
     }
 }
@@ -522,6 +571,58 @@ fn discover_helm_charts(scan_root: &Path, files: &[PathBuf]) -> Vec<PathBuf> {
             !all.iter()
                 .any(|parent| parent != dir && dir.starts_with(parent.join("charts")))
         })
+        .collect()
+}
+
+fn discover_kustomize_roots(scan_root: &Path, files: &[PathBuf]) -> Vec<PathBuf> {
+    use rustmaninoff_parser_k8s::kustomize::{is_kustomization_file, kustomization_file};
+    let mut dirs: Vec<PathBuf> = files
+        .iter()
+        .filter(|path| is_kustomization_file(path))
+        .filter_map(|path| path.parent().map(Path::to_path_buf))
+        .collect();
+    if dirs.is_empty() && scan_root.is_file() && is_kustomization_file(scan_root) {
+        if let Some(parent) = scan_root.parent() {
+            dirs.push(parent.to_path_buf());
+        }
+    }
+    dirs.sort();
+    dirs.dedup();
+    let canon = |p: &Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
+    let known: std::collections::BTreeSet<PathBuf> = dirs.iter().map(|d| canon(d)).collect();
+    // A kustomization referenced by another one (as a base, resource, or component)
+    // is built as part of that parent, so only unreferenced roots are built.
+    let mut referenced = std::collections::BTreeSet::new();
+    for dir in &dirs {
+        let Some(kfile) = kustomization_file(dir) else {
+            continue;
+        };
+        let Ok(text) = fs::read_to_string(&kfile) else {
+            continue;
+        };
+        let Ok(doc) = serde_yaml::from_str::<serde_yaml::Value>(&text) else {
+            continue;
+        };
+        for key in ["resources", "bases", "components"] {
+            let Some(list) = doc.get(key).and_then(|v| v.as_sequence()) else {
+                continue;
+            };
+            for item in list {
+                let Some(entry) = item.as_str() else {
+                    continue;
+                };
+                if entry.contains("://") || entry.contains("::") {
+                    continue;
+                }
+                let target = canon(&dir.join(entry));
+                if target.is_dir() && known.contains(&target) && target != canon(dir) {
+                    referenced.insert(target);
+                }
+            }
+        }
+    }
+    dirs.into_iter()
+        .filter(|dir| !referenced.contains(&canon(dir)))
         .collect()
 }
 
@@ -572,7 +673,7 @@ fn classify_and_parse(
         Framework::Kubernetes => {
             rustmaninoff_parser_k8s::parse_file_with_options(path, &source, k8s_opts)
         }
-        Framework::Helm => return None,
+        Framework::Helm | Framework::Kustomize => return None,
         Framework::Docker => rustmaninoff_parser_docker::parse_file(path, &source),
     };
     Some((source, output))
@@ -805,6 +906,8 @@ mod coverage;
 mod github_tests;
 #[cfg(test)]
 mod helm_tests;
+#[cfg(test)]
+mod kustomize_tests;
 #[cfg(test)]
 mod pack_tests;
 #[cfg(test)]

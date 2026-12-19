@@ -3,6 +3,7 @@
 use std::path::Path;
 
 pub mod helm;
+pub mod kustomize;
 
 use rustmaninoff_ir::{
     extract_skip_comments, lookup, skips_between, skips_from_annotations, Edge, EdgeKind,

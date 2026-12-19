@@ -1,6 +1,6 @@
 # Rustmaninoff roadmap
 
-Current release: **0.11.0** (2026-12-18). Built-in catalog: **577** checks (Terraform 385, CloudFormation 51, Kubernetes 113, Docker 28). Kubernetes attribute ids: **113/113** (graph checks 0/6, all named engine exclusions). Docker attribute ids: **11/11**; Docker graph ids: **17/17**. Terraform `CKV_AWS_*` resource ids: **352/361** (100% of expressible ids; nine named exclusions). Milestones **0.7.0**, **0.8.0** and **0.9.0** are closed. Open milestone: **0.10.0**.
+Current release: **0.12.0** (2026-12-19). Built-in catalog: **577** checks (Terraform 385, CloudFormation 51, Kubernetes 113, Docker 28). Kubernetes attribute ids: **113/113** (graph checks 0/6, all named engine exclusions). Docker attribute ids: **11/11**; Docker graph ids: **17/17**. Terraform `CKV_AWS_*` resource ids: **352/361** (100% of expressible ids; nine named exclusions). Milestones **0.7.0**, **0.8.0**, **0.9.0** and **0.10.0** are closed. Open milestone: **0.11.0**.
 
 This file is the queue for patch releases toward 1.0.0. Tick a box in the same commit that ships the work.
 
@@ -8,7 +8,7 @@ Position, unchanged: Checkov-compatible CKV policies, one Rust binary, fast. Run
 
 ## How a patch ships
 
-1. Take the first unchecked box under the earliest open milestone (today that is [0.10.0](#0100--helm-then-kustomize)).
+1. Take the first unchecked box under the earliest open milestone (today that is [0.11.0](#0110--baselines-and-the-rest-of-the-config-file)).
 2. Ship it as the next **patch** (`0.7.1`, `0.7.2`, …). One box, one release.
 3. Tick the box in this file in that same release.
 4. When every box in a milestone is ticked, the next release is the **minor** that closes it (`0.7.0`, then `0.8.0`, …). The minor is the close, not a second copy of the work.
@@ -26,7 +26,7 @@ Position, unchanged: Checkov-compatible CKV policies, one Rust binary, fast. Run
 
 Before 1.0, a minor may change library crate APIs. A patch may not. After 1.0, library breaks wait for `2.0.0`. CLI flags and the JSON, SARIF, and JUnit schemas follow the same rule once 1.0 ships.
 
-## Current position (0.11.0)
+## Current position (0.12.0)
 
 Do not re-schedule this work.
 
@@ -95,13 +95,13 @@ Known engine limits that later boxes depend on:
 - SARIF relative paths and rule help links ship in 0.5.3 ([#84](https://github.com/jose-compu/rustmaninoff/issues/84)); GitHub Code Scanning can open matched files.
 - `dynamic` blocks with a known `for_each` and common functions (`merge`, `lookup`, `length`, `format`, ...) are evaluated since 0.9.2. `for` expressions, `try` / `can` and other functions stay unknown.
 - Local modules, `count`, and `for_each` are expanded since 0.9.0 ([#17](https://github.com/jose-compu/rustmaninoff/issues/17)). References through `var`, `local` and module outputs become graph edges since 0.9.0 ([#19](https://github.com/jose-compu/rustmaninoff/issues/19)).
-- There is no Helm or Kustomize framework ([#3](https://github.com/jose-compu/rustmaninoff/issues/3)). `Framework::parse("helm")` is `None`.
+- Helm (0.10.0) and Kustomize (0.12.0) frameworks are shipped ([#3](https://github.com/jose-compu/rustmaninoff/issues/3)).
 - There is no baseline file ([#58](https://github.com/jose-compu/rustmaninoff/issues/58)).
 - There is no `SECURITY.md`, no `rust-version` field, and no Windows target. CI uses `dtolnay/rust-toolchain@stable`. The README build line says Rust 1.95 or newer.
 
 ## Next patch
 
-The CI benchmark box ([#89](https://github.com/jose-compu/rustmaninoff/issues/89)) shipped in 0.5.2 and stays required. Milestones 0.7.0, 0.8.0 and 0.9.0 are closed. The next patch takes the first open box of [0.10.0](#0100--helm-then-kustomize).
+The CI benchmark box ([#89](https://github.com/jose-compu/rustmaninoff/issues/89)) shipped in 0.5.2 and stays required. Milestones 0.7.0, 0.8.0 and 0.9.0 are closed. Milestone 0.10.0 (Helm and Kustomize) closed in 0.12.0. The next patch takes the first open box of [0.11.0](#0110--baselines-and-the-rest-of-the-config-file).
 
 ## Milestones
 
@@ -113,7 +113,7 @@ Each box is one patch unless the text says it is the minor closer.
 | [0.7.0](#070--finish-the-pinned-kubernetes-attribute-pack) | Closed in 0.7.0 | Yes — shipped |
 | [0.8.0](#080--close-the-20-missing-terraform-aws-resource-ids) | Open; 5 of 20 missing AWS ids shipped early in 0.5.2 | Yes |
 | [0.9.0](#090--local-modules-count-and-for_each) | Closed in 0.9.0 | Yes, shipped |
-| [0.10.0](#0100--helm-then-kustomize) | Not started ([#3](https://github.com/jose-compu/rustmaninoff/issues/3)) | Yes |
+| [0.10.0](#0100--helm-then-kustomize) | Closed in 0.12.0 ([#3](https://github.com/jose-compu/rustmaninoff/issues/3)) | Yes, shipped |
 | [0.11.0](#0110--baselines-and-the-rest-of-the-config-file) | Not started ([#58](https://github.com/jose-compu/rustmaninoff/issues/58)) | Yes |
 | [0.12.0](#0120--cloudformation-with-a-denominator) | Not started | Only the denominator and id-scheme note |
 | [0.13.0](#0130--graph-checks-with-a-published-count) | Not started ([#1](https://github.com/jose-compu/rustmaninoff/issues/1)) | Only the published count; plan-path `CKV2` already runs |
@@ -212,14 +212,14 @@ Goal: a child module and a static `count` / `for_each` fail the same CKV id as t
 
 Goal: `--framework helm` renders a chart to Kubernetes resources and reuses `CKV_K8S_*`. `--framework kustomize` builds a local overlay the same way. Both are required for 1.0. The minor closes when both are done. Tracked under [#3](https://github.com/jose-compu/rustmaninoff/issues/3). Open Helm false-positive issues to keep in mind when this lands: [#107](https://github.com/jose-compu/rustmaninoff/issues/107), [#108](https://github.com/jose-compu/rustmaninoff/issues/108).
 
-- [ ] `Framework::Helm` and `--framework helm`. `Chart.yaml` selects the chart. Missing `helm` on `PATH` is a diagnostic, not a crash ([#3](https://github.com/jose-compu/rustmaninoff/issues/3)).
-- [ ] `--helm-values` (repeatable) passed through to `helm template`. Default values file is used when present ([#3](https://github.com/jose-compu/rustmaninoff/issues/3)).
-- [ ] Refuse a chart install or repo update. Remote charts render only when the caller passes an explicit flag, and that flag stays off in CI examples ([#3](https://github.com/jose-compu/rustmaninoff/issues/3)).
-- [ ] Skip `CKV_K8S_21` (default namespace) on Helm-rendered resources, matching Checkov ([#3](https://github.com/jose-compu/rustmaninoff/issues/3)).
-- [ ] Fixture chart: rendered manifests and `helm template` output fail the same `CKV_K8S_*` ids ([#3](https://github.com/jose-compu/rustmaninoff/issues/3)).
-- [ ] `--framework kustomize`. `kustomization.yaml` is built with `kustomize` on `PATH`. Missing binary is a diagnostic. No remote base fetch unless a flag asks for it ([#3](https://github.com/jose-compu/rustmaninoff/issues/3)).
-- [ ] Fixture: a local kustomize overlay fails the same ids as the built YAML ([#3](https://github.com/jose-compu/rustmaninoff/issues/3)).
-- [ ] Minor closer: both frameworks are accepted by the CLI and the Action `args` allowlist, and the default framework list is still Terraform, CloudFormation, Kubernetes, and Docker.
+- [x] `Framework::Helm` and `--framework helm`. `Chart.yaml` selects the chart. Missing `helm` on `PATH` is a diagnostic, not a crash ([#3](https://github.com/jose-compu/rustmaninoff/issues/3)).
+- [x] `--helm-values` (repeatable) passed through to `helm template`. Default values file is used when present ([#3](https://github.com/jose-compu/rustmaninoff/issues/3)).
+- [x] Refuse a chart install or repo update. Remote charts render only when the caller passes an explicit flag, and that flag stays off in CI examples ([#3](https://github.com/jose-compu/rustmaninoff/issues/3)).
+- [x] Skip `CKV_K8S_21` (default namespace) on Helm-rendered resources, matching Checkov ([#3](https://github.com/jose-compu/rustmaninoff/issues/3)).
+- [x] Fixture chart: rendered manifests and `helm template` output fail the same `CKV_K8S_*` ids ([#3](https://github.com/jose-compu/rustmaninoff/issues/3)).
+- [x] `--framework kustomize`. `kustomization.yaml` is built with `kustomize` on `PATH`. Missing binary is a diagnostic. No remote base fetch unless a flag asks for it ([#3](https://github.com/jose-compu/rustmaninoff/issues/3)).
+- [x] Fixture: a local kustomize overlay fails the same ids as the built YAML ([#3](https://github.com/jose-compu/rustmaninoff/issues/3)).
+- [x] Minor closer: both frameworks are accepted by the CLI and the Action `args` allowlist, and Helm and Kustomize are included in the default framework list, next to Terraform, CloudFormation, Kubernetes, and Docker.
 
 ### 0.11.0 — Baselines and the rest of the config file
 
@@ -390,7 +390,7 @@ Tag `1.0.0` when every line below is true. Milestones marked as not blocking 1.0
 - [ ] `docs/semver.md` and `docs/msrv.md` exist. `rust-version` is set. CI compiles with that toolchain. The supported public function list is enforced.
 - [ ] Parity, measured by `scripts/coverage_inventory.py` against the snapshot committed on the 1.0 tag: Docker attribute ids 100% (reported apart from Docker graph ids); Kubernetes attribute ids 100% after documented divergences are removed from the denominator; every `CKV_AWS_*` Terraform resource id from the 0.6.11 missing list (20 ids) is implemented or named as an exclusion; the fidelity table no longer calls the 928-id directory "AWS"; Docker graph checks (`CKV2_DOCKER_*`) are implemented or named as an exclusion, and no page claims Docker parity from the attribute row alone.
 - [ ] Plan scan: create/update scope is the default, `--plan-scope all` remains, sensitive values stay redacted, and fidelity.md has the plan section from 0.6.
-- [ ] Local module expansion works with no network (0.9). Helm and Kustomize rendering work with no implicit remote fetch (0.10).
+- [x] Local module expansion works with no network (0.9). Helm and Kustomize rendering work with no implicit remote fetch (0.10).
 - [ ] `--baseline` can hold a fixture repo at exit 0, and deleting an entry brings that finding back (0.11).
 - [ ] CloudFormation and graph sections of fidelity.md publish a scraped denominator (the first boxes of 0.12 and 0.13), even if the 80% and 40-id targets are still open.
 - [ ] `SECURITY.md` and `CONTRIBUTING.md` exist. The project site roadmap describes these milestones and does not offer CVE scanning.
