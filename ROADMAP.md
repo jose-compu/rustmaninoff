@@ -1,6 +1,6 @@
 # Rustmaninoff roadmap
 
-Current release: **0.12.0** (2026-12-19). Built-in catalog: **577** checks (Terraform 385, CloudFormation 51, Kubernetes 113, Docker 28). Kubernetes attribute ids: **113/113** (graph checks 0/6, all named engine exclusions). Docker attribute ids: **11/11**; Docker graph ids: **17/17**. Terraform `CKV_AWS_*` resource ids: **352/361** (100% of expressible ids; nine named exclusions). Milestones **0.7.0**, **0.8.0**, **0.9.0** and **0.10.0** are closed. Open milestone: **0.11.0**.
+Current release: **0.13.0** (2026-12-20). Built-in catalog: **577** checks (Terraform 385, CloudFormation 51, Kubernetes 113, Docker 28). Kubernetes attribute ids: **113/113** (graph checks 0/6, all named engine exclusions). Docker attribute ids: **11/11**; Docker graph ids: **17/17**. Terraform `CKV_AWS_*` resource ids: **352/361** (100% of expressible ids; nine named exclusions). Milestones **0.7.0**, **0.8.0**, **0.9.0** and **0.10.0** are closed. Open milestone: **0.11.0**.
 
 This file is the queue for patch releases toward 1.0.0. Tick a box in the same commit that ships the work.
 
@@ -26,7 +26,7 @@ Position, unchanged: Checkov-compatible CKV policies, one Rust binary, fast. Run
 
 Before 1.0, a minor may change library crate APIs. A patch may not. After 1.0, library breaks wait for `2.0.0`. CLI flags and the JSON, SARIF, and JUnit schemas follow the same rule once 1.0 ships.
 
-## Current position (0.12.0)
+## Current position (0.13.0)
 
 Do not re-schedule this work.
 
@@ -365,11 +365,11 @@ Goal: the release workflow, the Action, and the README name the same operating s
 
 Goal: opt-in detection of a fixed set of token shapes inside files the scanner already parses. This is [#7](https://github.com/jose-compu/rustmaninoff/issues/7). It is not a secrets product: no entropy scoring, no git history, no Trivy rule parity. Does not block 1.0. Schedule it only after 0.11 baselines exist, so a brownfield run can suppress the new findings.
 
-- [ ] `--framework secrets` off by default. Patterns: AWS access key id (`AKIA`), GitHub tokens, GitLab tokens, Slack tokens, PEM private keys, JWT shape, and `user:password@` URLs ([#7](https://github.com/jose-compu/rustmaninoff/issues/7)).
-- [ ] Findings go through the existing reporters. The matched secret is redacted in CLI, JSON, SARIF, and JUnit ([#7](https://github.com/jose-compu/rustmaninoff/issues/7)).
-- [ ] Honor inline skips and the baseline file ([#7](https://github.com/jose-compu/rustmaninoff/issues/7)).
-- [ ] Fixtures with planted tokens fail; a scan of the same fixture with the framework omitted does not report them ([#7](https://github.com/jose-compu/rustmaninoff/issues/7)).
-- [ ] Minor closer: the redaction fixture proves the raw token is absent from every output format.
+- [x] `--framework secrets` off by default (shipped in 0.13.0, also `--secrets` and `secrets: true`; Stripe keys and hardcoded credential assignments included). Patterns: AWS access key id (`AKIA`), GitHub tokens, GitLab tokens, Slack tokens, PEM private keys, JWT shape, and `user:password@` URLs ([#7](https://github.com/jose-compu/rustmaninoff/issues/7)).
+- [x] Findings go through the existing reporters (shipped in 0.13.0, including the GitHub job summary and inline annotations). The matched secret is redacted in CLI, JSON, SARIF, and JUnit ([#7](https://github.com/jose-compu/rustmaninoff/issues/7)).
+- [ ] Honor inline skips and the baseline file ([#7](https://github.com/jose-compu/rustmaninoff/issues/7)). Inline skips and `secrets_allowlist` paths shipped in 0.13.0; the baseline file is still open.
+- [x] Fixtures with planted tokens fail (shipped in 0.13.0); a scan of the same fixture with the framework omitted does not report them ([#7](https://github.com/jose-compu/rustmaninoff/issues/7)).
+- [x] Minor closer: the redaction fixture proves the raw token is absent from every output format.
 
 ### 0.22.0 — Compliance filters over checks we already have
 

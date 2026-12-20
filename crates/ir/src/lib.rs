@@ -17,6 +17,8 @@ pub enum Framework {
     Helm,
     Kustomize,
     Docker,
+    /// Opt-in narrow secret patterns in IaC files (#7). Never enabled by default.
+    Secrets,
 }
 
 impl Framework {
@@ -29,6 +31,7 @@ impl Framework {
             "helm" => Some(Self::Helm),
             "kustomize" => Some(Self::Kustomize),
             "docker" | "dockerfile" => Some(Self::Docker),
+            "secrets" | "secret" => Some(Self::Secrets),
             _ => None,
         }
     }
@@ -42,6 +45,7 @@ impl Framework {
             Self::Helm => "helm",
             Self::Kustomize => "kustomize",
             Self::Docker => "docker",
+            Self::Secrets => "secrets",
         }
     }
 }

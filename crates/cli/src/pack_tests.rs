@@ -52,6 +52,7 @@ fn assert_fixture(
         Framework::CloudFormation => "fixture.yaml",
         Framework::Kubernetes | Framework::Helm | Framework::Kustomize => "fixture.yaml",
         Framework::Docker => "Dockerfile",
+        Framework::Secrets => "fixture.tf",
     };
     let output = match framework {
         Framework::Terraform => rustmaninoff_parser_terraform::parse_file(Path::new(name), source),
@@ -63,6 +64,7 @@ fn assert_fixture(
             rustmaninoff_parser_k8s::parse_file(Path::new(name), source)
         }
         Framework::Docker => rustmaninoff_parser_docker::parse_file(Path::new(name), source),
+        Framework::Secrets => rustmaninoff_parser_terraform::parse_file(Path::new(name), source),
     };
     assert!(
         output.diagnostics.is_empty(),
@@ -462,6 +464,9 @@ resource "aws_ebs_volume" "bad" {
         include_helm_tests: false,
         helm_allow_remote: false,
         kustomize_allow_remote: false,
+        secrets: false,
+        secrets_only: false,
+        secrets_allowlist: Vec::new(),
     };
     let result = scan(&request).expect("scan");
     assert_eq!(result.exit_code, 1);
@@ -1030,6 +1035,9 @@ fn scan_dir(root: &Path, checks: &[&str]) -> crate::ScanResult {
         include_helm_tests: false,
         helm_allow_remote: false,
         kustomize_allow_remote: false,
+        secrets: false,
+        secrets_only: false,
+        secrets_allowlist: Vec::new(),
     };
     crate::scan(&request).expect("scan")
 }
