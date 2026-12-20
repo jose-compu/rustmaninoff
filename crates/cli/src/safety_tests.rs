@@ -37,6 +37,9 @@ fn request(path: std::path::PathBuf) -> ScanRequest {
         include_helm_tests: false,
         helm_allow_remote: false,
         kustomize_allow_remote: false,
+        secrets: false,
+        secrets_only: false,
+        secrets_allowlist: Vec::new(),
     }
 }
 

@@ -48,7 +48,8 @@ pub enum Command {
 pub struct ScanArgs {
     /// Directory or file to scan. Defaults to the current directory.
     pub path: Option<PathBuf>,
-    /// Comma-separated frameworks: terraform,terraform_plan,cloudformation,kubernetes,helm,kustomize,docker.
+    /// Comma-separated frameworks: terraform,terraform_plan,cloudformation,kubernetes,helm,kustomize,docker,secrets.
+    /// secrets is opt-in and adds the narrow secret pattern scan; listed alone it runs only that scan.
     #[arg(long)]
     pub framework: Option<String>,
     /// Comma-separated check ids to run.
@@ -103,6 +104,12 @@ pub struct ScanArgs {
     /// Allow Kustomize to fetch remote bases, resources, and components (disabled by default).
     #[arg(long)]
     pub kustomize_allow_remote: bool,
+    /// Also scan IaC files for narrow secret patterns (same as adding secrets to --framework).
+    #[arg(long)]
+    pub secrets: bool,
+    /// Path or glob excluded from the secret scan. Repeatable.
+    #[arg(long = "secrets-allowlist")]
+    pub secrets_allowlist: Vec<String>,
     /// Write a Markdown job summary to PATH (for example `$GITHUB_STEP_SUMMARY`).
     #[arg(long)]
     pub github_summary: Option<PathBuf>,
@@ -141,6 +148,10 @@ struct FileConfig {
     helm_allow_remote: bool,
     #[serde(default)]
     kustomize_allow_remote: bool,
+    #[serde(default)]
+    secrets: bool,
+    #[serde(default)]
+    secrets_allowlist: Vec<String>,
 }
 
 #[derive(Clone, Debug)]
@@ -166,6 +177,11 @@ pub struct ScanRequest {
     pub include_helm_tests: bool,
     pub helm_allow_remote: bool,
     pub kustomize_allow_remote: bool,
+    /// Run the opt-in narrow secret pattern scan.
+    pub secrets: bool,
+    /// --framework secrets alone: run only the secret scan.
+    pub secrets_only: bool,
+    pub secrets_allowlist: Vec<String>,
 }
 
 pub struct ScanResult {
@@ -212,12 +228,13 @@ pub fn scan(request: &ScanRequest) -> anyhow::Result<ScanResult> {
         let _ = shared_policies();
     });
     let files = discover(&request.path, &request.excluded);
-    let chart_roots = if request.frameworks.contains(&Framework::Helm) {
+    let secrets_only = request.secrets_only;
+    let chart_roots = if !secrets_only && request.frameworks.contains(&Framework::Helm) {
         discover_helm_charts(&request.path, &files)
     } else {
         Vec::new()
     };
-    let kustomize_roots = if request.frameworks.contains(&Framework::Kustomize) {
+    let kustomize_roots = if !secrets_only && request.frameworks.contains(&Framework::Kustomize) {
         discover_kustomize_roots(&request.path, &files)
     } else {
         Vec::new()
@@ -248,6 +265,7 @@ pub fn scan(request: &ScanRequest) -> anyhow::Result<ScanResult> {
     let tf_ctx = terraform_eval_context(request)?;
     let parsed: Vec<(PathBuf, String, ParseOutput)> = files
         .par_iter()
+        .filter(|_| !secrets_only)
         .filter_map(|path| {
             let in_helm_chart = chart_roots.iter().any(|root| path.starts_with(root));
             if kustomize_enabled && rustmaninoff_parser_k8s::kustomize::is_kustomization_file(path)
@@ -270,7 +288,7 @@ pub fn scan(request: &ScanRequest) -> anyhow::Result<ScanResult> {
             .map(|(source, output)| (path.clone(), source, output))
         })
         .collect();
-    let scanned_files = parsed.len() + chart_roots.len() + kustomize_roots.len();
+    let mut scanned_files = parsed.len() + chart_roots.len() + kustomize_roots.len();
     let (tf_files, mut parsed): (Vec<(PathBuf, String)>, Vec<ParseOutput>) = parsed
         .into_iter()
         .map(|(path, source, output)| ((path, source), output))
@@ -304,6 +322,13 @@ pub fn scan(request: &ScanRequest) -> anyhow::Result<ScanResult> {
     let policies = select_policies(request)?;
     let mut findings = evaluate(&resources, policies.as_ref());
     findings.extend(evaluate_graph(&resources, &edges, policies.as_ref()));
+    if request.secrets {
+        let (secret_findings, secret_files) = scan_secret_files(request, &files, secrets_only);
+        findings.extend(secret_findings);
+        if secrets_only {
+            scanned_files = secret_files;
+        }
+    }
     let failing = findings.iter().any(|finding| {
         finding.status == rustmaninoff_engine::Status::Failed && finding.severity >= request.fail_on
     });
@@ -346,6 +371,29 @@ fn request_from_args(args: ScanArgs) -> anyhow::Result<ScanRequest> {
             ],
         },
     };
+    let secrets_requested = args.secrets
+        || config.as_ref().is_some_and(|item| item.secrets)
+        || frameworks.contains(&Framework::Secrets);
+    let secrets_only = secrets_requested
+        && !frameworks.is_empty()
+        && frameworks.iter().all(|item| *item == Framework::Secrets);
+    let mut frameworks = frameworks;
+    frameworks.retain(|item| *item != Framework::Secrets);
+    if secrets_only {
+        frameworks = vec![
+            Framework::Terraform,
+            Framework::CloudFormation,
+            Framework::Kubernetes,
+            Framework::Helm,
+            Framework::Kustomize,
+            Framework::Docker,
+        ];
+    }
+    let mut secrets_allowlist = config
+        .as_ref()
+        .map(|item| item.secrets_allowlist.clone())
+        .unwrap_or_default();
+    secrets_allowlist.extend(args.secrets_allowlist);
     let fail_on = args
         .fail_on
         .as_deref()
@@ -408,6 +456,9 @@ fn request_from_args(args: ScanArgs) -> anyhow::Result<ScanRequest> {
         include_helm_tests,
         helm_allow_remote,
         kustomize_allow_remote,
+        secrets: secrets_requested,
+        secrets_only,
+        secrets_allowlist,
     })
 }
 
@@ -521,7 +572,7 @@ fn is_candidate(path: &Path) -> bool {
         return true;
     }
     match path.extension().and_then(|ext| ext.to_str()) {
-        Some("tf" | "tofu" | "json" | "yaml" | "yml") => true,
+        Some("tf" | "tofu" | "tfvars" | "json" | "yaml" | "yml") => true,
         _ => {
             let name = path.to_string_lossy();
             name.ends_with(".tf.json")
@@ -673,7 +724,7 @@ fn classify_and_parse(
         Framework::Kubernetes => {
             rustmaninoff_parser_k8s::parse_file_with_options(path, &source, k8s_opts)
         }
-        Framework::Helm | Framework::Kustomize => return None,
+        Framework::Helm | Framework::Kustomize | Framework::Secrets => return None,
         Framework::Docker => rustmaninoff_parser_docker::parse_file(path, &source),
     };
     Some((source, output))
@@ -876,6 +927,169 @@ fn emit(
         append_output(&markdown, summary_path)?;
     }
     Ok(())
+}
+
+/// Scan IaC files for narrow secret patterns (opt-in, issue #7).
+///
+/// Returns the findings and the number of files read. Files are limited to the
+/// frameworks selected for the scan unless the secret scan runs alone.
+fn scan_secret_files(
+    request: &ScanRequest,
+    files: &[PathBuf],
+    secrets_only: bool,
+) -> (Vec<rustmaninoff_engine::Finding>, usize) {
+    use rustmaninoff_engine::{secret_file_kind, SecretFileKind};
+    let fw = &request.frameworks;
+    let allow_tf = secrets_only || fw.contains(&Framework::Terraform);
+    let allow_docker = secrets_only || fw.contains(&Framework::Docker);
+    let allow_yaml = secrets_only
+        || fw.contains(&Framework::Kubernetes)
+        || fw.contains(&Framework::Helm)
+        || fw.contains(&Framework::Kustomize)
+        || fw.contains(&Framework::CloudFormation);
+    let allow_json = allow_tf || allow_yaml;
+    let root = if request.path.is_file() {
+        request
+            .path
+            .parent()
+            .map(Path::to_path_buf)
+            .unwrap_or_else(|| request.path.clone())
+    } else {
+        request.path.clone()
+    };
+    let selected: Vec<(PathBuf, SecretFileKind)> = files
+        .iter()
+        .filter_map(|path| {
+            let kind = secret_file_kind(path)?;
+            let allowed = match kind {
+                SecretFileKind::Terraform => allow_tf,
+                SecretFileKind::Dockerfile => allow_docker,
+                SecretFileKind::Yaml => allow_yaml,
+                SecretFileKind::Json => allow_json,
+            };
+            if !allowed {
+                return None;
+            }
+            let rel = path
+                .strip_prefix(&root)
+                .unwrap_or(path)
+                .to_string_lossy()
+                .replace('\\', "/");
+            if request
+                .secrets_allowlist
+                .iter()
+                .any(|pattern| allowlist_matches(pattern, &rel))
+            {
+                return None;
+            }
+            Some((path.clone(), kind))
+        })
+        .collect();
+    let count = selected.len();
+    let mut findings: Vec<rustmaninoff_engine::Finding> = selected
+        .par_iter()
+        .filter_map(|(path, kind)| {
+            let meta = fs::symlink_metadata(path).ok()?;
+            if meta.file_type().is_symlink() || !meta.is_file() || meta.len() > MAX_SOURCE_BYTES {
+                return None;
+            }
+            let source = fs::read_to_string(path).ok()?;
+            if input_limit(&source).is_some() {
+                return None;
+            }
+            Some(rustmaninoff_engine::scan_secrets(path, &source, *kind))
+        })
+        .flatten()
+        .collect();
+    if !request.checks.is_empty() {
+        findings.retain(|finding| {
+            request
+                .checks
+                .iter()
+                .any(|id| finding.check_id.as_ref() == id.as_str())
+        });
+    }
+    if !request.skip_checks.is_empty() {
+        findings.retain(|finding| {
+            !request
+                .skip_checks
+                .iter()
+                .any(|id| finding.check_id.as_ref() == id.as_str())
+        });
+    }
+    findings.sort_by(|a, b| {
+        a.file
+            .cmp(&b.file)
+            .then(a.start_line.cmp(&b.start_line))
+            .then(a.check_id.cmp(&b.check_id))
+    });
+    (findings, count)
+}
+
+/// Match an allowlist entry against a scan-root-relative path.
+///
+/// An entry matches the full relative path, a path prefix directory, any single
+/// path component, or a glob where `*` stays inside one segment and `**` spans segments.
+fn allowlist_matches(pattern: &str, rel: &str) -> bool {
+    let pattern = pattern
+        .trim()
+        .trim_start_matches("./")
+        .trim_end_matches('/');
+    if pattern.is_empty() {
+        return false;
+    }
+    if pattern == rel || rel.starts_with(&format!("{pattern}/")) {
+        return true;
+    }
+    if !pattern.contains('*') {
+        return !pattern.contains('/') && rel.split('/').any(|part| part == pattern);
+    }
+    let anchored = if pattern.contains('/') {
+        pattern.to_string()
+    } else {
+        format!("**/{pattern}")
+    };
+    glob_match(anchored.as_bytes(), rel.as_bytes())
+}
+
+/// Glob match on bytes: wildcards stay within one path segment, a double star spans segments.
+fn glob_match(pattern: &[u8], text: &[u8]) -> bool {
+    if pattern.is_empty() {
+        return text.is_empty();
+    }
+    match pattern[0] {
+        b'*' if pattern.len() > 1 && pattern[1] == b'*' => {
+            let rest = if pattern.len() > 2 && pattern[2] == b'/' {
+                &pattern[3..]
+            } else {
+                &pattern[2..]
+            };
+            if glob_match(rest, text) {
+                return true;
+            }
+            for i in 0..text.len() {
+                if glob_match(rest, &text[i + 1..]) {
+                    return true;
+                }
+            }
+            false
+        }
+        b'*' => {
+            if glob_match(&pattern[1..], text) {
+                return true;
+            }
+            let mut i = 0;
+            while i < text.len() && text[i] != b'/' {
+                if glob_match(&pattern[1..], &text[i + 1..]) {
+                    return true;
+                }
+                i += 1;
+            }
+            false
+        }
+        b'?' => !text.is_empty() && text[0] != b'/' && glob_match(&pattern[1..], &text[1..]),
+        c => !text.is_empty() && text[0] == c && glob_match(&pattern[1..], &text[1..]),
+    }
 }
 
 fn append_output(text: &str, path: &Path) -> anyhow::Result<()> {

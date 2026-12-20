@@ -2,9 +2,11 @@
 
 mod eval;
 mod policy;
+mod secrets;
 
 pub use eval::{eval_cond, eval_graph_cond, Cond, Finding, Status};
 pub use policy::{load_policy_dir, parse_policy, Policy, PolicyError, Severity};
+pub use secrets::{redact, scan_secrets, secret_checks, secret_file_kind, SecretFileKind};
 
 use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;

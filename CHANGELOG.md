@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.13.0 - 2026-12-20
+
+Opt-in narrow secret patterns in IaC files.
+
+### Added
+
+- Narrow secret pattern scan ([#7](https://github.com/jose-compu/rustmaninoff/issues/7)), off by default. Enable it with `--framework secrets` (secret scan only when listed alone, combined with other frameworks otherwise), `--secrets`, `--framework ...,secrets`, or `secrets: true` in `.rustmaninoff.yaml`.
+- Nine fixed patterns over `.tf`, `.tofu`, `.tfvars`, `.tf.json`, `.tfvars.json`, Kubernetes and CloudFormation YAML, and Dockerfiles: `RMN_SECRET_1` AWS access key ids (`AKIA` / `ASIA`), `RMN_SECRET_2` GitHub tokens, `RMN_SECRET_3` GitLab tokens, `RMN_SECRET_4` Slack tokens, `RMN_SECRET_5` PEM private key headers, `RMN_SECRET_6` JWT shape (MEDIUM), `RMN_SECRET_7` `user:password@` URLs, `RMN_SECRET_8` Stripe secret and restricted keys, and `RMN_SECRET_9` hardcoded credential assignments. References and placeholder values are not reported as hardcoded credentials.
+- Redaction: findings carry only a redacted preview such as `secret:AKIA****`. The matched value is never written to CLI, JSON, SARIF, JUnit, the GitHub Actions job summary, or inline PR annotations, which all receive secret findings through the existing reporters.
+- Comments are skipped. Inline skips (`# checkov:skip=RMN_SECRET_1:reason`, `rustmaninoff:skip=RMN_SECRET_*`, `rustmaninoff:skip=secrets`) on the same or previous line mark the finding skipped. `--secrets-allowlist PATH_OR_GLOB` (repeatable) and `secrets_allowlist` in the config exclude paths. `--check` and `--skip-check` apply to the `RMN_SECRET_*` ids.
+- Fixtures under `testdata/secrets/` with planted keys in Terraform, tfvars, Kubernetes, CloudFormation, and Dockerfile files, and end-to-end tests proving a default scan does not report them and that no output format prints a planted value.
+
+Out of scope: entropy scoring, git history scanning, and Trivy secret rule parity. Baseline suppression arrives with the baseline file.
+
+Catalog unchanged: **577** misconfiguration checks, plus 9 opt-in secret patterns.
+
 ## 0.12.0 - 2026-12-19
 
 Kustomize overlay rendering.

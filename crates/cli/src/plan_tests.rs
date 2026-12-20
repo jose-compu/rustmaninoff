@@ -42,6 +42,9 @@ fn terraform_plan_fail_and_pass_exit_codes() {
         include_helm_tests: false,
         helm_allow_remote: false,
         kustomize_allow_remote: false,
+        secrets: false,
+        secrets_only: false,
+        secrets_allowlist: Vec::new(),
     };
     let fail_result = scan(&fail).expect("scan fail plan");
     assert_eq!(fail_result.exit_code, 1);
@@ -83,6 +86,9 @@ fn plan_and_tf_twin_share_check_id() {
         include_helm_tests: false,
         helm_allow_remote: false,
         kustomize_allow_remote: false,
+        secrets: false,
+        secrets_only: false,
+        secrets_allowlist: Vec::new(),
     })
     .expect("plan");
     let tf = scan(&ScanRequest {
@@ -107,6 +113,9 @@ fn plan_and_tf_twin_share_check_id() {
         include_helm_tests: false,
         helm_allow_remote: false,
         kustomize_allow_remote: false,
+        secrets: false,
+        secrets_only: false,
+        secrets_allowlist: Vec::new(),
     })
     .expect("tf");
     assert_eq!(
@@ -164,6 +173,9 @@ fn default_scan_ignores_plan_file() {
         include_helm_tests: false,
         helm_allow_remote: false,
         kustomize_allow_remote: false,
+        secrets: false,
+        secrets_only: false,
+        secrets_allowlist: Vec::new(),
     })
     .expect("default scan");
     assert_eq!(result.exit_code, 0);
@@ -199,6 +211,9 @@ fn sensitive_plan_values_never_appear_in_report_outputs() {
         include_helm_tests: false,
         helm_allow_remote: false,
         kustomize_allow_remote: false,
+        secrets: false,
+        secrets_only: false,
+        secrets_allowlist: Vec::new(),
     };
     let result = scan(&request).expect("scan sensitive plan");
     assert_eq!(result.exit_code, 1);
@@ -304,6 +319,9 @@ fn plan_scope_changes_skips_unchanged_public_bucket() {
         include_helm_tests: false,
         helm_allow_remote: false,
         kustomize_allow_remote: false,
+        secrets: false,
+        secrets_only: false,
+        secrets_allowlist: Vec::new(),
     };
     let changes = scan(&base).expect("changes scope");
     assert_eq!(changes.exit_code, 1);
@@ -409,6 +427,9 @@ fn scan_logging_plan(path: std::path::PathBuf, checks: Vec<String>) -> crate::Sc
         include_helm_tests: false,
         helm_allow_remote: false,
         kustomize_allow_remote: false,
+        secrets: false,
+        secrets_only: false,
+        secrets_allowlist: Vec::new(),
     })
     .expect("scan plan")
 }
@@ -494,6 +515,9 @@ fn plan_ckv2_s3_logging_graph_checks() {
         include_helm_tests: false,
         helm_allow_remote: false,
         kustomize_allow_remote: false,
+        secrets: false,
+        secrets_only: false,
+        secrets_allowlist: Vec::new(),
     })
     .expect("default frameworks");
     assert!(default_fw.findings.is_empty());
