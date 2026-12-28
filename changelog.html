@@ -77,8 +77,20 @@
 
   <div class="wrap">
     <p class="kicker" style="margin-top:1.6rem;">Release notes</p>
-    <p class="note">See the repository <a href="https://github.com/jose-compu/rustmaninoff/blob/main/CHANGELOG.md">CHANGELOG.md</a> for 0.13.0.</p>
+    <p class="note">See the repository <a href="https://github.com/jose-compu/rustmaninoff/blob/main/CHANGELOG.md">CHANGELOG.md</a> for 0.14.0.</p>
 <h1 style="margin:0 0 1.2rem;letter-spacing:-0.03em;">Changelog</h1>
+
+    <article class="card">
+      <h2 style="margin-top:0;">0.14.0 - 2026-12-28</h2>
+      <h3>Added</h3>
+      <ul>
+        <li>YAML baseline file format (<code>version: 1</code>, <code>entries</code>) recording <code>check_id</code>, <code>resource</code> address, and optional <code>file</code> path when the address is not unique across files or for opt-in secret findings (<a href="https://github.com/jose-compu/rustmaninoff/issues/58">#58</a>).</li>
+        <li><code>rustmaninoff baseline create</code> and <code>rustmaninoff scan --create-baseline PATH</code> to snapshot current failures into a baseline file and exit 0.</li>
+        <li><code>--baseline PATH</code> (and <code>baseline: PATH</code> in <code>.rustmaninoff.yaml</code>) to suppress matching legacy failures from the failure count and exit code, plus <code>--show-suppressed</code> to print suppressed entries in CLI text and SARIF 2.1.0 output.</li>
+        <li>Baseline suppression for opt-in secret findings (<code>RMN_SECRET_*</code>) using only the redacted preview and file path.</li>
+        <li>Remaining <code>.rustmaninoff.yaml</code> config keys: <code>checks</code>, <code>soft_fail</code>, <code>output</code>, <code>var_files</code>, <code>show_passed</code>, <code>show_suppressed</code>, and <code>baseline</code>.</li>
+      </ul>
+    </article>
 
     <article class="card">
       <h2 style="margin-top:0;">0.13.0 - 2026-12-20</h2>
@@ -518,7 +530,7 @@
     </article>
 
     <footer class="footer">
-      <span>v0.13.0</span>
+      <span>v0.14.0</span>
       <a href="https://github.com/jose-compu/rustmaninoff">jose-compu/rustmaninoff</a>
       <a href="llms.txt">llms.txt</a>
       <span>Apache-2.0</span>
