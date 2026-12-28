@@ -1,6 +1,6 @@
 # Rustmaninoff roadmap
 
-Current release: **0.13.0** (2026-12-20). Built-in catalog: **577** checks (Terraform 385, CloudFormation 51, Kubernetes 113, Docker 28). Kubernetes attribute ids: **113/113** (graph checks 0/6, all named engine exclusions). Docker attribute ids: **11/11**; Docker graph ids: **17/17**. Terraform `CKV_AWS_*` resource ids: **352/361** (100% of expressible ids; nine named exclusions). Milestones **0.7.0**, **0.8.0**, **0.9.0** and **0.10.0** are closed. Open milestone: **0.11.0**.
+Current release: **0.14.0** (2026-12-28). Built-in catalog: **577** checks (Terraform 385, CloudFormation 51, Kubernetes 113, Docker 28). Kubernetes attribute ids: **113/113** (graph checks 0/6, all named engine exclusions). Docker attribute ids: **11/11**; Docker graph ids: **17/17**. Terraform `CKV_AWS_*` resource ids: **352/361** (100% of expressible ids; nine named exclusions). Milestones **0.7.0**, **0.8.0**, **0.9.0**, **0.10.0** and **0.11.0** are closed. Open milestone: **0.12.0**.
 
 This file is the queue for patch releases toward 1.0.0. Tick a box in the same commit that ships the work.
 
@@ -8,7 +8,7 @@ Position, unchanged: Checkov-compatible CKV policies, one Rust binary, fast. Run
 
 ## How a patch ships
 
-1. Take the first unchecked box under the earliest open milestone (today that is [0.11.0](#0110--baselines-and-the-rest-of-the-config-file)).
+1. Take the first unchecked box under the earliest open milestone (today that is [0.12.0](#0120--terraform-modules-and-full-expression-evaluation)).
 2. Ship it as the next **patch** (`0.7.1`, `0.7.2`, …). One box, one release.
 3. Tick the box in this file in that same release.
 4. When every box in a milestone is ticked, the next release is the **minor** that closes it (`0.7.0`, then `0.8.0`, …). The minor is the close, not a second copy of the work.
@@ -26,7 +26,7 @@ Position, unchanged: Checkov-compatible CKV policies, one Rust binary, fast. Run
 
 Before 1.0, a minor may change library crate APIs. A patch may not. After 1.0, library breaks wait for `2.0.0`. CLI flags and the JSON, SARIF, and JUnit schemas follow the same rule once 1.0 ships.
 
-## Current position (0.13.0)
+## Current position (0.14.0)
 
 Do not re-schedule this work.
 
@@ -221,19 +221,19 @@ Goal: `--framework helm` renders a chart to Kubernetes resources and reuses `CKV
 - [x] Fixture: a local kustomize overlay fails the same ids as the built YAML ([#3](https://github.com/jose-compu/rustmaninoff/issues/3)).
 - [x] Minor closer: both frameworks are accepted by the CLI and the Action `args` allowlist, and Helm and Kustomize are included in the default framework list, next to Terraform, CloudFormation, Kubernetes, and Docker.
 
-### 0.11.0 — Baselines and the rest of the config file
+### 0.11.0 — Baselines and the rest of the config file (closed in 0.14.0)
 
 Goal: an existing repo can adopt the scanner without failing on a recorded set of legacy findings. Inline skips and `--skip-check` stay as they are. Required for 1.0. Tracked under [#58](https://github.com/jose-compu/rustmaninoff/issues/58).
 
-- [ ] Baseline file format (YAML): one entry is check id plus resource address, plus the file path when the address is not unique ([#58](https://github.com/jose-compu/rustmaninoff/issues/58)).
-- [ ] `--baseline PATH` suppresses matching failures from the exit code ([#58](https://github.com/jose-compu/rustmaninoff/issues/58)).
-- [ ] `rustmaninoff baseline create` (or `scan --create-baseline`) writes that file from the current failures ([#58](https://github.com/jose-compu/rustmaninoff/issues/58)).
-- [ ] `.rustmaninoff.yaml` accepts `baseline` ([#58](https://github.com/jose-compu/rustmaninoff/issues/58)).
-- [ ] `--show-suppressed` prints suppressed failures. Default output omits them from the failure count and still returns exit 0 when nothing unsuppressed fails ([#58](https://github.com/jose-compu/rustmaninoff/issues/58)).
-- [ ] Fixture: exit 0 with the baseline, exit 1 after one entry is removed ([#58](https://github.com/jose-compu/rustmaninoff/issues/58)).
-- [ ] Config keys for the flags that are CLI-only today: `checks`, `soft_fail`, `output`, `var_files`, `show_passed`. Document them next to the existing keys.
-- [ ] README section: generate a baseline, land the Action, delete entries over time ([#58](https://github.com/jose-compu/rustmaninoff/issues/58)).
-- [ ] Minor closer: the fixture is in CI and the README section matches the flags.
+- [x] Baseline file format (YAML): one entry is check id plus resource address, plus the file path when the address is not unique (shipped in 0.14.0, [#58](https://github.com/jose-compu/rustmaninoff/issues/58)).
+- [x] `--baseline PATH` suppresses matching failures from the exit code (shipped in 0.14.0, [#58](https://github.com/jose-compu/rustmaninoff/issues/58)).
+- [x] `rustmaninoff baseline create` (or `scan --create-baseline`) writes that file from the current failures (shipped in 0.14.0, [#58](https://github.com/jose-compu/rustmaninoff/issues/58)).
+- [x] `.rustmaninoff.yaml` accepts `baseline` (shipped in 0.14.0, [#58](https://github.com/jose-compu/rustmaninoff/issues/58)).
+- [x] `--show-suppressed` prints suppressed failures. Default output omits them from the failure count and still returns exit 0 when nothing unsuppressed fails (shipped in 0.14.0, [#58](https://github.com/jose-compu/rustmaninoff/issues/58)).
+- [x] Fixture: exit 0 with the baseline, exit 1 after one entry is removed (shipped in 0.14.0, [#58](https://github.com/jose-compu/rustmaninoff/issues/58)).
+- [x] Config keys for the flags that are CLI-only today: `checks`, `soft_fail`, `output`, `var_files`, `show_passed`. Document them next to the existing keys (shipped in 0.14.0).
+- [x] README section: generate a baseline, land the Action, delete entries over time (shipped in 0.14.0, [#58](https://github.com/jose-compu/rustmaninoff/issues/58)).
+- [x] Minor closer: the fixture is in CI and the README section matches the flags (shipped in 0.14.0).
 
 ### 0.12.0 — CloudFormation, with a denominator
 
@@ -367,7 +367,7 @@ Goal: opt-in detection of a fixed set of token shapes inside files the scanner a
 
 - [x] `--framework secrets` off by default (shipped in 0.13.0, also `--secrets` and `secrets: true`; Stripe keys and hardcoded credential assignments included). Patterns: AWS access key id (`AKIA`), GitHub tokens, GitLab tokens, Slack tokens, PEM private keys, JWT shape, and `user:password@` URLs ([#7](https://github.com/jose-compu/rustmaninoff/issues/7)).
 - [x] Findings go through the existing reporters (shipped in 0.13.0, including the GitHub job summary and inline annotations). The matched secret is redacted in CLI, JSON, SARIF, and JUnit ([#7](https://github.com/jose-compu/rustmaninoff/issues/7)).
-- [ ] Honor inline skips and the baseline file ([#7](https://github.com/jose-compu/rustmaninoff/issues/7)). Inline skips and `secrets_allowlist` paths shipped in 0.13.0; the baseline file is still open.
+- [x] Honor inline skips and the baseline file ([#7](https://github.com/jose-compu/rustmaninoff/issues/7)). Inline skips and `secrets_allowlist` paths shipped in 0.13.0; baseline file support shipped in 0.14.0.
 - [x] Fixtures with planted tokens fail (shipped in 0.13.0); a scan of the same fixture with the framework omitted does not report them ([#7](https://github.com/jose-compu/rustmaninoff/issues/7)).
 - [x] Minor closer: the redaction fixture proves the raw token is absent from every output format.
 

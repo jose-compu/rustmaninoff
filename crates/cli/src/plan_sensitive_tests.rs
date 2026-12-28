@@ -37,6 +37,7 @@ pub(crate) fn all_report_blobs(
         let options = RenderOptions {
             show_passed,
             show_unknown,
+            show_suppressed: false,
             compact,
         };
         blobs.push((
@@ -51,6 +52,7 @@ pub(crate) fn all_report_blobs(
             findings,
             &SarifOptions {
                 scan_root: Some(scan_root),
+                show_suppressed: false,
             },
         ),
     ));
@@ -107,6 +109,8 @@ pub(crate) fn sensitive_scan_request(path: std::path::PathBuf) -> ScanRequest {
         kustomize_allow_remote: false,
         secrets: false,
         secrets_only: false,
+        baseline: None,
+        show_suppressed: false,
         secrets_allowlist: Vec::new(),
     }
 }

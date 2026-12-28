@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.14.0 - 2026-12-28
+
+Baselines for brownfield adoption and the remaining `.rustmaninoff.yaml` config keys. Closes [#58](https://github.com/jose-compu/rustmaninoff/issues/58) and ROADMAP milestone 0.11.0.
+
+### Added
+
+- YAML baseline file format (`version: 1`, `entries`) where each entry records `check_id`, `resource` address, and optional `file` path (automatically included when the resource address is not unique across scanned files or for secret findings).
+- `rustmaninoff baseline create [PATH] -o .rustmaninoff-baseline.yaml` and `rustmaninoff scan --create-baseline PATH` to snapshot current failures into a baseline file and exit 0.
+- `--baseline PATH` (and `baseline: PATH` in `.rustmaninoff.yaml`) to suppress matching failures from the failure count and exit code so existing repos can land CI without fixing legacy findings first.
+- `--show-suppressed` (and `show_suppressed: true` in `.rustmaninoff.yaml`) to include baseline-suppressed findings in CLI text and SARIF 2.1.0 output (omitted from the failure count and default output).
+- Baseline suppression for opt-in secret findings (`RMN_SECRET_*`), recording the redacted resource preview and file path without ever writing raw secret values into the baseline file.
+- Remaining `.rustmaninoff.yaml` config keys for previously CLI-only flags: `checks`, `soft_fail`, `output` (string or list), `var_files`, `show_passed`, `show_suppressed`, and `baseline`. CLI flags continue to override or extend config values.
+- Regression fixture under `testdata/baseline/brownfield/` and end-to-end tests proving a brownfield repo exits 0 under its baseline, exits 1 when any baseline entry is removed, and suppresses opt-in secret findings without leaking raw tokens.
+
+Catalog unchanged: **577** misconfiguration checks, plus 9 opt-in secret patterns.
+
 ## 0.13.0 - 2026-12-20
 
 Opt-in narrow secret patterns in IaC files.

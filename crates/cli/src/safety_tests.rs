@@ -39,6 +39,8 @@ fn request(path: std::path::PathBuf) -> ScanRequest {
         kustomize_allow_remote: false,
         secrets: false,
         secrets_only: false,
+        baseline: None,
+        show_suppressed: false,
         secrets_allowlist: Vec::new(),
     }
 }

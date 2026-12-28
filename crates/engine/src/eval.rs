@@ -332,8 +332,9 @@ fn required_string(map: &serde_yaml::Mapping, key: &str) -> Result<String, Strin
 pub enum Status {
     Passed = 0,
     Skipped = 1,
-    Unknown = 2,
-    Failed = 3,
+    Suppressed = 2,
+    Unknown = 3,
+    Failed = 4,
 }
 
 pub fn eval_cond(cond: &Cond, root: &Value) -> Status {
@@ -395,7 +396,7 @@ fn eval_no_element(root: &Value, path: &AttrPath, where_cond: &Cond) -> Status {
         match eval_cond(where_cond, value) {
             Status::Passed => return Status::Failed,
             Status::Unknown => unknown = true,
-            Status::Failed | Status::Skipped => {}
+            Status::Failed | Status::Skipped | Status::Suppressed => {}
         }
     }
     if unknown {

@@ -1,9 +1,14 @@
 //! Checkov-compatible attribute policy engine.
 
+mod baseline;
 mod eval;
 mod policy;
 mod secrets;
 
+pub use baseline::{
+    apply_baseline, baseline_from_findings, format_baseline, normalize_finding_path,
+    parse_baseline, BaselineEntry, BaselineError, BaselineFile, BASELINE_VERSION,
+};
 pub use eval::{eval_cond, eval_graph_cond, Cond, Finding, Status};
 pub use policy::{load_policy_dir, parse_policy, Policy, PolicyError, Severity};
 pub use secrets::{redact, scan_secrets, secret_checks, secret_file_kind, SecretFileKind};

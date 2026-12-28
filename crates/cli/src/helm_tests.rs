@@ -40,6 +40,8 @@ fn helm_request(path: PathBuf, frameworks: Vec<Framework>) -> ScanRequest {
         kustomize_allow_remote: false,
         secrets: false,
         secrets_only: false,
+        baseline: None,
+        show_suppressed: false,
         secrets_allowlist: Vec::new(),
     }
 }
@@ -224,6 +226,7 @@ fn helm_test_hooks_are_skipped_by_default_in_json_and_sarif_and_includable() {
         &default_res.findings,
         &SarifOptions {
             scan_root: Some(&req.path),
+            show_suppressed: false,
         },
     );
     assert!(sarif.contains("\"suppressions\""));

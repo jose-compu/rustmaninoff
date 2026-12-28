@@ -1,0 +1,24 @@
+version: 1
+entries:
+- check_id: CKV2_AWS_S3_BUCKET_LOGGING
+  resource: aws_s3_bucket.shared
+  file: env/prod/main.tf
+- check_id: CKV2_AWS_S3_BUCKET_LOGGING
+  resource: aws_s3_bucket.shared
+  file: main.tf
+- check_id: CKV2_AWS_S3_BUCKET_PUBLIC_ACCESS
+  resource: aws_s3_bucket.shared
+  file: env/prod/main.tf
+- check_id: CKV2_AWS_S3_BUCKET_PUBLIC_ACCESS
+  resource: aws_s3_bucket.shared
+  file: main.tf
+- check_id: CKV_AWS_143
+  resource: aws_s3_bucket.shared
+  file: env/prod/main.tf
+- check_id: CKV_AWS_143
+  resource: aws_s3_bucket.shared
+  file: main.tf
+- check_id: CKV_AWS_189
+  resource: aws_ebs_volume.legacy
+- check_id: CKV_AWS_3
+  resource: aws_ebs_volume.legacy

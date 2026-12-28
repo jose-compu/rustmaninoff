@@ -22,6 +22,7 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub struct RenderOptions {
     pub show_passed: bool,
     pub show_unknown: bool,
+    pub show_suppressed: bool,
     pub compact: bool,
 }
 
@@ -34,11 +35,19 @@ pub fn render_text(
     let failed = count(findings, Status::Failed);
     let passed = count(findings, Status::Passed);
     let skipped = count(findings, Status::Skipped);
+    let suppressed = count(findings, Status::Suppressed);
     let unknown = count(findings, Status::Unknown);
-    out.push_str(&format!(
-        "Passed checks: {passed}, Failed checks: {failed}, Skipped checks: {skipped}, Unknown checks: {unknown}, Parse errors: {}\n",
-        diagnostics.len()
-    ));
+    if suppressed > 0 {
+        out.push_str(&format!(
+            "Passed checks: {passed}, Failed checks: {failed}, Skipped checks: {skipped}, Suppressed checks: {suppressed}, Unknown checks: {unknown}, Parse errors: {}\n",
+            diagnostics.len()
+        ));
+    } else {
+        out.push_str(&format!(
+            "Passed checks: {passed}, Failed checks: {failed}, Skipped checks: {skipped}, Unknown checks: {unknown}, Parse errors: {}\n",
+            diagnostics.len()
+        ));
+    }
     for diagnostic in diagnostics {
         out.push_str(&format!(
             "PARSE_ERROR: {}:{}: {}\n",
@@ -55,6 +64,9 @@ pub fn render_text(
             continue;
         }
         if finding.status == Status::Skipped && options.compact {
+            continue;
+        }
+        if finding.status == Status::Suppressed && !options.show_suppressed {
             continue;
         }
         if options.compact {
@@ -98,7 +110,8 @@ pub fn render_json(findings: &[Finding], diagnostics: &[Diagnostic]) -> String {
             .map(finding_json)
             .collect::<Vec<_>>()
     };
-    let value = serde_json::json!({
+    let suppressed = count(findings, Status::Suppressed);
+    let mut value = serde_json::json!({
         "tool": "rustmaninoff",
         "version": VERSION,
         "results": {
@@ -120,6 +133,17 @@ pub fn render_json(findings: &[Finding], diagnostics: &[Diagnostic]) -> String {
             "parse_errors": diagnostics.len(),
         }
     });
+    if suppressed > 0 {
+        if let Some(results) = value["results"].as_object_mut() {
+            results.insert(
+                "suppressed_checks".into(),
+                serde_json::Value::Array(bucket(Status::Suppressed)),
+            );
+        }
+        if let Some(summary) = value["summary"].as_object_mut() {
+            summary.insert("suppressed".into(), serde_json::json!(suppressed));
+        }
+    }
     serde_json::to_string_pretty(&value).unwrap_or_else(|_| "{}".to_string())
 }
 
@@ -145,7 +169,7 @@ pub fn render_junit(findings: &[Finding], diagnostics: &[Diagnostic]) -> String 
                 let message = xml_escape(&format!("{} ({})", finding.check_name, finding.severity));
                 out.push_str(&format!("    <failure message=\"{message}\"/>\n"));
             }
-            Status::Skipped | Status::Unknown => {
+            Status::Skipped | Status::Suppressed | Status::Unknown => {
                 out.push_str("    <skipped/>\n");
             }
             Status::Passed => {}
@@ -212,6 +236,7 @@ impl StatusLabel for Finding {
             Status::Passed => "PASSED",
             Status::Failed => "FAILED",
             Status::Skipped => "SKIPPED",
+            Status::Suppressed => "SUPPRESSED",
             Status::Unknown => "UNKNOWN",
         }
     }
