@@ -466,6 +466,8 @@ resource "aws_ebs_volume" "bad" {
         kustomize_allow_remote: false,
         secrets: false,
         secrets_only: false,
+        baseline: None,
+        show_suppressed: false,
         secrets_allowlist: Vec::new(),
     };
     let result = scan(&request).expect("scan");
@@ -480,6 +482,7 @@ resource "aws_ebs_volume" "bad" {
     let options = RenderOptions {
         show_passed: true,
         show_unknown: false,
+        show_suppressed: false,
         compact: false,
     };
     let text = render_text(&result.findings, &result.diagnostics, &options);
@@ -1037,6 +1040,8 @@ fn scan_dir(root: &Path, checks: &[&str]) -> crate::ScanResult {
         kustomize_allow_remote: false,
         secrets: false,
         secrets_only: false,
+        baseline: None,
+        show_suppressed: false,
         secrets_allowlist: Vec::new(),
     };
     crate::scan(&request).expect("scan")

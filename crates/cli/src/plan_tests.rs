@@ -44,6 +44,8 @@ fn terraform_plan_fail_and_pass_exit_codes() {
         kustomize_allow_remote: false,
         secrets: false,
         secrets_only: false,
+        baseline: None,
+        show_suppressed: false,
         secrets_allowlist: Vec::new(),
     };
     let fail_result = scan(&fail).expect("scan fail plan");
@@ -88,6 +90,8 @@ fn plan_and_tf_twin_share_check_id() {
         kustomize_allow_remote: false,
         secrets: false,
         secrets_only: false,
+        baseline: None,
+        show_suppressed: false,
         secrets_allowlist: Vec::new(),
     })
     .expect("plan");
@@ -115,6 +119,8 @@ fn plan_and_tf_twin_share_check_id() {
         kustomize_allow_remote: false,
         secrets: false,
         secrets_only: false,
+        baseline: None,
+        show_suppressed: false,
         secrets_allowlist: Vec::new(),
     })
     .expect("tf");
@@ -175,6 +181,8 @@ fn default_scan_ignores_plan_file() {
         kustomize_allow_remote: false,
         secrets: false,
         secrets_only: false,
+        baseline: None,
+        show_suppressed: false,
         secrets_allowlist: Vec::new(),
     })
     .expect("default scan");
@@ -213,6 +221,8 @@ fn sensitive_plan_values_never_appear_in_report_outputs() {
         kustomize_allow_remote: false,
         secrets: false,
         secrets_only: false,
+        baseline: None,
+        show_suppressed: false,
         secrets_allowlist: Vec::new(),
     };
     let result = scan(&request).expect("scan sensitive plan");
@@ -220,6 +230,7 @@ fn sensitive_plan_values_never_appear_in_report_outputs() {
     let options = RenderOptions {
         show_passed: true,
         show_unknown: true,
+        show_suppressed: false,
         compact: false,
     };
     let cli = render_text(&result.findings, &result.diagnostics, &options);
@@ -228,6 +239,7 @@ fn sensitive_plan_values_never_appear_in_report_outputs() {
         &result.findings,
         &SarifOptions {
             scan_root: Some(&request.path),
+            show_suppressed: false,
         },
     );
     let junit = render_junit(&result.findings, &result.diagnostics);
@@ -321,6 +333,8 @@ fn plan_scope_changes_skips_unchanged_public_bucket() {
         kustomize_allow_remote: false,
         secrets: false,
         secrets_only: false,
+        baseline: None,
+        show_suppressed: false,
         secrets_allowlist: Vec::new(),
     };
     let changes = scan(&base).expect("changes scope");
@@ -429,6 +443,8 @@ fn scan_logging_plan(path: std::path::PathBuf, checks: Vec<String>) -> crate::Sc
         kustomize_allow_remote: false,
         secrets: false,
         secrets_only: false,
+        baseline: None,
+        show_suppressed: false,
         secrets_allowlist: Vec::new(),
     })
     .expect("scan plan")
@@ -517,6 +533,8 @@ fn plan_ckv2_s3_logging_graph_checks() {
         kustomize_allow_remote: false,
         secrets: false,
         secrets_only: false,
+        baseline: None,
+        show_suppressed: false,
         secrets_allowlist: Vec::new(),
     })
     .expect("default frameworks");

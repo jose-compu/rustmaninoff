@@ -16,23 +16,35 @@ pub const FINGERPRINT_KEY: &str = "rustmaninoffFingerprint/v1";
 #[derive(Clone, Debug, Default)]
 pub struct SarifOptions<'a> {
     pub scan_root: Option<&'a Path>,
+    /// Include baseline-suppressed findings with SARIF `external` suppressions.
+    pub show_suppressed: bool,
 }
 
 pub fn render_sarif(findings: &[Finding], options: &SarifOptions<'_>) -> String {
     let mut reported: Vec<(&Finding, String)> = Vec::new();
-    let mut dedup_keys: HashSet<(String, String, usize, String, bool, &'static str)> =
-        HashSet::new();
+    let mut dedup_keys: HashSet<(String, String, usize, String, u8, &'static str)> = HashSet::new();
     for finding in findings {
-        if !matches!(finding.status, Status::Failed | Status::Skipped) {
+        let include = match finding.status {
+            Status::Failed | Status::Skipped => true,
+            Status::Suppressed => options.show_suppressed,
+            Status::Passed | Status::Unknown => false,
+        };
+        if !include {
             continue;
         }
+        let status_tag = match finding.status {
+            Status::Failed => 0,
+            Status::Skipped => 1,
+            Status::Suppressed => 2,
+            _ => 3,
+        };
         let rel_uri = sarif_relative_uri(&finding.file, options.scan_root);
         let key = (
             finding.check_id.to_string(),
             rel_uri.clone(),
             finding.start_line.max(1),
             finding.resource_address.to_string(),
-            finding.status == Status::Skipped,
+            status_tag,
             sarif_level(finding.severity),
         );
         if dedup_keys.insert(key) {
@@ -108,8 +120,13 @@ pub fn render_sarif(findings: &[Finding], options: &SarifOptions<'_>) -> String 
                     "resourceAddress": finding.resource_address.as_ref(),
                 });
             }
-            if finding.status == Status::Skipped {
-                let mut suppression = serde_json::json!({ "kind": "inSource" });
+            if matches!(finding.status, Status::Skipped | Status::Suppressed) {
+                let kind = if finding.status == Status::Suppressed {
+                    "external"
+                } else {
+                    "inSource"
+                };
+                let mut suppression = serde_json::json!({ "kind": kind });
                 if let Some(reason) = finding.skip_reason.as_deref().filter(|r| !r.is_empty()) {
                     suppression["justification"] = serde_json::json!(reason);
                 }
@@ -443,6 +460,7 @@ mod tests {
             std::slice::from_ref(&finding),
             &SarifOptions {
                 scan_root: Some(&root),
+                show_suppressed: false,
             },
         );
         assert!(sarif.contains("\"uriBaseId\": \"%SRCROOT%\""));

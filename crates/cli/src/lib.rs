@@ -8,7 +8,8 @@ use clap::Parser;
 use include_dir::{include_dir, Dir};
 use rayon::prelude::*;
 use rustmaninoff_engine::{
-    evaluate, evaluate_graph, load_policy_dir, Policy, PolicyError, Severity,
+    apply_baseline, baseline_from_findings, evaluate, evaluate_graph, format_baseline,
+    load_policy_dir, parse_baseline, BaselineFile, Policy, PolicyError, Severity,
 };
 use rustmaninoff_ir::{
     input_limit, Diagnostic, Framework, ParseOutput, MAX_POLICY_BYTES, MAX_SOURCE_BYTES,
@@ -42,6 +43,75 @@ pub struct Cli {
 pub enum Command {
     /// Scan a directory or file for misconfigurations.
     Scan(ScanArgs),
+    /// Manage baseline suppression files for brownfield adoption.
+    Baseline(BaselineArgs),
+}
+
+#[derive(Debug, Parser)]
+pub struct BaselineArgs {
+    #[command(subcommand)]
+    pub command: BaselineCommand,
+}
+
+#[derive(Debug, Parser)]
+pub enum BaselineCommand {
+    /// Snapshot current failures into a YAML baseline file.
+    Create(BaselineCreateArgs),
+}
+
+#[derive(Debug, Parser)]
+pub struct BaselineCreateArgs {
+    /// Directory or file to scan. Defaults to the current directory.
+    pub path: Option<PathBuf>,
+    /// Output baseline YAML path.
+    #[arg(
+        short = 'o',
+        long = "output",
+        default_value = ".rustmaninoff-baseline.yaml"
+    )]
+    pub output: PathBuf,
+    /// Comma-separated frameworks: terraform,terraform_plan,cloudformation,kubernetes,helm,kustomize,docker,secrets.
+    #[arg(long)]
+    pub framework: Option<String>,
+    /// Comma-separated check ids to run.
+    #[arg(long)]
+    pub check: Option<String>,
+    /// Comma-separated check ids to skip.
+    #[arg(long)]
+    pub skip_check: Option<String>,
+    /// Config file. Defaults to .rustmaninoff.yaml in the scan path.
+    #[arg(long)]
+    pub config: Option<PathBuf>,
+    /// Minimum severity that fails the process: LOW, MEDIUM, HIGH, CRITICAL.
+    #[arg(long)]
+    pub fail_on: Option<String>,
+    /// Directory of extra YAML policies. Repeatable.
+    #[arg(long = "external-checks-dir")]
+    pub external_checks_dir: Vec<PathBuf>,
+    /// Terraform `.tfvars` / `.tfvars.json` file. Repeatable; later files override earlier ones.
+    #[arg(long = "var-file")]
+    pub var_file: Vec<PathBuf>,
+    /// Terraform plan scan scope: `changes` (default) or `all`.
+    #[arg(long, default_value = "changes")]
+    pub plan_scope: String,
+    /// Helm values YAML file. Repeatable; later files override earlier ones.
+    #[arg(long = "helm-values")]
+    pub helm_values: Vec<PathBuf>,
+    /// Include Helm test hook resources (`helm.sh/hook: test` or under `templates/tests/`).
+    #[arg(long)]
+    pub include_helm_tests: bool,
+    /// Allow Helm to fetch remote chart dependencies during rendering (disabled by default).
+    #[arg(long)]
+    pub helm_allow_remote: bool,
+    /// Allow Kustomize to fetch remote bases, resources, and components (disabled by default).
+    #[arg(long)]
+    pub kustomize_allow_remote: bool,
+    /// Also scan IaC files for narrow secret patterns (same as adding secrets to --framework).
+    #[arg(long)]
+    pub secrets: bool,
+    /// Path or glob excluded from the secret scan. Repeatable.
+    #[arg(long = "secrets-allowlist")]
+    pub secrets_allowlist: Vec<String>,
 }
 
 #[derive(Debug, Parser)]
@@ -61,9 +131,9 @@ pub struct ScanArgs {
     /// Config file. Defaults to .rustmaninoff.yaml in the scan path.
     #[arg(long)]
     pub config: Option<PathBuf>,
-    /// Comma-separated outputs: cli,json,sarif,junit.
-    #[arg(long, default_value = "cli")]
-    pub output: String,
+    /// Comma-separated outputs: cli,json,sarif,junit (defaults to config `output` or `cli`).
+    #[arg(long)]
+    pub output: Option<String>,
     #[arg(long)]
     pub json_file: Option<PathBuf>,
     #[arg(long)]
@@ -89,6 +159,15 @@ pub struct ScanArgs {
     /// Print passed checks in the text report.
     #[arg(long)]
     pub show_passed: bool,
+    /// YAML baseline file listing legacy failures to suppress.
+    #[arg(long, value_name = "PATH")]
+    pub baseline: Option<PathBuf>,
+    /// Snapshot current failures into a YAML baseline file at PATH and exit 0.
+    #[arg(long = "create-baseline", value_name = "PATH")]
+    pub create_baseline: Option<PathBuf>,
+    /// Include baseline-suppressed findings in CLI text and SARIF output.
+    #[arg(long)]
+    pub show_suppressed: bool,
     /// Terraform plan scan scope: `changes` (default) or `all`.
     #[arg(long, default_value = "changes")]
     pub plan_scope: String,
@@ -125,9 +204,18 @@ pub struct ScanArgs {
 }
 
 #[derive(Debug, Deserialize)]
+#[serde(untagged)]
+enum OutputConfig {
+    One(String),
+    Many(Vec<String>),
+}
+
+#[derive(Debug, Deserialize)]
 struct FileConfig {
     #[serde(default)]
     frameworks: Option<Vec<String>>,
+    #[serde(default)]
+    checks: Vec<String>,
     #[serde(default)]
     skip_checks: Vec<String>,
     #[serde(default)]
@@ -137,9 +225,19 @@ struct FileConfig {
     #[serde(default)]
     external_checks_dirs: Vec<PathBuf>,
     #[serde(default)]
+    var_files: Vec<PathBuf>,
+    #[serde(default)]
     show_unknown: bool,
     #[serde(default)]
+    show_passed: bool,
+    #[serde(default)]
+    show_suppressed: bool,
+    #[serde(default)]
     compact: bool,
+    #[serde(default)]
+    soft_fail: bool,
+    #[serde(default)]
+    output: Option<OutputConfig>,
     #[serde(default)]
     helm_values: Vec<PathBuf>,
     #[serde(default)]
@@ -152,6 +250,8 @@ struct FileConfig {
     secrets: bool,
     #[serde(default)]
     secrets_allowlist: Vec<String>,
+    #[serde(default)]
+    baseline: Option<PathBuf>,
 }
 
 #[derive(Clone, Debug)]
@@ -181,6 +281,8 @@ pub struct ScanRequest {
     pub secrets: bool,
     /// --framework secrets alone: run only the secret scan.
     pub secrets_only: bool,
+    pub baseline: Option<PathBuf>,
+    pub show_suppressed: bool,
     pub secrets_allowlist: Vec<String>,
 }
 
@@ -208,17 +310,71 @@ pub fn execute(cli: Cli) -> anyhow::Result<i32> {
                     args.annotation_limit
                 );
             }
+            let create_baseline = args.create_baseline.clone();
             let github_opts = GithubReportOptions {
                 summary_path: args.github_summary.clone(),
                 summary_sarif: args.summary_sarif.clone(),
                 annotations: args.annotations,
                 annotation_limit: args.annotation_limit,
             };
-            let request = request_from_args(args)?;
+            let mut request = request_from_args(args)?;
+            if let Some(baseline_out) = create_baseline {
+                request.baseline = None;
+                let result = scan(&request)?;
+                let count = write_baseline_file(&baseline_out, &result.findings, &request.path)?;
+                println!(
+                    "Wrote {count} baseline entries to {}",
+                    baseline_out.display()
+                );
+                return Ok(0);
+            }
             let result = scan(&request)?;
             emit(&request, &result, &github_opts)?;
             Ok(result.exit_code)
         }
+        Command::Baseline(baseline_args) => match baseline_args.command {
+            BaselineCommand::Create(args) => {
+                let output = args.output;
+                let scan_args = ScanArgs {
+                    path: args.path,
+                    framework: args.framework,
+                    check: args.check,
+                    skip_check: args.skip_check,
+                    config: args.config,
+                    output: None,
+                    json_file: None,
+                    sarif_file: None,
+                    junit_file: None,
+                    fail_on: args.fail_on,
+                    external_checks_dir: args.external_checks_dir,
+                    var_file: args.var_file,
+                    show_unknown: false,
+                    compact: false,
+                    soft_fail: true,
+                    show_passed: false,
+                    baseline: None,
+                    create_baseline: None,
+                    show_suppressed: false,
+                    plan_scope: args.plan_scope,
+                    helm_values: args.helm_values,
+                    include_helm_tests: args.include_helm_tests,
+                    helm_allow_remote: args.helm_allow_remote,
+                    kustomize_allow_remote: args.kustomize_allow_remote,
+                    secrets: args.secrets,
+                    secrets_allowlist: args.secrets_allowlist,
+                    github_summary: None,
+                    summary_sarif: None,
+                    annotations: false,
+                    annotation_limit: DEFAULT_ANNOTATION_LIMIT,
+                };
+                let mut request = request_from_args(scan_args)?;
+                request.baseline = None;
+                let result = scan(&request)?;
+                let count = write_baseline_file(&output, &result.findings, &request.path)?;
+                println!("Wrote {count} baseline entries to {}", output.display());
+                Ok(0)
+            }
+        },
     }
 }
 
@@ -329,6 +485,10 @@ pub fn scan(request: &ScanRequest) -> anyhow::Result<ScanResult> {
             scanned_files = secret_files;
         }
     }
+    if let Some(baseline_path) = &request.baseline {
+        let baseline = load_baseline(baseline_path)?;
+        apply_baseline(&mut findings, &baseline, Some(&request.path));
+    }
     let failing = findings.iter().any(|finding| {
         finding.status == rustmaninoff_engine::Status::Failed && finding.severity >= request.fail_on
     });
@@ -350,6 +510,18 @@ pub fn scan(request: &ScanRequest) -> anyhow::Result<ScanResult> {
 fn request_from_args(args: ScanArgs) -> anyhow::Result<ScanRequest> {
     let raw_path = args.path.clone().unwrap_or_else(|| PathBuf::from("."));
     let path = raw_path.canonicalize().unwrap_or(raw_path);
+    let config_dir = args
+        .config
+        .as_deref()
+        .and_then(|p| p.parent().filter(|parent| !parent.as_os_str().is_empty()))
+        .map(Path::to_path_buf)
+        .unwrap_or_else(|| {
+            if path.is_file() {
+                path.parent().unwrap_or(&path).to_path_buf()
+            } else {
+                path.clone()
+            }
+        });
     let config = load_config(args.config.as_deref(), &path)?;
     let frameworks = match &args.framework {
         Some(value) => parse_frameworks(value)?,
@@ -434,19 +606,64 @@ fn request_from_args(args: ScanArgs) -> anyhow::Result<ScanRequest> {
         || config
             .as_ref()
             .is_some_and(|item| item.kustomize_allow_remote);
+    let checks = match args.check.as_deref() {
+        Some(value) => split_csv(value),
+        None => config
+            .as_ref()
+            .map(|item| item.checks.clone())
+            .unwrap_or_default(),
+    };
+    let mut var_files = config
+        .as_ref()
+        .map(|item| {
+            item.var_files
+                .iter()
+                .map(|p| {
+                    if p.is_absolute() {
+                        p.clone()
+                    } else {
+                        config_dir.join(p)
+                    }
+                })
+                .collect::<Vec<_>>()
+        })
+        .unwrap_or_default();
+    var_files.extend(args.var_file);
+    let outputs = match args.output.as_deref() {
+        Some(value) => split_csv(value),
+        None => {
+            let from_cfg = config
+                .as_ref()
+                .and_then(|item| item.output.as_ref())
+                .map(|cfg| match cfg {
+                    OutputConfig::One(value) => split_csv(value),
+                    OutputConfig::Many(values) => {
+                        values.iter().flat_map(|item| split_csv(item)).collect()
+                    }
+                })
+                .unwrap_or_default();
+            if from_cfg.is_empty() {
+                vec!["cli".to_string()]
+            } else {
+                from_cfg
+            }
+        }
+    };
+    let show_suppressed =
+        args.show_suppressed || config.as_ref().is_some_and(|item| item.show_suppressed);
     Ok(ScanRequest {
         path,
         frameworks,
-        checks: args.check.as_deref().map(split_csv).unwrap_or_default(),
+        checks,
         skip_checks,
         fail_on,
         external_dirs,
-        var_files: args.var_file,
+        var_files,
         show_unknown: args.show_unknown || config.as_ref().is_some_and(|item| item.show_unknown),
-        show_passed: args.show_passed,
+        show_passed: args.show_passed || config.as_ref().is_some_and(|item| item.show_passed),
         compact: args.compact || config.as_ref().is_some_and(|item| item.compact),
-        soft_fail: args.soft_fail,
-        outputs: split_csv(&args.output),
+        soft_fail: args.soft_fail || config.as_ref().is_some_and(|item| item.soft_fail),
+        outputs,
         json_file: args.json_file,
         sarif_file: args.sarif_file,
         junit_file: args.junit_file,
@@ -458,6 +675,18 @@ fn request_from_args(args: ScanArgs) -> anyhow::Result<ScanRequest> {
         kustomize_allow_remote,
         secrets: secrets_requested,
         secrets_only,
+        baseline: args.baseline.or_else(|| {
+            config.as_ref().and_then(|item| {
+                item.baseline.as_ref().map(|p| {
+                    if p.is_absolute() {
+                        p.clone()
+                    } else {
+                        config_dir.join(p)
+                    }
+                })
+            })
+        }),
+        show_suppressed,
         secrets_allowlist,
     })
 }
@@ -513,6 +742,45 @@ fn load_config(explicit: Option<&Path>, scan_path: &Path) -> anyhow::Result<Opti
     let config = serde_yaml::from_str(&text)
         .map_err(|err| anyhow::anyhow!("invalid config {}: {err}", path.display()))?;
     Ok(Some(config))
+}
+
+fn load_baseline(path: &Path) -> anyhow::Result<BaselineFile> {
+    let meta = fs::symlink_metadata(path)
+        .map_err(|err| anyhow::anyhow!("failed to read baseline {}: {err}", path.display()))?;
+    if meta.file_type().is_symlink() {
+        anyhow::bail!("refusing to read symlink baseline {}", path.display());
+    }
+    if meta.len() > MAX_SOURCE_BYTES {
+        anyhow::bail!("baseline {} exceeds 10MB", path.display());
+    }
+    let text = fs::read_to_string(path)
+        .map_err(|err| anyhow::anyhow!("failed to read baseline {}: {err}", path.display()))?;
+    if let Some(message) = input_limit(&text) {
+        anyhow::bail!("baseline {}: {message}", path.display());
+    }
+    parse_baseline(&text)
+        .map_err(|err| anyhow::anyhow!("invalid baseline {}: {err}", path.display()))
+}
+
+fn write_baseline_file(
+    path: &Path,
+    findings: &[rustmaninoff_engine::Finding],
+    scan_root: &Path,
+) -> anyhow::Result<usize> {
+    let baseline = baseline_from_findings(findings, Some(scan_root));
+    let count = baseline.entries.len();
+    let yaml = format_baseline(&baseline)
+        .map_err(|err| anyhow::anyhow!("failed to serialize baseline: {err}"))?;
+    if let Some(parent) = path
+        .parent()
+        .filter(|parent| !parent.as_os_str().is_empty())
+    {
+        fs::create_dir_all(parent)
+            .map_err(|err| anyhow::anyhow!("failed to create {}: {err}", parent.display()))?;
+    }
+    fs::write(path, yaml)
+        .map_err(|err| anyhow::anyhow!("failed to write {}: {err}", path.display()))?;
+    Ok(count)
 }
 
 fn parse_frameworks(value: &str) -> anyhow::Result<Vec<Framework>> {
@@ -861,6 +1129,7 @@ fn emit(
     let options = RenderOptions {
         show_passed: request.show_passed,
         show_unknown: request.show_unknown,
+        show_suppressed: request.show_suppressed,
         compact: request.compact,
     };
     for output in &request.outputs {
@@ -880,6 +1149,7 @@ fn emit(
                     &result.findings,
                     &SarifOptions {
                         scan_root: Some(&request.path),
+                        show_suppressed: request.show_suppressed,
                     },
                 ),
                 request.sarif_file.as_deref(),
@@ -1114,6 +1384,8 @@ fn write_output(text: &str, path: Option<&Path>) -> anyhow::Result<()> {
     }
 }
 
+#[cfg(test)]
+mod baseline_tests;
 #[cfg(test)]
 mod coverage;
 #[cfg(test)]

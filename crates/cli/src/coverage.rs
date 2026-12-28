@@ -264,7 +264,9 @@ fn config_filters_and_external_checks() {
         .is_err());
     }
     let cli = Cli::try_parse_from(["rustmaninoff", "scan"]).unwrap();
-    let Command::Scan(args) = cli.command;
+    let Command::Scan(args) = cli.command else {
+        panic!("expected Scan command");
+    };
     let request = request_from_args(args).unwrap();
     assert!(!request.frameworks.is_empty());
     let blocked = root.join("blocked");

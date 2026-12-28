@@ -45,6 +45,7 @@ fn text_sarif_and_junit_cover_remaining_labels() {
         &RenderOptions {
             show_passed: true,
             show_unknown: true,
+            show_suppressed: false,
             compact: true,
         },
     );
@@ -57,6 +58,7 @@ fn text_sarif_and_junit_cover_remaining_labels() {
         &RenderOptions {
             show_passed: true,
             show_unknown: true,
+            show_suppressed: false,
             compact: false,
         },
     );
