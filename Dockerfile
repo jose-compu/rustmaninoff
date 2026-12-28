@@ -3,7 +3,7 @@
 
 ARG BUILD_MODE=release
 
-FROM rust:1-bookworm AS build-source
+FROM rust:1-trixie AS build-source
 WORKDIR /src
 COPY . .
 RUN cargo build --release --locked -p rustmaninoff \
@@ -11,7 +11,7 @@ RUN cargo build --release --locked -p rustmaninoff \
     && mkdir -p /out \
     && cp target/release/rustmaninoff /out/rustmaninoff
 
-FROM debian:bookworm-slim AS build-release
+FROM debian:trixie-slim AS build-release
 ARG TARGETARCH
 ARG VERSION=0.5.3
 RUN apt-get update \
@@ -44,7 +44,7 @@ RUN set -eu; \
 
 FROM build-${BUILD_MODE} AS build
 
-FROM debian:bookworm-slim
+FROM debian:trixie-slim
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates \
     && rm -rf /var/lib/apt/lists/* \
