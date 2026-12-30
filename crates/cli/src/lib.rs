@@ -15,9 +15,10 @@ use rustmaninoff_ir::{
     input_limit, Diagnostic, Framework, ParseOutput, MAX_POLICY_BYTES, MAX_SOURCE_BYTES,
 };
 use rustmaninoff_report::{
-    render_github_annotations, render_github_summary, render_json, render_junit, render_sarif,
-    render_text, GithubAnnotationOptions, GithubSummaryOptions, RenderOptions, SarifOptions,
-    DEFAULT_ANNOTATION_LIMIT, MAX_ANNOTATION_LIMIT,
+    render_github_annotations, render_github_summary, render_gitlab_sast, render_json,
+    render_junit, render_markdown, render_sarif, render_text, GithubAnnotationOptions,
+    GithubSummaryOptions, RenderOptions, SarifOptions, DEFAULT_ANNOTATION_LIMIT,
+    MAX_ANNOTATION_LIMIT,
 };
 use serde::Deserialize;
 
@@ -40,6 +41,7 @@ pub struct Cli {
 }
 
 #[derive(Debug, Parser)]
+#[allow(clippy::large_enum_variant)]
 pub enum Command {
     /// Scan a directory or file for misconfigurations.
     Scan(ScanArgs),
@@ -131,7 +133,7 @@ pub struct ScanArgs {
     /// Config file. Defaults to .rustmaninoff.yaml in the scan path.
     #[arg(long)]
     pub config: Option<PathBuf>,
-    /// Comma-separated outputs: cli,json,sarif,junit (defaults to config `output` or `cli`).
+    /// Comma-separated outputs: cli,json,sarif,junit,markdown,gitlab-sast (defaults to config `output` or `cli`).
     #[arg(long)]
     pub output: Option<String>,
     #[arg(long)]
@@ -140,6 +142,12 @@ pub struct ScanArgs {
     pub sarif_file: Option<PathBuf>,
     #[arg(long)]
     pub junit_file: Option<PathBuf>,
+    /// Write the Markdown report to this file instead of stdout.
+    #[arg(long)]
+    pub markdown_file: Option<PathBuf>,
+    /// Write the GitLab SAST report to this file instead of stdout.
+    #[arg(long = "gitlab-sast-file")]
+    pub gitlab_sast_file: Option<PathBuf>,
     /// Minimum severity that fails the process: LOW, MEDIUM, HIGH, CRITICAL.
     #[arg(long)]
     pub fail_on: Option<String>,
@@ -271,6 +279,8 @@ pub struct ScanRequest {
     pub json_file: Option<PathBuf>,
     pub sarif_file: Option<PathBuf>,
     pub junit_file: Option<PathBuf>,
+    pub markdown_file: Option<PathBuf>,
+    pub gitlab_sast_file: Option<PathBuf>,
     pub excluded: Vec<String>,
     pub plan_scope: rustmaninoff_parser_terraform::PlanScope,
     pub helm_values: Vec<PathBuf>,
@@ -345,6 +355,8 @@ pub fn execute(cli: Cli) -> anyhow::Result<i32> {
                     json_file: None,
                     sarif_file: None,
                     junit_file: None,
+                    markdown_file: None,
+                    gitlab_sast_file: None,
                     fail_on: args.fail_on,
                     external_checks_dir: args.external_checks_dir,
                     var_file: args.var_file,
@@ -667,6 +679,8 @@ fn request_from_args(args: ScanArgs) -> anyhow::Result<ScanRequest> {
         json_file: args.json_file,
         sarif_file: args.sarif_file,
         junit_file: args.junit_file,
+        markdown_file: args.markdown_file,
+        gitlab_sast_file: args.gitlab_sast_file,
         excluded,
         plan_scope,
         helm_values,
@@ -1157,6 +1171,19 @@ fn emit(
             "junit" => write_output(
                 &render_junit(&result.findings, &result.diagnostics),
                 request.junit_file.as_deref(),
+            )?,
+            "markdown" => write_output(
+                &render_markdown(
+                    &result.findings,
+                    &result.diagnostics,
+                    Some(&request.path),
+                    &options,
+                ),
+                request.markdown_file.as_deref(),
+            )?,
+            "gitlab-sast" => write_output(
+                &render_gitlab_sast(&result.findings, Some(&request.path)),
+                request.gitlab_sast_file.as_deref(),
             )?,
             other => anyhow::bail!("unknown output '{other}'"),
         }

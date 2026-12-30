@@ -1,0 +1,57 @@
+# Rustmaninoff VERSION scan report
+
+| Passed | Failed | Skipped | Unknown | Parse errors |
+| ---: | ---: | ---: | ---: | ---: |
+| 102 | 29 | 0 | 0 | 0 |
+
+## Failed checks (29)
+
+### `Dockerfile`
+
+| Line | Severity | Check | Resource | Description |
+| ---: | --- | --- | --- | --- |
+| 1 | MEDIUM | [CKV_DOCKER_2](https://github.com/bridgecrewio/checkov) | `dockerfile.Dockerfile` | Ensure that HEALTHCHECK instructions have been added to container images |
+| 1 | HIGH | [CKV_DOCKER_3](https://github.com/bridgecrewio/checkov) | `dockerfile.Dockerfile` | Ensure that a non-root user for the container has been created |
+| 1 | HIGH | [CKV_DOCKER_7](https://github.com/bridgecrewio/checkov) | `dockerfile.Dockerfile` | Ensure the base image uses a non-latest tag |
+
+### `ebs.tf`
+
+| Line | Severity | Check | Resource | Description |
+| ---: | --- | --- | --- | --- |
+| 1 | HIGH | [CKV_AWS_189](https://github.com/bridgecrewio/checkov) | `aws_ebs_volume.bad` | Ensure EBS Volume is encrypted by KMS using a customer managed Key (CMK) |
+| 1 | HIGH | [CKV_AWS_3](https://github.com/bridgecrewio/checkov) | `aws_ebs_volume.bad` | Ensure all data stored in the EBS is securely encrypted |
+
+### `legacy.tf`
+
+| Line | Severity | Check | Resource | Description |
+| ---: | --- | --- | --- | --- |
+| 1 | HIGH | [CKV_AWS_189](https://github.com/bridgecrewio/checkov) | `aws_ebs_volume.legacy` | Ensure EBS Volume is encrypted by KMS using a customer managed Key (CMK) |
+| 1 | HIGH | [CKV_AWS_3](https://github.com/bridgecrewio/checkov) | `aws_ebs_volume.legacy` | Ensure all data stored in the EBS is securely encrypted |
+| 7 | MEDIUM | [CKV2_AWS_S3_BUCKET_LOGGING](https://github.com/bridgecrewio/checkov) | `aws_s3_bucket.shared` | Ensure S3 bucket has access logging configured via companion resource |
+| 7 | HIGH | [CKV2_AWS_S3_BUCKET_PUBLIC_ACCESS](https://github.com/bridgecrewio/checkov) | `aws_s3_bucket.shared` | Ensure S3 bucket has a public access block companion resource |
+| 7 | MEDIUM | [CKV_AWS_143](https://github.com/bridgecrewio/checkov) | `aws_s3_bucket.shared` | Ensure that S3 bucket has Object Lock enabled |
+
+### `pod.yaml`
+
+| Line | Severity | Check | Resource | Description |
+| ---: | --- | --- | --- | --- |
+| 1 | MEDIUM | [CKV_K8S_10](https://github.com/bridgecrewio/checkov) | `Pod.web` | CPU requests should be set |
+| 1 | MEDIUM | [CKV_K8S_11](https://github.com/bridgecrewio/checkov) | `Pod.web` | CPU limits should be set |
+| 1 | MEDIUM | [CKV_K8S_12](https://github.com/bridgecrewio/checkov) | `Pod.web` | Memory requests should be set |
+| 1 | MEDIUM | [CKV_K8S_13](https://github.com/bridgecrewio/checkov) | `Pod.web` | Memory limits should be set |
+| 1 | LOW | [CKV_K8S_15](https://github.com/bridgecrewio/checkov) | `Pod.web` | Image Pull Policy should be Always |
+| 1 | CRITICAL | [CKV_K8S_16](https://github.com/bridgecrewio/checkov) | `Pod.web` | Container should not be privileged |
+| 1 | HIGH | [CKV_K8S_20](https://github.com/bridgecrewio/checkov) | `Pod.web` | Containers should not run with allowPrivilegeEscalation |
+| 1 | MEDIUM | [CKV_K8S_22](https://github.com/bridgecrewio/checkov) | `Pod.web` | Use read-only filesystem for containers where possible |
+| 1 | HIGH | [CKV_K8S_23](https://github.com/bridgecrewio/checkov) | `Pod.web` | Minimize the admission of root containers |
+| 1 | HIGH | [CKV_K8S_28](https://github.com/bridgecrewio/checkov) | `Pod.web` | Minimize the admission of containers with the NET_RAW capability |
+| 1 | MEDIUM | [CKV_K8S_29](https://github.com/bridgecrewio/checkov) | `Pod.web` | Apply security context to your pods and containers |
+| 1 | MEDIUM | [CKV_K8S_31](https://github.com/bridgecrewio/checkov) | `Pod.web` | Ensure that the seccomp profile is set to RuntimeDefault or Localhost |
+| 1 | MEDIUM | [CKV_K8S_37](https://github.com/bridgecrewio/checkov) | `Pod.web` | Minimize the admission of containers with capabilities assigned |
+| 1 | MEDIUM | [CKV_K8S_38](https://github.com/bridgecrewio/checkov) | `Pod.web` | Ensure that Service Account Tokens are only mounted where necessary |
+| 1 | MEDIUM | [CKV_K8S_40](https://github.com/bridgecrewio/checkov) | `Pod.web` | Containers should run as a high UID to avoid host conflict |
+| 1 | MEDIUM | [CKV_K8S_41](https://github.com/bridgecrewio/checkov) | `Pod.web` | Ensure that default service accounts are not actively used |
+| 1 | LOW | [CKV_K8S_43](https://github.com/bridgecrewio/checkov) | `Pod.web` | Image should use digest |
+| 1 | LOW | [CKV_K8S_8](https://github.com/bridgecrewio/checkov) | `Pod.web` | Liveness Probe Should be Configured |
+| 1 | LOW | [CKV_K8S_9](https://github.com/bridgecrewio/checkov) | `Pod.web` | Readiness Probe Should be Configured |
+

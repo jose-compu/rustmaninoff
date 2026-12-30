@@ -31,6 +31,8 @@ fn request(path: std::path::PathBuf) -> ScanRequest {
         json_file: None,
         sarif_file: None,
         junit_file: None,
+        markdown_file: None,
+        gitlab_sast_file: None,
         excluded: vec![".git".into()],
         plan_scope: PlanScope::Changes,
         helm_values: Vec::new(),

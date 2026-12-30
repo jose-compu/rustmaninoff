@@ -13,13 +13,13 @@ inputs:
   version:
     description: rustmaninoff release version (without leading v), or "latest"
     required: false
-    default: "0.14.0"
+    default: "0.15.0"
   fail-on:
     description: Minimum severity that fails the job (LOW, MEDIUM, HIGH, CRITICAL)
     required: false
     default: "HIGH"
   output:
-    description: Comma-separated outputs (cli, json, sarif, junit)
+    description: Comma-separated outputs (cli, json, sarif, junit, markdown, gitlab-sast)
     required: false
     default: "sarif"
   sarif-file:
@@ -177,8 +177,8 @@ runs:
           echo "invalid fail-on input (expected LOW|MEDIUM|HIGH|CRITICAL)" >&2
           exit 1
         fi
-        if ! [[ "$output" =~ ^(cli|json|sarif|junit)(,(cli|json|sarif|junit))*$ ]]; then
-          echo "invalid output input (expected comma-separated cli,json,sarif,junit)" >&2
+        if ! [[ "$output" =~ ^(cli|json|sarif|junit|markdown|gitlab-sast)(,(cli|json|sarif|junit|markdown|gitlab-sast))*$ ]]; then
+          echo "invalid output input (expected comma-separated cli,json,sarif,junit,markdown,gitlab-sast)" >&2
           exit 1
         fi
         safe_sarif='^[A-Za-z0-9._/=@+[:space:]-]+$'
