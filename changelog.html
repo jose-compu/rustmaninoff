@@ -77,8 +77,21 @@
 
   <div class="wrap">
     <p class="kicker" style="margin-top:1.6rem;">Release notes</p>
-    <p class="note">See the repository <a href="https://github.com/jose-compu/rustmaninoff/blob/main/CHANGELOG.md">CHANGELOG.md</a> for 0.14.0.</p>
+    <p class="note">See the repository <a href="https://github.com/jose-compu/rustmaninoff/blob/main/CHANGELOG.md">CHANGELOG.md</a> for 0.15.0.</p>
 <h1 style="margin:0 0 1.2rem;letter-spacing:-0.03em;">Changelog</h1>
+
+    <article class="card">
+      <h2 style="margin-top:0;">0.15.0 - 2026-12-30</h2>
+      <p>Output schemas with golden files, plus two new output formats: Markdown and GitLab SAST.</p>
+      <h3>Added</h3>
+      <ul>
+        <li>Golden files for CLI text, JSON, SARIF 2.1.0, JUnit, Markdown, and GitLab SAST under <code>testdata/outputs/golden/</code>, from one fixed fixture scan. CI fails on any diff.</li>
+        <li><a href="https://github.com/jose-compu/rustmaninoff/blob/main/docs/outputs.md">docs/outputs.md</a>: field lists, schema versions, exit codes, and severities for every output format.</li>
+        <li><code>--output markdown</code>: one Markdown document with failed checks grouped by file (<code>--markdown-file PATH</code>).</li>
+        <li><code>--output gitlab-sast</code>: GitLab SAST report (schema 15.2.1) for the merge request security widget, with severity and file/line mapped and no invented CVE identifier (<code>--gitlab-sast-file PATH</code>).</li>
+        <li>Both new formats are accepted in the <code>output</code> key of <code>.rustmaninoff.yaml</code> and in the GitHub Action <code>output</code> input.</li>
+      </ul>
+    </article>
 
     <article class="card">
       <h2 style="margin-top:0;">0.14.0 - 2026-12-28</h2>
@@ -530,7 +543,7 @@
     </article>
 
     <footer class="footer">
-      <span>v0.14.0</span>
+      <span>v0.15.0</span>
       <a href="https://github.com/jose-compu/rustmaninoff">jose-compu/rustmaninoff</a>
       <a href="llms.txt">llms.txt</a>
       <span>Apache-2.0</span>
