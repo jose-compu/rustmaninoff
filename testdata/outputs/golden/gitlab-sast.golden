@@ -1,0 +1,754 @@
+{
+  "scan": {
+    "analyzer": {
+      "id": "rustmaninoff",
+      "name": "Rustmaninoff",
+      "url": "https://github.com/jose-compu/rustmaninoff",
+      "vendor": {
+        "name": "Rustmaninoff"
+      },
+      "version": "VERSION"
+    },
+    "end_time": "2026-01-01T00:00:00",
+    "scanner": {
+      "id": "rustmaninoff",
+      "name": "Rustmaninoff",
+      "url": "https://github.com/jose-compu/rustmaninoff",
+      "vendor": {
+        "name": "Rustmaninoff"
+      },
+      "version": "VERSION"
+    },
+    "start_time": "2026-01-01T00:00:00",
+    "status": "success",
+    "type": "sast"
+  },
+  "version": "15.2.1",
+  "vulnerabilities": [
+    {
+      "category": "sast",
+      "description": "Ensure that S3 bucket has Object Lock enabled on resource aws_s3_bucket.shared",
+      "id": "b641302b1d9a1333b062d42efc868559",
+      "identifiers": [
+        {
+          "name": "Rustmaninoff CKV_AWS_143",
+          "type": "rustmaninoff_rule",
+          "url": "https://github.com/bridgecrewio/checkov",
+          "value": "CKV_AWS_143"
+        }
+      ],
+      "location": {
+        "end_line": 9,
+        "file": "legacy.tf",
+        "start_line": 7
+      },
+      "message": "CKV_AWS_143: Ensure that S3 bucket has Object Lock enabled",
+      "name": "Ensure that S3 bucket has Object Lock enabled",
+      "scanner": {
+        "id": "rustmaninoff",
+        "name": "Rustmaninoff"
+      },
+      "severity": "Medium"
+    },
+    {
+      "category": "sast",
+      "description": "Ensure EBS Volume is encrypted by KMS using a customer managed Key (CMK) on resource aws_ebs_volume.bad",
+      "id": "3cedb79fabe30c5fed79f3d21ac9bfda",
+      "identifiers": [
+        {
+          "name": "Rustmaninoff CKV_AWS_189",
+          "type": "rustmaninoff_rule",
+          "url": "https://github.com/bridgecrewio/checkov",
+          "value": "CKV_AWS_189"
+        }
+      ],
+      "location": {
+        "end_line": 5,
+        "file": "ebs.tf",
+        "start_line": 1
+      },
+      "message": "CKV_AWS_189: Ensure EBS Volume is encrypted by KMS using a customer managed Key (CMK)",
+      "name": "Ensure EBS Volume is encrypted by KMS using a customer managed Key (CMK)",
+      "scanner": {
+        "id": "rustmaninoff",
+        "name": "Rustmaninoff"
+      },
+      "severity": "High"
+    },
+    {
+      "category": "sast",
+      "description": "Ensure EBS Volume is encrypted by KMS using a customer managed Key (CMK) on resource aws_ebs_volume.legacy",
+      "id": "37f452ee6a0be9be9ed7579311a3ce4d",
+      "identifiers": [
+        {
+          "name": "Rustmaninoff CKV_AWS_189",
+          "type": "rustmaninoff_rule",
+          "url": "https://github.com/bridgecrewio/checkov",
+          "value": "CKV_AWS_189"
+        }
+      ],
+      "location": {
+        "end_line": 5,
+        "file": "legacy.tf",
+        "start_line": 1
+      },
+      "message": "CKV_AWS_189: Ensure EBS Volume is encrypted by KMS using a customer managed Key (CMK)",
+      "name": "Ensure EBS Volume is encrypted by KMS using a customer managed Key (CMK)",
+      "scanner": {
+        "id": "rustmaninoff",
+        "name": "Rustmaninoff"
+      },
+      "severity": "High"
+    },
+    {
+      "category": "sast",
+      "description": "Ensure all data stored in the EBS is securely encrypted on resource aws_ebs_volume.bad",
+      "id": "46e9a785b271c75630ae5301d5ff90f0",
+      "identifiers": [
+        {
+          "name": "Rustmaninoff CKV_AWS_3",
+          "type": "rustmaninoff_rule",
+          "url": "https://github.com/bridgecrewio/checkov",
+          "value": "CKV_AWS_3"
+        }
+      ],
+      "location": {
+        "end_line": 5,
+        "file": "ebs.tf",
+        "start_line": 1
+      },
+      "message": "CKV_AWS_3: Ensure all data stored in the EBS is securely encrypted",
+      "name": "Ensure all data stored in the EBS is securely encrypted",
+      "scanner": {
+        "id": "rustmaninoff",
+        "name": "Rustmaninoff"
+      },
+      "severity": "High"
+    },
+    {
+      "category": "sast",
+      "description": "Ensure all data stored in the EBS is securely encrypted on resource aws_ebs_volume.legacy",
+      "id": "b8c5cf7515d00c7fba676a08213d8798",
+      "identifiers": [
+        {
+          "name": "Rustmaninoff CKV_AWS_3",
+          "type": "rustmaninoff_rule",
+          "url": "https://github.com/bridgecrewio/checkov",
+          "value": "CKV_AWS_3"
+        }
+      ],
+      "location": {
+        "end_line": 5,
+        "file": "legacy.tf",
+        "start_line": 1
+      },
+      "message": "CKV_AWS_3: Ensure all data stored in the EBS is securely encrypted",
+      "name": "Ensure all data stored in the EBS is securely encrypted",
+      "scanner": {
+        "id": "rustmaninoff",
+        "name": "Rustmaninoff"
+      },
+      "severity": "High"
+    },
+    {
+      "category": "sast",
+      "description": "Ensure that HEALTHCHECK instructions have been added to container images on resource dockerfile.Dockerfile",
+      "id": "e572c351baf51d741b3041df5b56e7af",
+      "identifiers": [
+        {
+          "name": "Rustmaninoff CKV_DOCKER_2",
+          "type": "rustmaninoff_rule",
+          "url": "https://github.com/bridgecrewio/checkov",
+          "value": "CKV_DOCKER_2"
+        }
+      ],
+      "location": {
+        "end_line": 1,
+        "file": "Dockerfile",
+        "start_line": 1
+      },
+      "message": "CKV_DOCKER_2: Ensure that HEALTHCHECK instructions have been added to container images",
+      "name": "Ensure that HEALTHCHECK instructions have been added to container images",
+      "scanner": {
+        "id": "rustmaninoff",
+        "name": "Rustmaninoff"
+      },
+      "severity": "Medium"
+    },
+    {
+      "category": "sast",
+      "description": "Ensure that a non-root user for the container has been created on resource dockerfile.Dockerfile",
+      "id": "ebcf0f8d228af4f3f62cf0890cf21337",
+      "identifiers": [
+        {
+          "name": "Rustmaninoff CKV_DOCKER_3",
+          "type": "rustmaninoff_rule",
+          "url": "https://github.com/bridgecrewio/checkov",
+          "value": "CKV_DOCKER_3"
+        }
+      ],
+      "location": {
+        "end_line": 1,
+        "file": "Dockerfile",
+        "start_line": 1
+      },
+      "message": "CKV_DOCKER_3: Ensure that a non-root user for the container has been created",
+      "name": "Ensure that a non-root user for the container has been created",
+      "scanner": {
+        "id": "rustmaninoff",
+        "name": "Rustmaninoff"
+      },
+      "severity": "High"
+    },
+    {
+      "category": "sast",
+      "description": "Ensure the base image uses a non-latest tag on resource dockerfile.Dockerfile",
+      "id": "9bb2a3aa7eabfa5988757a8e89e63417",
+      "identifiers": [
+        {
+          "name": "Rustmaninoff CKV_DOCKER_7",
+          "type": "rustmaninoff_rule",
+          "url": "https://github.com/bridgecrewio/checkov",
+          "value": "CKV_DOCKER_7"
+        }
+      ],
+      "location": {
+        "end_line": 1,
+        "file": "Dockerfile",
+        "start_line": 1
+      },
+      "message": "CKV_DOCKER_7: Ensure the base image uses a non-latest tag",
+      "name": "Ensure the base image uses a non-latest tag",
+      "scanner": {
+        "id": "rustmaninoff",
+        "name": "Rustmaninoff"
+      },
+      "severity": "High"
+    },
+    {
+      "category": "sast",
+      "description": "CPU requests should be set on resource Pod.web",
+      "id": "1ffb9a789efe813bc778837f54bf6322",
+      "identifiers": [
+        {
+          "name": "Rustmaninoff CKV_K8S_10",
+          "type": "rustmaninoff_rule",
+          "url": "https://github.com/bridgecrewio/checkov",
+          "value": "CKV_K8S_10"
+        }
+      ],
+      "location": {
+        "end_line": 12,
+        "file": "pod.yaml",
+        "start_line": 1
+      },
+      "message": "CKV_K8S_10: CPU requests should be set",
+      "name": "CPU requests should be set",
+      "scanner": {
+        "id": "rustmaninoff",
+        "name": "Rustmaninoff"
+      },
+      "severity": "Medium"
+    },
+    {
+      "category": "sast",
+      "description": "CPU limits should be set on resource Pod.web",
+      "id": "9b5aea114e5ecba4f0beedc441ff1e35",
+      "identifiers": [
+        {
+          "name": "Rustmaninoff CKV_K8S_11",
+          "type": "rustmaninoff_rule",
+          "url": "https://github.com/bridgecrewio/checkov",
+          "value": "CKV_K8S_11"
+        }
+      ],
+      "location": {
+        "end_line": 12,
+        "file": "pod.yaml",
+        "start_line": 1
+      },
+      "message": "CKV_K8S_11: CPU limits should be set",
+      "name": "CPU limits should be set",
+      "scanner": {
+        "id": "rustmaninoff",
+        "name": "Rustmaninoff"
+      },
+      "severity": "Medium"
+    },
+    {
+      "category": "sast",
+      "description": "Memory requests should be set on resource Pod.web",
+      "id": "6f1303dd580329c7a051db0d30c32bed",
+      "identifiers": [
+        {
+          "name": "Rustmaninoff CKV_K8S_12",
+          "type": "rustmaninoff_rule",
+          "url": "https://github.com/bridgecrewio/checkov",
+          "value": "CKV_K8S_12"
+        }
+      ],
+      "location": {
+        "end_line": 12,
+        "file": "pod.yaml",
+        "start_line": 1
+      },
+      "message": "CKV_K8S_12: Memory requests should be set",
+      "name": "Memory requests should be set",
+      "scanner": {
+        "id": "rustmaninoff",
+        "name": "Rustmaninoff"
+      },
+      "severity": "Medium"
+    },
+    {
+      "category": "sast",
+      "description": "Memory limits should be set on resource Pod.web",
+      "id": "30943bba73a927a1509975d4c5a8e39d",
+      "identifiers": [
+        {
+          "name": "Rustmaninoff CKV_K8S_13",
+          "type": "rustmaninoff_rule",
+          "url": "https://github.com/bridgecrewio/checkov",
+          "value": "CKV_K8S_13"
+        }
+      ],
+      "location": {
+        "end_line": 12,
+        "file": "pod.yaml",
+        "start_line": 1
+      },
+      "message": "CKV_K8S_13: Memory limits should be set",
+      "name": "Memory limits should be set",
+      "scanner": {
+        "id": "rustmaninoff",
+        "name": "Rustmaninoff"
+      },
+      "severity": "Medium"
+    },
+    {
+      "category": "sast",
+      "description": "Image Pull Policy should be Always on resource Pod.web",
+      "id": "e0e6f0c6ffcbee4afae228982370ed04",
+      "identifiers": [
+        {
+          "name": "Rustmaninoff CKV_K8S_15",
+          "type": "rustmaninoff_rule",
+          "url": "https://github.com/bridgecrewio/checkov",
+          "value": "CKV_K8S_15"
+        }
+      ],
+      "location": {
+        "end_line": 12,
+        "file": "pod.yaml",
+        "start_line": 1
+      },
+      "message": "CKV_K8S_15: Image Pull Policy should be Always",
+      "name": "Image Pull Policy should be Always",
+      "scanner": {
+        "id": "rustmaninoff",
+        "name": "Rustmaninoff"
+      },
+      "severity": "Low"
+    },
+    {
+      "category": "sast",
+      "description": "Container should not be privileged on resource Pod.web",
+      "id": "c874178d94b6c1515481890eba752999",
+      "identifiers": [
+        {
+          "name": "Rustmaninoff CKV_K8S_16",
+          "type": "rustmaninoff_rule",
+          "url": "https://github.com/bridgecrewio/checkov",
+          "value": "CKV_K8S_16"
+        }
+      ],
+      "location": {
+        "end_line": 12,
+        "file": "pod.yaml",
+        "start_line": 1
+      },
+      "message": "CKV_K8S_16: Container should not be privileged",
+      "name": "Container should not be privileged",
+      "scanner": {
+        "id": "rustmaninoff",
+        "name": "Rustmaninoff"
+      },
+      "severity": "Critical"
+    },
+    {
+      "category": "sast",
+      "description": "Containers should not run with allowPrivilegeEscalation on resource Pod.web",
+      "id": "52ee457cb3ee15257fe1865ac199c77f",
+      "identifiers": [
+        {
+          "name": "Rustmaninoff CKV_K8S_20",
+          "type": "rustmaninoff_rule",
+          "url": "https://github.com/bridgecrewio/checkov",
+          "value": "CKV_K8S_20"
+        }
+      ],
+      "location": {
+        "end_line": 12,
+        "file": "pod.yaml",
+        "start_line": 1
+      },
+      "message": "CKV_K8S_20: Containers should not run with allowPrivilegeEscalation",
+      "name": "Containers should not run with allowPrivilegeEscalation",
+      "scanner": {
+        "id": "rustmaninoff",
+        "name": "Rustmaninoff"
+      },
+      "severity": "High"
+    },
+    {
+      "category": "sast",
+      "description": "Use read-only filesystem for containers where possible on resource Pod.web",
+      "id": "472ef624017a4ac5037a5111351f399f",
+      "identifiers": [
+        {
+          "name": "Rustmaninoff CKV_K8S_22",
+          "type": "rustmaninoff_rule",
+          "url": "https://github.com/bridgecrewio/checkov",
+          "value": "CKV_K8S_22"
+        }
+      ],
+      "location": {
+        "end_line": 12,
+        "file": "pod.yaml",
+        "start_line": 1
+      },
+      "message": "CKV_K8S_22: Use read-only filesystem for containers where possible",
+      "name": "Use read-only filesystem for containers where possible",
+      "scanner": {
+        "id": "rustmaninoff",
+        "name": "Rustmaninoff"
+      },
+      "severity": "Medium"
+    },
+    {
+      "category": "sast",
+      "description": "Minimize the admission of root containers on resource Pod.web",
+      "id": "66ff7bff2d5782707489fa4628f79334",
+      "identifiers": [
+        {
+          "name": "Rustmaninoff CKV_K8S_23",
+          "type": "rustmaninoff_rule",
+          "url": "https://github.com/bridgecrewio/checkov",
+          "value": "CKV_K8S_23"
+        }
+      ],
+      "location": {
+        "end_line": 12,
+        "file": "pod.yaml",
+        "start_line": 1
+      },
+      "message": "CKV_K8S_23: Minimize the admission of root containers",
+      "name": "Minimize the admission of root containers",
+      "scanner": {
+        "id": "rustmaninoff",
+        "name": "Rustmaninoff"
+      },
+      "severity": "High"
+    },
+    {
+      "category": "sast",
+      "description": "Minimize the admission of containers with the NET_RAW capability on resource Pod.web",
+      "id": "436a1940184fe846fe4a45bb03c0b3a7",
+      "identifiers": [
+        {
+          "name": "Rustmaninoff CKV_K8S_28",
+          "type": "rustmaninoff_rule",
+          "url": "https://github.com/bridgecrewio/checkov",
+          "value": "CKV_K8S_28"
+        }
+      ],
+      "location": {
+        "end_line": 12,
+        "file": "pod.yaml",
+        "start_line": 1
+      },
+      "message": "CKV_K8S_28: Minimize the admission of containers with the NET_RAW capability",
+      "name": "Minimize the admission of containers with the NET_RAW capability",
+      "scanner": {
+        "id": "rustmaninoff",
+        "name": "Rustmaninoff"
+      },
+      "severity": "High"
+    },
+    {
+      "category": "sast",
+      "description": "Apply security context to your pods and containers on resource Pod.web",
+      "id": "6e1c96e5105173b685402bd0aa40062c",
+      "identifiers": [
+        {
+          "name": "Rustmaninoff CKV_K8S_29",
+          "type": "rustmaninoff_rule",
+          "url": "https://github.com/bridgecrewio/checkov",
+          "value": "CKV_K8S_29"
+        }
+      ],
+      "location": {
+        "end_line": 12,
+        "file": "pod.yaml",
+        "start_line": 1
+      },
+      "message": "CKV_K8S_29: Apply security context to your pods and containers",
+      "name": "Apply security context to your pods and containers",
+      "scanner": {
+        "id": "rustmaninoff",
+        "name": "Rustmaninoff"
+      },
+      "severity": "Medium"
+    },
+    {
+      "category": "sast",
+      "description": "Ensure that the seccomp profile is set to RuntimeDefault or Localhost on resource Pod.web",
+      "id": "70527f2ec3346b36fa2ffc8d4489d994",
+      "identifiers": [
+        {
+          "name": "Rustmaninoff CKV_K8S_31",
+          "type": "rustmaninoff_rule",
+          "url": "https://github.com/bridgecrewio/checkov",
+          "value": "CKV_K8S_31"
+        }
+      ],
+      "location": {
+        "end_line": 12,
+        "file": "pod.yaml",
+        "start_line": 1
+      },
+      "message": "CKV_K8S_31: Ensure that the seccomp profile is set to RuntimeDefault or Localhost",
+      "name": "Ensure that the seccomp profile is set to RuntimeDefault or Localhost",
+      "scanner": {
+        "id": "rustmaninoff",
+        "name": "Rustmaninoff"
+      },
+      "severity": "Medium"
+    },
+    {
+      "category": "sast",
+      "description": "Minimize the admission of containers with capabilities assigned on resource Pod.web",
+      "id": "f7e2a5b95cb25e8de3492cff87a57959",
+      "identifiers": [
+        {
+          "name": "Rustmaninoff CKV_K8S_37",
+          "type": "rustmaninoff_rule",
+          "url": "https://github.com/bridgecrewio/checkov",
+          "value": "CKV_K8S_37"
+        }
+      ],
+      "location": {
+        "end_line": 12,
+        "file": "pod.yaml",
+        "start_line": 1
+      },
+      "message": "CKV_K8S_37: Minimize the admission of containers with capabilities assigned",
+      "name": "Minimize the admission of containers with capabilities assigned",
+      "scanner": {
+        "id": "rustmaninoff",
+        "name": "Rustmaninoff"
+      },
+      "severity": "Medium"
+    },
+    {
+      "category": "sast",
+      "description": "Ensure that Service Account Tokens are only mounted where necessary on resource Pod.web",
+      "id": "79bd5cb443aa064d81c1f63b3b75038a",
+      "identifiers": [
+        {
+          "name": "Rustmaninoff CKV_K8S_38",
+          "type": "rustmaninoff_rule",
+          "url": "https://github.com/bridgecrewio/checkov",
+          "value": "CKV_K8S_38"
+        }
+      ],
+      "location": {
+        "end_line": 12,
+        "file": "pod.yaml",
+        "start_line": 1
+      },
+      "message": "CKV_K8S_38: Ensure that Service Account Tokens are only mounted where necessary",
+      "name": "Ensure that Service Account Tokens are only mounted where necessary",
+      "scanner": {
+        "id": "rustmaninoff",
+        "name": "Rustmaninoff"
+      },
+      "severity": "Medium"
+    },
+    {
+      "category": "sast",
+      "description": "Containers should run as a high UID to avoid host conflict on resource Pod.web",
+      "id": "e2074a19a13020caf053960803eda4db",
+      "identifiers": [
+        {
+          "name": "Rustmaninoff CKV_K8S_40",
+          "type": "rustmaninoff_rule",
+          "url": "https://github.com/bridgecrewio/checkov",
+          "value": "CKV_K8S_40"
+        }
+      ],
+      "location": {
+        "end_line": 12,
+        "file": "pod.yaml",
+        "start_line": 1
+      },
+      "message": "CKV_K8S_40: Containers should run as a high UID to avoid host conflict",
+      "name": "Containers should run as a high UID to avoid host conflict",
+      "scanner": {
+        "id": "rustmaninoff",
+        "name": "Rustmaninoff"
+      },
+      "severity": "Medium"
+    },
+    {
+      "category": "sast",
+      "description": "Ensure that default service accounts are not actively used on resource Pod.web",
+      "id": "2932bd3d1d07f822ed7651981a59f284",
+      "identifiers": [
+        {
+          "name": "Rustmaninoff CKV_K8S_41",
+          "type": "rustmaninoff_rule",
+          "url": "https://github.com/bridgecrewio/checkov",
+          "value": "CKV_K8S_41"
+        }
+      ],
+      "location": {
+        "end_line": 12,
+        "file": "pod.yaml",
+        "start_line": 1
+      },
+      "message": "CKV_K8S_41: Ensure that default service accounts are not actively used",
+      "name": "Ensure that default service accounts are not actively used",
+      "scanner": {
+        "id": "rustmaninoff",
+        "name": "Rustmaninoff"
+      },
+      "severity": "Medium"
+    },
+    {
+      "category": "sast",
+      "description": "Image should use digest on resource Pod.web",
+      "id": "ae8736f60c808ae9210e3c15e572dec2",
+      "identifiers": [
+        {
+          "name": "Rustmaninoff CKV_K8S_43",
+          "type": "rustmaninoff_rule",
+          "url": "https://github.com/bridgecrewio/checkov",
+          "value": "CKV_K8S_43"
+        }
+      ],
+      "location": {
+        "end_line": 12,
+        "file": "pod.yaml",
+        "start_line": 1
+      },
+      "message": "CKV_K8S_43: Image should use digest",
+      "name": "Image should use digest",
+      "scanner": {
+        "id": "rustmaninoff",
+        "name": "Rustmaninoff"
+      },
+      "severity": "Low"
+    },
+    {
+      "category": "sast",
+      "description": "Liveness Probe Should be Configured on resource Pod.web",
+      "id": "bad3b375cbeac3af0947de69865e326b",
+      "identifiers": [
+        {
+          "name": "Rustmaninoff CKV_K8S_8",
+          "type": "rustmaninoff_rule",
+          "url": "https://github.com/bridgecrewio/checkov",
+          "value": "CKV_K8S_8"
+        }
+      ],
+      "location": {
+        "end_line": 12,
+        "file": "pod.yaml",
+        "start_line": 1
+      },
+      "message": "CKV_K8S_8: Liveness Probe Should be Configured",
+      "name": "Liveness Probe Should be Configured",
+      "scanner": {
+        "id": "rustmaninoff",
+        "name": "Rustmaninoff"
+      },
+      "severity": "Low"
+    },
+    {
+      "category": "sast",
+      "description": "Readiness Probe Should be Configured on resource Pod.web",
+      "id": "81e0cf8b05b0662c09e0d0f5fc6163a1",
+      "identifiers": [
+        {
+          "name": "Rustmaninoff CKV_K8S_9",
+          "type": "rustmaninoff_rule",
+          "url": "https://github.com/bridgecrewio/checkov",
+          "value": "CKV_K8S_9"
+        }
+      ],
+      "location": {
+        "end_line": 12,
+        "file": "pod.yaml",
+        "start_line": 1
+      },
+      "message": "CKV_K8S_9: Readiness Probe Should be Configured",
+      "name": "Readiness Probe Should be Configured",
+      "scanner": {
+        "id": "rustmaninoff",
+        "name": "Rustmaninoff"
+      },
+      "severity": "Low"
+    },
+    {
+      "category": "sast",
+      "description": "Ensure S3 bucket has access logging configured via companion resource on resource aws_s3_bucket.shared",
+      "id": "d0ee6373f7d532c3ed5b6b61c63e2f0e",
+      "identifiers": [
+        {
+          "name": "Rustmaninoff CKV2_AWS_S3_BUCKET_LOGGING",
+          "type": "rustmaninoff_rule",
+          "url": "https://github.com/bridgecrewio/checkov",
+          "value": "CKV2_AWS_S3_BUCKET_LOGGING"
+        }
+      ],
+      "location": {
+        "end_line": 9,
+        "file": "legacy.tf",
+        "start_line": 7
+      },
+      "message": "CKV2_AWS_S3_BUCKET_LOGGING: Ensure S3 bucket has access logging configured via companion resource",
+      "name": "Ensure S3 bucket has access logging configured via companion resource",
+      "scanner": {
+        "id": "rustmaninoff",
+        "name": "Rustmaninoff"
+      },
+      "severity": "Medium"
+    },
+    {
+      "category": "sast",
+      "description": "Ensure S3 bucket has a public access block companion resource on resource aws_s3_bucket.shared",
+      "id": "88624a5d4b0faf2c6cb2fd9eaa88ccd6",
+      "identifiers": [
+        {
+          "name": "Rustmaninoff CKV2_AWS_S3_BUCKET_PUBLIC_ACCESS",
+          "type": "rustmaninoff_rule",
+          "url": "https://github.com/bridgecrewio/checkov",
+          "value": "CKV2_AWS_S3_BUCKET_PUBLIC_ACCESS"
+        }
+      ],
+      "location": {
+        "end_line": 9,
+        "file": "legacy.tf",
+        "start_line": 7
+      },
+      "message": "CKV2_AWS_S3_BUCKET_PUBLIC_ACCESS: Ensure S3 bucket has a public access block companion resource",
+      "name": "Ensure S3 bucket has a public access block companion resource",
+      "scanner": {
+        "id": "rustmaninoff",
+        "name": "Rustmaninoff"
+      },
+      "severity": "High"
+    }
+  ]
+}

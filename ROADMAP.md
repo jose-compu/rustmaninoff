@@ -1,6 +1,6 @@
 # Rustmaninoff roadmap
 
-Current release: **0.14.0** (2026-12-28). Built-in catalog: **577** checks (Terraform 385, CloudFormation 51, Kubernetes 113, Docker 28). Kubernetes attribute ids: **113/113** (graph checks 0/6, all named engine exclusions). Docker attribute ids: **11/11**; Docker graph ids: **17/17**. Terraform `CKV_AWS_*` resource ids: **352/361** (100% of expressible ids; nine named exclusions). Milestones **0.7.0**, **0.8.0**, **0.9.0**, **0.10.0** and **0.11.0** are closed. Open milestone: **0.12.0**.
+Current release: **0.15.0** (2026-12-30). Built-in catalog: **577** checks (Terraform 385, CloudFormation 51, Kubernetes 113, Docker 28). Kubernetes attribute ids: **113/113** (graph checks 0/6, all named engine exclusions). Docker attribute ids: **11/11**; Docker graph ids: **17/17**. Terraform `CKV_AWS_*` resource ids: **352/361** (100% of expressible ids; nine named exclusions). Milestones **0.7.0**, **0.8.0**, **0.9.0**, **0.10.0**, **0.11.0** and **0.14.0** are closed. Open milestone: **0.12.0**.
 
 This file is the queue for patch releases toward 1.0.0. Tick a box in the same commit that ships the work.
 
@@ -26,14 +26,14 @@ Position, unchanged: Checkov-compatible CKV policies, one Rust binary, fast. Run
 
 Before 1.0, a minor may change library crate APIs. A patch may not. After 1.0, library breaks wait for `2.0.0`. CLI flags and the JSON, SARIF, and JUnit schemas follow the same rule once 1.0 ships.
 
-## Current position (0.14.0)
+## Current position (0.15.0)
 
 Do not re-schedule this work.
 
 | Already shipped | Where |
 | --- | --- |
 | Terraform (`.tf`, `.tf.json`, OpenTofu `.tofu`), CloudFormation, Kubernetes, Dockerfiles | 0.2 |
-| CLI text, JSON, SARIF 2.1.0, JUnit; exit codes `0` / `1` / `2`; `--fail-on`, `--soft-fail` | 0.2, still the only output formats |
+| CLI text, JSON, SARIF 2.1.0, JUnit; exit codes `0` / `1` / `2`; `--fail-on`, `--soft-fail` | 0.2; Markdown and GitLab SAST added in 0.15.0, with golden files for all six formats |
 | Inline skips: `# checkov:skip=` and `checkov.io/skip` | 0.2 |
 | `.rustmaninoff.yaml` (frameworks, `skip_checks`, `fail_on`, `excluded_paths`, `external_checks_dirs`, `show_unknown`, `compact`) and `--config` | 0.3 era CLI |
 | `--external-checks-dir` for extra YAML policies | CLI today |
@@ -117,7 +117,7 @@ Each box is one patch unless the text says it is the minor closer.
 | [0.11.0](#0110--baselines-and-the-rest-of-the-config-file) | Not started ([#58](https://github.com/jose-compu/rustmaninoff/issues/58)) | Yes |
 | [0.12.0](#0120--cloudformation-with-a-denominator) | Not started | Only the denominator and id-scheme note |
 | [0.13.0](#0130--graph-checks-with-a-published-count) | Not started ([#1](https://github.com/jose-compu/rustmaninoff/issues/1)) | Only the published count; plan-path `CKV2` already runs |
-| [0.14.0](#0140--output-schemas-plus-two-more-formats) | Not started | Only JSON / SARIF / JUnit goldens |
+| [0.14.0](#0140--output-schemas-plus-two-more-formats) | Closed in 0.15.0 | Only JSON / SARIF / JUnit goldens, shipped |
 | [0.15.0](#0150--terraform-azure-starter-pack) | Not started | No |
 | [0.16.0](#0160--terraform-gcp-starter-pack) | Not started | No |
 | [0.17.0](#0170--speed-on-a-large-repository) | Not started; CI gate already shipped in 0.5.2 | The CI gate is already required; the larger corpus is not |
@@ -253,16 +253,16 @@ Goal: the snapshot includes Terraform graph checks, the four local `CKV2` names 
 - [ ] Reach 40 exact `CKV2_AWS_*` ids, one new id per patch, each with fixtures. Leave this box unchecked until the count is 40 or the scraped set is exhausted ([#1](https://github.com/jose-compu/rustmaninoff/issues/1)).
 - [ ] Minor closer: fidelity.md shows that count and the plan-scan path from 0.6 still runs the graph pass.
 
-### 0.14.0 — Output schemas, plus two more formats
+### 0.14.0 — Output schemas, plus two more formats (closed in 0.15.0)
 
 Goal: JSON, SARIF, and JUnit have golden files so a patch cannot change them quietly. Markdown and GitLab SAST are new formats (their arrival is this minor). CycloneDX stays out; see [Out of scope](#out-of-scope). Golden files for the three existing formats are required for 1.0. Markdown and GitLab SAST do not block 1.0.
 
-- [ ] Check in golden JSON, SARIF 2.1.0, and JUnit for one fixed fixture scan. CI fails on a diff.
-- [ ] Write the field list for those three formats in `docs/fidelity.md` or a short `docs/outputs.md` (schema versions, exit codes, which severities appear).
-- [ ] `--output markdown`: one human-readable file, failed checks grouped by file.
-- [ ] `--output gitlab-sast`: GitLab's SAST report schema, enough for a GitLab MR widget. Map severity and file/line. Do not invent a CVE field.
-- [ ] Document both new formats next to the golden files.
-- [ ] Minor closer: `cli,json,sarif,junit,markdown,gitlab-sast` all run in one scan and the goldens match.
+- [x] Check in golden JSON, SARIF 2.1.0, and JUnit for one fixed fixture scan. CI fails on a diff (shipped in 0.15.0).
+- [x] Write the field list for those three formats in `docs/fidelity.md` or a short `docs/outputs.md` (schema versions, exit codes, which severities appear).
+- [x] `--output markdown`: one human-readable file, failed checks grouped by file.
+- [x] `--output gitlab-sast`: GitLab's SAST report schema, enough for a GitLab MR widget. Map severity and file/line. Do not invent a CVE field.
+- [x] Document both new formats next to the golden files.
+- [x] Minor closer: `cli,json,sarif,junit,markdown,gitlab-sast` all run in one scan and the goldens match.
 
 ### 0.15.0 — Terraform Azure starter pack
 

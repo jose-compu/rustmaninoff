@@ -5,7 +5,7 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 homepage.workspace = true
-description = "Text, JSON, SARIF, and JUnit renderers for Rustmaninoff"
+description = "Text, JSON, SARIF, JUnit, Markdown, and GitLab SAST renderers for Rustmaninoff"
 documentation = "https://docs.rs/rustmaninoff-report"
 
 [dependencies]

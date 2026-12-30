@@ -1,0 +1,1227 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "originalUriBaseIds": {
+        "%SRCROOT%": {
+          "uri": "file://TESTROOT/testdata/outputs"
+        }
+      },
+      "results": [
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "legacy.tf",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "endLine": 9,
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Ensure that S3 bucket has Object Lock enabled"
+          },
+          "partialFingerprints": {
+            "rustmaninoffFingerprint/v1": "b641302b1d9a1333b062d42efc868559"
+          },
+          "properties": {
+            "resourceAddress": "aws_s3_bucket.shared"
+          },
+          "ruleId": "CKV_AWS_143"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "ebs.tf",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "endLine": 5,
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Ensure EBS Volume is encrypted by KMS using a customer managed Key (CMK)"
+          },
+          "partialFingerprints": {
+            "rustmaninoffFingerprint/v1": "3cedb79fabe30c5fed79f3d21ac9bfda"
+          },
+          "properties": {
+            "resourceAddress": "aws_ebs_volume.bad"
+          },
+          "ruleId": "CKV_AWS_189"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "legacy.tf",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "endLine": 5,
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Ensure EBS Volume is encrypted by KMS using a customer managed Key (CMK)"
+          },
+          "partialFingerprints": {
+            "rustmaninoffFingerprint/v1": "37f452ee6a0be9be9ed7579311a3ce4d"
+          },
+          "properties": {
+            "resourceAddress": "aws_ebs_volume.legacy"
+          },
+          "ruleId": "CKV_AWS_189"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "ebs.tf",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "endLine": 5,
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Ensure all data stored in the EBS is securely encrypted"
+          },
+          "partialFingerprints": {
+            "rustmaninoffFingerprint/v1": "46e9a785b271c75630ae5301d5ff90f0"
+          },
+          "properties": {
+            "resourceAddress": "aws_ebs_volume.bad"
+          },
+          "ruleId": "CKV_AWS_3"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "legacy.tf",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "endLine": 5,
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Ensure all data stored in the EBS is securely encrypted"
+          },
+          "partialFingerprints": {
+            "rustmaninoffFingerprint/v1": "b8c5cf7515d00c7fba676a08213d8798"
+          },
+          "properties": {
+            "resourceAddress": "aws_ebs_volume.legacy"
+          },
+          "ruleId": "CKV_AWS_3"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Dockerfile",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Ensure that HEALTHCHECK instructions have been added to container images"
+          },
+          "partialFingerprints": {
+            "rustmaninoffFingerprint/v1": "e572c351baf51d741b3041df5b56e7af"
+          },
+          "ruleId": "CKV_DOCKER_2"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Dockerfile",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Ensure that a non-root user for the container has been created"
+          },
+          "partialFingerprints": {
+            "rustmaninoffFingerprint/v1": "ebcf0f8d228af4f3f62cf0890cf21337"
+          },
+          "ruleId": "CKV_DOCKER_3"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Dockerfile",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Ensure the base image uses a non-latest tag"
+          },
+          "partialFingerprints": {
+            "rustmaninoffFingerprint/v1": "9bb2a3aa7eabfa5988757a8e89e63417"
+          },
+          "ruleId": "CKV_DOCKER_7"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "pod.yaml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "endLine": 12,
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "CPU requests should be set"
+          },
+          "partialFingerprints": {
+            "rustmaninoffFingerprint/v1": "1ffb9a789efe813bc778837f54bf6322"
+          },
+          "properties": {
+            "resourceAddress": "Pod.web"
+          },
+          "ruleId": "CKV_K8S_10"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "pod.yaml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "endLine": 12,
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "CPU limits should be set"
+          },
+          "partialFingerprints": {
+            "rustmaninoffFingerprint/v1": "9b5aea114e5ecba4f0beedc441ff1e35"
+          },
+          "properties": {
+            "resourceAddress": "Pod.web"
+          },
+          "ruleId": "CKV_K8S_11"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "pod.yaml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "endLine": 12,
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Memory requests should be set"
+          },
+          "partialFingerprints": {
+            "rustmaninoffFingerprint/v1": "6f1303dd580329c7a051db0d30c32bed"
+          },
+          "properties": {
+            "resourceAddress": "Pod.web"
+          },
+          "ruleId": "CKV_K8S_12"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "pod.yaml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "endLine": 12,
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Memory limits should be set"
+          },
+          "partialFingerprints": {
+            "rustmaninoffFingerprint/v1": "30943bba73a927a1509975d4c5a8e39d"
+          },
+          "properties": {
+            "resourceAddress": "Pod.web"
+          },
+          "ruleId": "CKV_K8S_13"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "pod.yaml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "endLine": 12,
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Image Pull Policy should be Always"
+          },
+          "partialFingerprints": {
+            "rustmaninoffFingerprint/v1": "e0e6f0c6ffcbee4afae228982370ed04"
+          },
+          "properties": {
+            "resourceAddress": "Pod.web"
+          },
+          "ruleId": "CKV_K8S_15"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "pod.yaml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "endLine": 12,
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Container should not be privileged"
+          },
+          "partialFingerprints": {
+            "rustmaninoffFingerprint/v1": "c874178d94b6c1515481890eba752999"
+          },
+          "properties": {
+            "resourceAddress": "Pod.web"
+          },
+          "ruleId": "CKV_K8S_16"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "pod.yaml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "endLine": 12,
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Containers should not run with allowPrivilegeEscalation"
+          },
+          "partialFingerprints": {
+            "rustmaninoffFingerprint/v1": "52ee457cb3ee15257fe1865ac199c77f"
+          },
+          "properties": {
+            "resourceAddress": "Pod.web"
+          },
+          "ruleId": "CKV_K8S_20"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "pod.yaml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "endLine": 12,
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Use read-only filesystem for containers where possible"
+          },
+          "partialFingerprints": {
+            "rustmaninoffFingerprint/v1": "472ef624017a4ac5037a5111351f399f"
+          },
+          "properties": {
+            "resourceAddress": "Pod.web"
+          },
+          "ruleId": "CKV_K8S_22"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "pod.yaml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "endLine": 12,
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Minimize the admission of root containers"
+          },
+          "partialFingerprints": {
+            "rustmaninoffFingerprint/v1": "66ff7bff2d5782707489fa4628f79334"
+          },
+          "properties": {
+            "resourceAddress": "Pod.web"
+          },
+          "ruleId": "CKV_K8S_23"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "pod.yaml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "endLine": 12,
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Minimize the admission of containers with the NET_RAW capability"
+          },
+          "partialFingerprints": {
+            "rustmaninoffFingerprint/v1": "436a1940184fe846fe4a45bb03c0b3a7"
+          },
+          "properties": {
+            "resourceAddress": "Pod.web"
+          },
+          "ruleId": "CKV_K8S_28"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "pod.yaml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "endLine": 12,
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Apply security context to your pods and containers"
+          },
+          "partialFingerprints": {
+            "rustmaninoffFingerprint/v1": "6e1c96e5105173b685402bd0aa40062c"
+          },
+          "properties": {
+            "resourceAddress": "Pod.web"
+          },
+          "ruleId": "CKV_K8S_29"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "pod.yaml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "endLine": 12,
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Ensure that the seccomp profile is set to RuntimeDefault or Localhost"
+          },
+          "partialFingerprints": {
+            "rustmaninoffFingerprint/v1": "70527f2ec3346b36fa2ffc8d4489d994"
+          },
+          "properties": {
+            "resourceAddress": "Pod.web"
+          },
+          "ruleId": "CKV_K8S_31"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "pod.yaml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "endLine": 12,
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Minimize the admission of containers with capabilities assigned"
+          },
+          "partialFingerprints": {
+            "rustmaninoffFingerprint/v1": "f7e2a5b95cb25e8de3492cff87a57959"
+          },
+          "properties": {
+            "resourceAddress": "Pod.web"
+          },
+          "ruleId": "CKV_K8S_37"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "pod.yaml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "endLine": 12,
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Ensure that Service Account Tokens are only mounted where necessary"
+          },
+          "partialFingerprints": {
+            "rustmaninoffFingerprint/v1": "79bd5cb443aa064d81c1f63b3b75038a"
+          },
+          "properties": {
+            "resourceAddress": "Pod.web"
+          },
+          "ruleId": "CKV_K8S_38"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "pod.yaml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "endLine": 12,
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Containers should run as a high UID to avoid host conflict"
+          },
+          "partialFingerprints": {
+            "rustmaninoffFingerprint/v1": "e2074a19a13020caf053960803eda4db"
+          },
+          "properties": {
+            "resourceAddress": "Pod.web"
+          },
+          "ruleId": "CKV_K8S_40"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "pod.yaml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "endLine": 12,
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Ensure that default service accounts are not actively used"
+          },
+          "partialFingerprints": {
+            "rustmaninoffFingerprint/v1": "2932bd3d1d07f822ed7651981a59f284"
+          },
+          "properties": {
+            "resourceAddress": "Pod.web"
+          },
+          "ruleId": "CKV_K8S_41"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "pod.yaml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "endLine": 12,
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Image should use digest"
+          },
+          "partialFingerprints": {
+            "rustmaninoffFingerprint/v1": "ae8736f60c808ae9210e3c15e572dec2"
+          },
+          "properties": {
+            "resourceAddress": "Pod.web"
+          },
+          "ruleId": "CKV_K8S_43"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "pod.yaml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "endLine": 12,
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Liveness Probe Should be Configured"
+          },
+          "partialFingerprints": {
+            "rustmaninoffFingerprint/v1": "bad3b375cbeac3af0947de69865e326b"
+          },
+          "properties": {
+            "resourceAddress": "Pod.web"
+          },
+          "ruleId": "CKV_K8S_8"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "pod.yaml",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "endLine": 12,
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Readiness Probe Should be Configured"
+          },
+          "partialFingerprints": {
+            "rustmaninoffFingerprint/v1": "81e0cf8b05b0662c09e0d0f5fc6163a1"
+          },
+          "properties": {
+            "resourceAddress": "Pod.web"
+          },
+          "ruleId": "CKV_K8S_9"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "legacy.tf",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "endLine": 9,
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Ensure S3 bucket has access logging configured via companion resource"
+          },
+          "partialFingerprints": {
+            "rustmaninoffFingerprint/v1": "d0ee6373f7d532c3ed5b6b61c63e2f0e"
+          },
+          "properties": {
+            "resourceAddress": "aws_s3_bucket.shared"
+          },
+          "ruleId": "CKV2_AWS_S3_BUCKET_LOGGING"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "legacy.tf",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "endLine": 9,
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Ensure S3 bucket has a public access block companion resource"
+          },
+          "partialFingerprints": {
+            "rustmaninoffFingerprint/v1": "88624a5d4b0faf2c6cb2fd9eaa88ccd6"
+          },
+          "properties": {
+            "resourceAddress": "aws_s3_bucket.shared"
+          },
+          "ruleId": "CKV2_AWS_S3_BUCKET_PUBLIC_ACCESS"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "informationUri": "https://github.com/jose-compu/rustmaninoff",
+          "name": "rustmaninoff",
+          "rules": [
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "Ensure that S3 bucket has Object Lock enabled"
+              },
+              "help": {
+                "text": "Adapted from Checkov CKV_AWS_143. https://github.com/bridgecrewio/checkov"
+              },
+              "helpUri": "https://github.com/bridgecrewio/checkov",
+              "id": "CKV_AWS_143",
+              "shortDescription": {
+                "text": "Ensure that S3 bucket has Object Lock enabled"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "Ensure EBS Volume is encrypted by KMS using a customer managed Key (CMK)"
+              },
+              "help": {
+                "text": "Adapted from Checkov CKV_AWS_189. https://github.com/bridgecrewio/checkov"
+              },
+              "helpUri": "https://github.com/bridgecrewio/checkov",
+              "id": "CKV_AWS_189",
+              "shortDescription": {
+                "text": "Ensure EBS Volume is encrypted by KMS using a customer managed Key (CMK)"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "Ensure all data stored in the EBS is securely encrypted"
+              },
+              "help": {
+                "text": "Adapted from Checkov CKV_AWS_3. https://github.com/bridgecrewio/checkov"
+              },
+              "helpUri": "https://github.com/bridgecrewio/checkov",
+              "id": "CKV_AWS_3",
+              "shortDescription": {
+                "text": "Ensure all data stored in the EBS is securely encrypted"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "Ensure that HEALTHCHECK instructions have been added to container images"
+              },
+              "help": {
+                "text": "Adapted from Checkov CKV_DOCKER_2. https://github.com/bridgecrewio/checkov"
+              },
+              "helpUri": "https://github.com/bridgecrewio/checkov",
+              "id": "CKV_DOCKER_2",
+              "shortDescription": {
+                "text": "Ensure that HEALTHCHECK instructions have been added to container images"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "Ensure that a non-root user for the container has been created"
+              },
+              "help": {
+                "text": "Adapted from Checkov CKV_DOCKER_3. https://github.com/bridgecrewio/checkov"
+              },
+              "helpUri": "https://github.com/bridgecrewio/checkov",
+              "id": "CKV_DOCKER_3",
+              "shortDescription": {
+                "text": "Ensure that a non-root user for the container has been created"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "Ensure the base image uses a non-latest tag"
+              },
+              "help": {
+                "text": "Adapted from Checkov CKV_DOCKER_7 (ReferenceLatestTag). https://github.com/bridgecrewio/checkov"
+              },
+              "helpUri": "https://github.com/bridgecrewio/checkov",
+              "id": "CKV_DOCKER_7",
+              "shortDescription": {
+                "text": "Ensure the base image uses a non-latest tag"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "CPU requests should be set"
+              },
+              "help": {
+                "text": "Adapted from Checkov CKV_K8S_10. https://github.com/bridgecrewio/checkov"
+              },
+              "helpUri": "https://github.com/bridgecrewio/checkov",
+              "id": "CKV_K8S_10",
+              "shortDescription": {
+                "text": "CPU requests should be set"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "CPU limits should be set"
+              },
+              "help": {
+                "text": "Adapted from Checkov CKV_K8S_11. https://github.com/bridgecrewio/checkov"
+              },
+              "helpUri": "https://github.com/bridgecrewio/checkov",
+              "id": "CKV_K8S_11",
+              "shortDescription": {
+                "text": "CPU limits should be set"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "Memory requests should be set"
+              },
+              "help": {
+                "text": "Adapted from Checkov CKV_K8S_12. https://github.com/bridgecrewio/checkov"
+              },
+              "helpUri": "https://github.com/bridgecrewio/checkov",
+              "id": "CKV_K8S_12",
+              "shortDescription": {
+                "text": "Memory requests should be set"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "Memory limits should be set"
+              },
+              "help": {
+                "text": "Adapted from Checkov CKV_K8S_13. https://github.com/bridgecrewio/checkov"
+              },
+              "helpUri": "https://github.com/bridgecrewio/checkov",
+              "id": "CKV_K8S_13",
+              "shortDescription": {
+                "text": "Memory limits should be set"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "fullDescription": {
+                "text": "Image Pull Policy should be Always"
+              },
+              "help": {
+                "text": "Adapted from Checkov CKV_K8S_15. https://github.com/bridgecrewio/checkov"
+              },
+              "helpUri": "https://github.com/bridgecrewio/checkov",
+              "id": "CKV_K8S_15",
+              "shortDescription": {
+                "text": "Image Pull Policy should be Always"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "Container should not be privileged"
+              },
+              "help": {
+                "text": "Adapted from Checkov CKV_K8S_16. https://github.com/bridgecrewio/checkov"
+              },
+              "helpUri": "https://github.com/bridgecrewio/checkov",
+              "id": "CKV_K8S_16",
+              "shortDescription": {
+                "text": "Container should not be privileged"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "Containers should not run with allowPrivilegeEscalation"
+              },
+              "help": {
+                "text": "Adapted from Checkov CKV_K8S_20. https://github.com/bridgecrewio/checkov"
+              },
+              "helpUri": "https://github.com/bridgecrewio/checkov",
+              "id": "CKV_K8S_20",
+              "shortDescription": {
+                "text": "Containers should not run with allowPrivilegeEscalation"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "Use read-only filesystem for containers where possible"
+              },
+              "help": {
+                "text": "Adapted from Checkov CKV_K8S_22. https://github.com/bridgecrewio/checkov"
+              },
+              "helpUri": "https://github.com/bridgecrewio/checkov",
+              "id": "CKV_K8S_22",
+              "shortDescription": {
+                "text": "Use read-only filesystem for containers where possible"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "Minimize the admission of root containers"
+              },
+              "help": {
+                "text": "Adapted from Checkov CKV_K8S_23. https://github.com/bridgecrewio/checkov"
+              },
+              "helpUri": "https://github.com/bridgecrewio/checkov",
+              "id": "CKV_K8S_23",
+              "shortDescription": {
+                "text": "Minimize the admission of root containers"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "Minimize the admission of containers with the NET_RAW capability"
+              },
+              "help": {
+                "text": "Adapted from Checkov CKV_K8S_28. https://github.com/bridgecrewio/checkov"
+              },
+              "helpUri": "https://github.com/bridgecrewio/checkov",
+              "id": "CKV_K8S_28",
+              "shortDescription": {
+                "text": "Minimize the admission of containers with the NET_RAW capability"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "Apply security context to your pods and containers"
+              },
+              "help": {
+                "text": "Adapted from Checkov CKV_K8S_29. https://github.com/bridgecrewio/checkov"
+              },
+              "helpUri": "https://github.com/bridgecrewio/checkov",
+              "id": "CKV_K8S_29",
+              "shortDescription": {
+                "text": "Apply security context to your pods and containers"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "Ensure that the seccomp profile is set to RuntimeDefault or Localhost"
+              },
+              "help": {
+                "text": "Adapted from Checkov CKV_K8S_31. https://github.com/bridgecrewio/checkov"
+              },
+              "helpUri": "https://github.com/bridgecrewio/checkov",
+              "id": "CKV_K8S_31",
+              "shortDescription": {
+                "text": "Ensure that the seccomp profile is set to RuntimeDefault or Localhost"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "Minimize the admission of containers with capabilities assigned"
+              },
+              "help": {
+                "text": "Adapted from Checkov CKV_K8S_37. https://github.com/bridgecrewio/checkov"
+              },
+              "helpUri": "https://github.com/bridgecrewio/checkov",
+              "id": "CKV_K8S_37",
+              "shortDescription": {
+                "text": "Minimize the admission of containers with capabilities assigned"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "Ensure that Service Account Tokens are only mounted where necessary"
+              },
+              "help": {
+                "text": "Adapted from Checkov CKV_K8S_38. https://github.com/bridgecrewio/checkov"
+              },
+              "helpUri": "https://github.com/bridgecrewio/checkov",
+              "id": "CKV_K8S_38",
+              "shortDescription": {
+                "text": "Ensure that Service Account Tokens are only mounted where necessary"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "Containers should run as a high UID to avoid host conflict"
+              },
+              "help": {
+                "text": "Adapted from Checkov CKV_K8S_40. https://github.com/bridgecrewio/checkov"
+              },
+              "helpUri": "https://github.com/bridgecrewio/checkov",
+              "id": "CKV_K8S_40",
+              "shortDescription": {
+                "text": "Containers should run as a high UID to avoid host conflict"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "Ensure that default service accounts are not actively used"
+              },
+              "help": {
+                "text": "Adapted from Checkov CKV_K8S_41. https://github.com/bridgecrewio/checkov"
+              },
+              "helpUri": "https://github.com/bridgecrewio/checkov",
+              "id": "CKV_K8S_41",
+              "shortDescription": {
+                "text": "Ensure that default service accounts are not actively used"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "fullDescription": {
+                "text": "Image should use digest"
+              },
+              "help": {
+                "text": "Adapted from Checkov CKV_K8S_43. https://github.com/bridgecrewio/checkov"
+              },
+              "helpUri": "https://github.com/bridgecrewio/checkov",
+              "id": "CKV_K8S_43",
+              "shortDescription": {
+                "text": "Image should use digest"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "fullDescription": {
+                "text": "Liveness Probe Should be Configured"
+              },
+              "help": {
+                "text": "Adapted from Checkov CKV_K8S_8. https://github.com/bridgecrewio/checkov"
+              },
+              "helpUri": "https://github.com/bridgecrewio/checkov",
+              "id": "CKV_K8S_8",
+              "shortDescription": {
+                "text": "Liveness Probe Should be Configured"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "fullDescription": {
+                "text": "Readiness Probe Should be Configured"
+              },
+              "help": {
+                "text": "Adapted from Checkov CKV_K8S_9. https://github.com/bridgecrewio/checkov"
+              },
+              "helpUri": "https://github.com/bridgecrewio/checkov",
+              "id": "CKV_K8S_9",
+              "shortDescription": {
+                "text": "Readiness Probe Should be Configured"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "Ensure S3 bucket has access logging configured via companion resource"
+              },
+              "help": {
+                "text": "Graph check. Companion to attribute CKV_AWS_18. https://github.com/bridgecrewio/checkov"
+              },
+              "helpUri": "https://github.com/bridgecrewio/checkov",
+              "id": "CKV2_AWS_S3_BUCKET_LOGGING",
+              "shortDescription": {
+                "text": "Ensure S3 bucket has access logging configured via companion resource"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "Ensure S3 bucket has a public access block companion resource"
+              },
+              "help": {
+                "text": "Graph check for aws_s3_bucket_public_access_block attachment. https://github.com/bridgecrewio/checkov"
+              },
+              "helpUri": "https://github.com/bridgecrewio/checkov",
+              "id": "CKV2_AWS_S3_BUCKET_PUBLIC_ACCESS",
+              "shortDescription": {
+                "text": "Ensure S3 bucket has a public access block companion resource"
+              }
+            }
+          ],
+          "version": "VERSION"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

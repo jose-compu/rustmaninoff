@@ -1,6 +1,8 @@
 //! Render scan results for humans and CI.
 
 mod github;
+mod gitlab_sast;
+mod markdown;
 mod sarif;
 
 use rustmaninoff_engine::{Finding, Status};
@@ -11,6 +13,8 @@ pub use github::{
     render_github_annotations, render_github_summary, GithubAnnotationOptions,
     GithubSummaryOptions, DEFAULT_ANNOTATION_LIMIT, MAX_ANNOTATION_LIMIT, SUMMARY_ROWS,
 };
+pub use gitlab_sast::{render_gitlab_sast, GITLAB_SAST_SCHEMA_VERSION};
+pub use markdown::render_markdown;
 pub use sarif::{
     partial_fingerprint, render_sarif, SarifOptions, DEFAULT_RULE_INFORMATION_URI, FINGERPRINT_KEY,
     SRCROOT_BASE_ID, TOOL_INFORMATION_URI,

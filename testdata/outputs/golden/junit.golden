@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="rustmaninoff" tests="131" failures="29">
+  <testcase classname="TESTROOT/testdata/outputs/Dockerfile" name="CKV2_DOCKER_1 dockerfile.Dockerfile">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/Dockerfile" name="CKV2_DOCKER_10 dockerfile.Dockerfile">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/Dockerfile" name="CKV2_DOCKER_11 dockerfile.Dockerfile">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/Dockerfile" name="CKV2_DOCKER_12 dockerfile.Dockerfile">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/Dockerfile" name="CKV2_DOCKER_13 dockerfile.Dockerfile">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/Dockerfile" name="CKV2_DOCKER_14 dockerfile.Dockerfile">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/Dockerfile" name="CKV2_DOCKER_15 dockerfile.Dockerfile">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/Dockerfile" name="CKV2_DOCKER_16 dockerfile.Dockerfile">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/Dockerfile" name="CKV2_DOCKER_17 dockerfile.Dockerfile">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/Dockerfile" name="CKV2_DOCKER_2 dockerfile.Dockerfile">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/Dockerfile" name="CKV2_DOCKER_3 dockerfile.Dockerfile">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/Dockerfile" name="CKV2_DOCKER_4 dockerfile.Dockerfile">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/Dockerfile" name="CKV2_DOCKER_5 dockerfile.Dockerfile">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/Dockerfile" name="CKV2_DOCKER_6 dockerfile.Dockerfile">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/Dockerfile" name="CKV2_DOCKER_7 dockerfile.Dockerfile">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/Dockerfile" name="CKV2_DOCKER_8 dockerfile.Dockerfile">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/Dockerfile" name="CKV2_DOCKER_9 dockerfile.Dockerfile">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/legacy.tf" name="CKV_AWS_143 aws_s3_bucket.shared">
+    <failure message="Ensure that S3 bucket has Object Lock enabled (MEDIUM)"/>
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/ebs.tf" name="CKV_AWS_189 aws_ebs_volume.bad">
+    <failure message="Ensure EBS Volume is encrypted by KMS using a customer managed Key (CMK) (HIGH)"/>
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/legacy.tf" name="CKV_AWS_189 aws_ebs_volume.legacy">
+    <failure message="Ensure EBS Volume is encrypted by KMS using a customer managed Key (CMK) (HIGH)"/>
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/legacy.tf" name="CKV_AWS_20 aws_s3_bucket.shared">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/ebs.tf" name="CKV_AWS_3 aws_ebs_volume.bad">
+    <failure message="Ensure all data stored in the EBS is securely encrypted (HIGH)"/>
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/legacy.tf" name="CKV_AWS_3 aws_ebs_volume.legacy">
+    <failure message="Ensure all data stored in the EBS is securely encrypted (HIGH)"/>
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/legacy.tf" name="CKV_AWS_70 aws_s3_bucket.shared">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/legacy.tf" name="CKV_AWS_93 aws_s3_bucket.shared">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/Dockerfile" name="CKV_DOCKER_1 dockerfile.Dockerfile">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/Dockerfile" name="CKV_DOCKER_10 dockerfile.Dockerfile">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/Dockerfile" name="CKV_DOCKER_11 dockerfile.Dockerfile">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/Dockerfile" name="CKV_DOCKER_2 dockerfile.Dockerfile">
+    <failure message="Ensure that HEALTHCHECK instructions have been added to container images (MEDIUM)"/>
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/Dockerfile" name="CKV_DOCKER_3 dockerfile.Dockerfile">
+    <failure message="Ensure that a non-root user for the container has been created (HIGH)"/>
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/Dockerfile" name="CKV_DOCKER_4 dockerfile.Dockerfile">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/Dockerfile" name="CKV_DOCKER_5 dockerfile.Dockerfile">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/Dockerfile" name="CKV_DOCKER_6 dockerfile.Dockerfile">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/Dockerfile" name="CKV_DOCKER_7 dockerfile.Dockerfile">
+    <failure message="Ensure the base image uses a non-latest tag (HIGH)"/>
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/Dockerfile" name="CKV_DOCKER_8 dockerfile.Dockerfile">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/Dockerfile" name="CKV_DOCKER_9 dockerfile.Dockerfile">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_10 Pod.web">
+    <failure message="CPU requests should be set (MEDIUM)"/>
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_100 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_102 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_104 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_105 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_106 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_107 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_108 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_11 Pod.web">
+    <failure message="CPU limits should be set (MEDIUM)"/>
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_110 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_111 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_112 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_113 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_114 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_115 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_116 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_117 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_118 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_119 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_12 Pod.web">
+    <failure message="Memory requests should be set (MEDIUM)"/>
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_121 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_13 Pod.web">
+    <failure message="Memory limits should be set (MEDIUM)"/>
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_138 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_139 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_14 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_140 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_141 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_143 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_144 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_145 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_146 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_147 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_148 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_149 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_15 Pod.web">
+    <failure message="Image Pull Policy should be Always (LOW)"/>
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_151 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_159 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_16 Pod.web">
+    <failure message="Container should not be privileged (CRITICAL)"/>
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_17 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_18 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_19 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_20 Pod.web">
+    <failure message="Containers should not run with allowPrivilegeEscalation (HIGH)"/>
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_21 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_22 Pod.web">
+    <failure message="Use read-only filesystem for containers where possible (MEDIUM)"/>
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_23 Pod.web">
+    <failure message="Minimize the admission of root containers (HIGH)"/>
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_24 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_25 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_26 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_27 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_28 Pod.web">
+    <failure message="Minimize the admission of containers with the NET_RAW capability (HIGH)"/>
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_29 Pod.web">
+    <failure message="Apply security context to your pods and containers (MEDIUM)"/>
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_30 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_31 Pod.web">
+    <failure message="Ensure that the seccomp profile is set to RuntimeDefault or Localhost (MEDIUM)"/>
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_33 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_34 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_35 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_37 Pod.web">
+    <failure message="Minimize the admission of containers with capabilities assigned (MEDIUM)"/>
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_38 Pod.web">
+    <failure message="Ensure that Service Account Tokens are only mounted where necessary (MEDIUM)"/>
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_39 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_40 Pod.web">
+    <failure message="Containers should run as a high UID to avoid host conflict (MEDIUM)"/>
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_41 Pod.web">
+    <failure message="Ensure that default service accounts are not actively used (MEDIUM)"/>
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_43 Pod.web">
+    <failure message="Image should use digest (LOW)"/>
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_45 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_68 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_69 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_70 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_71 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_72 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_73 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_74 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_75 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_77 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_79 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_8 Pod.web">
+    <failure message="Liveness Probe Should be Configured (LOW)"/>
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_80 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_81 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_82 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_83 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_84 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_85 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_86 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_88 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_89 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_9 Pod.web">
+    <failure message="Readiness Probe Should be Configured (LOW)"/>
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_90 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_91 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_92 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_93 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_94 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_95 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_96 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_97 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/pod.yaml" name="CKV_K8S_99 Pod.web">
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/legacy.tf" name="CKV2_AWS_S3_BUCKET_LOGGING aws_s3_bucket.shared">
+    <failure message="Ensure S3 bucket has access logging configured via companion resource (MEDIUM)"/>
+  </testcase>
+  <testcase classname="TESTROOT/testdata/outputs/legacy.tf" name="CKV2_AWS_S3_BUCKET_PUBLIC_ACCESS aws_s3_bucket.shared">
+    <failure message="Ensure S3 bucket has a public access block companion resource (HIGH)"/>
+  </testcase>
+</testsuite>

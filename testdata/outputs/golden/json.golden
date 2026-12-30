@@ -1,0 +1,1985 @@
+{
+  "results": {
+    "failed_checks": [
+      {
+        "check_id": "CKV_AWS_143",
+        "check_name": "Ensure that S3 bucket has Object Lock enabled",
+        "check_result": "FAILED",
+        "file_line_range": [
+          7,
+          9
+        ],
+        "file_path": "TESTROOT/testdata/outputs/legacy.tf",
+        "framework": "terraform",
+        "guideline": "Adapted from Checkov CKV_AWS_143. https://github.com/bridgecrewio/checkov",
+        "resource": "aws_s3_bucket.shared",
+        "severity": "MEDIUM",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_AWS_189",
+        "check_name": "Ensure EBS Volume is encrypted by KMS using a customer managed Key (CMK)",
+        "check_result": "FAILED",
+        "file_line_range": [
+          1,
+          5
+        ],
+        "file_path": "TESTROOT/testdata/outputs/ebs.tf",
+        "framework": "terraform",
+        "guideline": "Adapted from Checkov CKV_AWS_189. https://github.com/bridgecrewio/checkov",
+        "resource": "aws_ebs_volume.bad",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_AWS_189",
+        "check_name": "Ensure EBS Volume is encrypted by KMS using a customer managed Key (CMK)",
+        "check_result": "FAILED",
+        "file_line_range": [
+          1,
+          5
+        ],
+        "file_path": "TESTROOT/testdata/outputs/legacy.tf",
+        "framework": "terraform",
+        "guideline": "Adapted from Checkov CKV_AWS_189. https://github.com/bridgecrewio/checkov",
+        "resource": "aws_ebs_volume.legacy",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_AWS_3",
+        "check_name": "Ensure all data stored in the EBS is securely encrypted",
+        "check_result": "FAILED",
+        "file_line_range": [
+          1,
+          5
+        ],
+        "file_path": "TESTROOT/testdata/outputs/ebs.tf",
+        "framework": "terraform",
+        "guideline": "Adapted from Checkov CKV_AWS_3. https://github.com/bridgecrewio/checkov",
+        "resource": "aws_ebs_volume.bad",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_AWS_3",
+        "check_name": "Ensure all data stored in the EBS is securely encrypted",
+        "check_result": "FAILED",
+        "file_line_range": [
+          1,
+          5
+        ],
+        "file_path": "TESTROOT/testdata/outputs/legacy.tf",
+        "framework": "terraform",
+        "guideline": "Adapted from Checkov CKV_AWS_3. https://github.com/bridgecrewio/checkov",
+        "resource": "aws_ebs_volume.legacy",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_DOCKER_2",
+        "check_name": "Ensure that HEALTHCHECK instructions have been added to container images",
+        "check_result": "FAILED",
+        "file_line_range": [
+          1,
+          1
+        ],
+        "file_path": "TESTROOT/testdata/outputs/Dockerfile",
+        "framework": "docker",
+        "guideline": "Adapted from Checkov CKV_DOCKER_2. https://github.com/bridgecrewio/checkov",
+        "resource": "dockerfile.Dockerfile",
+        "severity": "MEDIUM",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_DOCKER_3",
+        "check_name": "Ensure that a non-root user for the container has been created",
+        "check_result": "FAILED",
+        "file_line_range": [
+          1,
+          1
+        ],
+        "file_path": "TESTROOT/testdata/outputs/Dockerfile",
+        "framework": "docker",
+        "guideline": "Adapted from Checkov CKV_DOCKER_3. https://github.com/bridgecrewio/checkov",
+        "resource": "dockerfile.Dockerfile",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_DOCKER_7",
+        "check_name": "Ensure the base image uses a non-latest tag",
+        "check_result": "FAILED",
+        "file_line_range": [
+          1,
+          1
+        ],
+        "file_path": "TESTROOT/testdata/outputs/Dockerfile",
+        "framework": "docker",
+        "guideline": "Adapted from Checkov CKV_DOCKER_7 (ReferenceLatestTag). https://github.com/bridgecrewio/checkov",
+        "resource": "dockerfile.Dockerfile",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_10",
+        "check_name": "CPU requests should be set",
+        "check_result": "FAILED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_10. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "MEDIUM",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_11",
+        "check_name": "CPU limits should be set",
+        "check_result": "FAILED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_11. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "MEDIUM",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_12",
+        "check_name": "Memory requests should be set",
+        "check_result": "FAILED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_12. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "MEDIUM",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_13",
+        "check_name": "Memory limits should be set",
+        "check_result": "FAILED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_13. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "MEDIUM",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_15",
+        "check_name": "Image Pull Policy should be Always",
+        "check_result": "FAILED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_15. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "LOW",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_16",
+        "check_name": "Container should not be privileged",
+        "check_result": "FAILED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_16. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "CRITICAL",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_20",
+        "check_name": "Containers should not run with allowPrivilegeEscalation",
+        "check_result": "FAILED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_20. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_22",
+        "check_name": "Use read-only filesystem for containers where possible",
+        "check_result": "FAILED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_22. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "MEDIUM",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_23",
+        "check_name": "Minimize the admission of root containers",
+        "check_result": "FAILED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_23. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_28",
+        "check_name": "Minimize the admission of containers with the NET_RAW capability",
+        "check_result": "FAILED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_28. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_29",
+        "check_name": "Apply security context to your pods and containers",
+        "check_result": "FAILED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_29. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "MEDIUM",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_31",
+        "check_name": "Ensure that the seccomp profile is set to RuntimeDefault or Localhost",
+        "check_result": "FAILED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_31. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "MEDIUM",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_37",
+        "check_name": "Minimize the admission of containers with capabilities assigned",
+        "check_result": "FAILED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_37. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "MEDIUM",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_38",
+        "check_name": "Ensure that Service Account Tokens are only mounted where necessary",
+        "check_result": "FAILED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_38. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "MEDIUM",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_40",
+        "check_name": "Containers should run as a high UID to avoid host conflict",
+        "check_result": "FAILED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_40. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "MEDIUM",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_41",
+        "check_name": "Ensure that default service accounts are not actively used",
+        "check_result": "FAILED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_41. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "MEDIUM",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_43",
+        "check_name": "Image should use digest",
+        "check_result": "FAILED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_43. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "LOW",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_8",
+        "check_name": "Liveness Probe Should be Configured",
+        "check_result": "FAILED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_8. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "LOW",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_9",
+        "check_name": "Readiness Probe Should be Configured",
+        "check_result": "FAILED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_9. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "LOW",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV2_AWS_S3_BUCKET_LOGGING",
+        "check_name": "Ensure S3 bucket has access logging configured via companion resource",
+        "check_result": "FAILED",
+        "file_line_range": [
+          7,
+          9
+        ],
+        "file_path": "TESTROOT/testdata/outputs/legacy.tf",
+        "framework": "terraform",
+        "guideline": "Graph check. Companion to attribute CKV_AWS_18. https://github.com/bridgecrewio/checkov",
+        "resource": "aws_s3_bucket.shared",
+        "severity": "MEDIUM",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV2_AWS_S3_BUCKET_PUBLIC_ACCESS",
+        "check_name": "Ensure S3 bucket has a public access block companion resource",
+        "check_result": "FAILED",
+        "file_line_range": [
+          7,
+          9
+        ],
+        "file_path": "TESTROOT/testdata/outputs/legacy.tf",
+        "framework": "terraform",
+        "guideline": "Graph check for aws_s3_bucket_public_access_block attachment. https://github.com/bridgecrewio/checkov",
+        "resource": "aws_s3_bucket.shared",
+        "severity": "HIGH",
+        "skip_reason": null
+      }
+    ],
+    "parse_errors": [],
+    "passed_checks": [
+      {
+        "check_id": "CKV2_DOCKER_1",
+        "check_name": "Ensure that sudo isn't used",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          1
+        ],
+        "file_path": "TESTROOT/testdata/outputs/Dockerfile",
+        "framework": "docker",
+        "guideline": "Matches Checkov graph check CKV2_DOCKER_1 (RunUsingSudo). A RUN instruction fails when its command contains /" sudo /" or starts with /"sudo /". Line continuations are joined with a space. https://github.com/bridgecrewio/checkov",
+        "resource": "dockerfile.Dockerfile",
+        "severity": "MEDIUM",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV2_DOCKER_10",
+        "check_name": "Ensure that packages with untrusted or missing signatures are not used by rpm via the '--nodigest', '--nosignature', '--noverify', or '--nofiledigest' options",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          1
+        ],
+        "file_path": "TESTROOT/testdata/outputs/Dockerfile",
+        "framework": "docker",
+        "guideline": "Matches Checkov graph check CKV2_DOCKER_10 (RunRpmNoSignature). A RUN instruction fails when it has an `rpm` command carrying `--nodigest`, `--nosignature`, `--noverify` or `--nofiledigest`. Line continuations are joined with a space. https://github.com/bridgecrewio/checkov",
+        "resource": "dockerfile.Dockerfile",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV2_DOCKER_11",
+        "check_name": "Ensure that the '--force-yes' option is not used, as it disables signature validation and allows packages to be downgraded which can leave the system in a broken or inconsistent state",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          1
+        ],
+        "file_path": "TESTROOT/testdata/outputs/Dockerfile",
+        "framework": "docker",
+        "guideline": "Matches Checkov graph check CKV2_DOCKER_11 (RunAptGetForceYes). A RUN instruction fails when it has an `apt-get` command carrying `--force-yes`. Line continuations are joined with a space. https://github.com/bridgecrewio/checkov",
+        "resource": "dockerfile.Dockerfile",
+        "severity": "MEDIUM",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV2_DOCKER_12",
+        "check_name": "Ensure that certificate validation isn't disabled for npm via the 'NPM_CONFIG_STRICT_SSL' environment variable",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          1
+        ],
+        "file_path": "TESTROOT/testdata/outputs/Dockerfile",
+        "framework": "docker",
+        "guideline": "Matches Checkov graph check CKV2_DOCKER_12 (EnvNpmConfigStrictSsl). Fails when an `ENV` or `ARG` value, or a `RUN` line (including `export`), matches Checkov's regex for that variable. Regexes are copied from Checkov and anchored at the start, as Checkov's `re.match` is. Line continuations are joined with a space. https://github.com/bridgecrewio/checkov",
+        "resource": "dockerfile.Dockerfile",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV2_DOCKER_13",
+        "check_name": "Ensure that certificate validation isn't disabled for npm or yarn by setting the option strict-ssl to false",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          1
+        ],
+        "file_path": "TESTROOT/testdata/outputs/Dockerfile",
+        "framework": "docker",
+        "guideline": "Matches Checkov graph check CKV2_DOCKER_13 (RunNpmConfigSetStrictSsl). A RUN instruction fails when it has an `npm` or `yarn` command that sets `strict-ssl` to false. Line continuations are joined with a space. https://github.com/bridgecrewio/checkov",
+        "resource": "dockerfile.Dockerfile",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV2_DOCKER_14",
+        "check_name": "Ensure that certificate validation isn't disabled for git by setting the environment variable 'GIT_SSL_NO_VERIFY' to any value",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          1
+        ],
+        "file_path": "TESTROOT/testdata/outputs/Dockerfile",
+        "framework": "docker",
+        "guideline": "Matches Checkov graph check CKV2_DOCKER_14 (EnvGitSslNoVerify). Fails when an `ENV` or `ARG` value, or a `RUN` line (including `export`), matches Checkov's regex for that variable. Regexes are copied from Checkov and anchored at the start, as Checkov's `re.match` is. Line continuations are joined with a space. https://github.com/bridgecrewio/checkov",
+        "resource": "dockerfile.Dockerfile",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV2_DOCKER_15",
+        "check_name": "Ensure that the yum and dnf package managers are not configured to disable SSL certificate validation via the 'sslverify' configuration option",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          1
+        ],
+        "file_path": "TESTROOT/testdata/outputs/Dockerfile",
+        "framework": "docker",
+        "guideline": "Matches Checkov graph check CKV2_DOCKER_15 (RunYumConfigManagerSslVerify). A RUN instruction fails when it has a `yum-config-manager` or `dnf config-manager` command that sets `sslverify` to false. Line continuations are joined with a space. https://github.com/bridgecrewio/checkov",
+        "resource": "dockerfile.Dockerfile",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV2_DOCKER_16",
+        "check_name": "Ensure that certificate validation isn't disabled with pip via the 'PIP_TRUSTED_HOST' environment variable",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          1
+        ],
+        "file_path": "TESTROOT/testdata/outputs/Dockerfile",
+        "framework": "docker",
+        "guideline": "Matches Checkov graph check CKV2_DOCKER_16 (EnvPipTrustedHost). Fails when an `ENV` or `ARG` value, or a `RUN` line (including `export`), matches Checkov's regex for that variable. Regexes are copied from Checkov and anchored at the start, as Checkov's `re.match` is. Line continuations are joined with a space. https://github.com/bridgecrewio/checkov",
+        "resource": "dockerfile.Dockerfile",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV2_DOCKER_17",
+        "check_name": "Ensure that 'chpasswd' is not used to set or remove passwords",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          1
+        ],
+        "file_path": "TESTROOT/testdata/outputs/Dockerfile",
+        "framework": "docker",
+        "guideline": "Matches Checkov graph check CKV2_DOCKER_17 (RunChpasswd). A RUN instruction fails when its command starts with /"chpasswd /", contains /" chpasswd /" or ends with /" chpasswd/". Line continuations are joined with a space. https://github.com/bridgecrewio/checkov",
+        "resource": "dockerfile.Dockerfile",
+        "severity": "MEDIUM",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV2_DOCKER_2",
+        "check_name": "Ensure that certificate validation isn't disabled with curl",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          1
+        ],
+        "file_path": "TESTROOT/testdata/outputs/Dockerfile",
+        "framework": "docker",
+        "guideline": "Matches Checkov graph check CKV2_DOCKER_2 (RunUnsafeCurl). A RUN instruction fails when a curl command, before any pipe, ampersand or semicolon, carries --insecure or a short option group containing k. Line continuations are joined with a space. https://github.com/bridgecrewio/checkov",
+        "resource": "dockerfile.Dockerfile",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV2_DOCKER_3",
+        "check_name": "Ensure that certificate validation isn't disabled with wget",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          1
+        ],
+        "file_path": "TESTROOT/testdata/outputs/Dockerfile",
+        "framework": "docker",
+        "guideline": "Matches Checkov graph check CKV2_DOCKER_3 (RunUnsafeWget). A RUN instruction fails when it has a `wget` command (before any pipe, ampersand or semicolon) carrying `--no-check-certificate`. Line continuations are joined with a space. https://github.com/bridgecrewio/checkov",
+        "resource": "dockerfile.Dockerfile",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV2_DOCKER_4",
+        "check_name": "Ensure that certificate validation isn't disabled with the pip '--trusted-host' option",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          1
+        ],
+        "file_path": "TESTROOT/testdata/outputs/Dockerfile",
+        "framework": "docker",
+        "guideline": "Matches Checkov graph check CKV2_DOCKER_4 (RunPipTrustedHost). A RUN instruction fails when it has a `pip` or `pip3` command carrying `--trusted-host`. Line continuations are joined with a space. https://github.com/bridgecrewio/checkov",
+        "resource": "dockerfile.Dockerfile",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV2_DOCKER_5",
+        "check_name": "Ensure that certificate validation isn't disabled with the PYTHONHTTPSVERIFY environment variable",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          1
+        ],
+        "file_path": "TESTROOT/testdata/outputs/Dockerfile",
+        "framework": "docker",
+        "guideline": "Matches Checkov graph check CKV2_DOCKER_5 (EnvPythonHttpsVerify). Fails when an `ENV` or `ARG` value, or a `RUN` line (including `export`), matches Checkov's regex for that variable. Regexes are copied from Checkov and anchored at the start, as Checkov's `re.match` is. Line continuations are joined with a space. https://github.com/bridgecrewio/checkov",
+        "resource": "dockerfile.Dockerfile",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV2_DOCKER_6",
+        "check_name": "Ensure that certificate validation isn't disabled with the NODE_TLS_REJECT_UNAUTHORIZED environment variable",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          1
+        ],
+        "file_path": "TESTROOT/testdata/outputs/Dockerfile",
+        "framework": "docker",
+        "guideline": "Matches Checkov graph check CKV2_DOCKER_6 (EnvNodeTlsRejectUnauthorized). Fails when an `ENV` or `ARG` value, or a `RUN` line (including `export`), matches Checkov's regex for that variable. Regexes are copied from Checkov and anchored at the start, as Checkov's `re.match` is. Line continuations are joined with a space. https://github.com/bridgecrewio/checkov",
+        "resource": "dockerfile.Dockerfile",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV2_DOCKER_7",
+        "check_name": "Ensure that packages with untrusted or missing signatures are not used by apk via the '--allow-untrusted' option",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          1
+        ],
+        "file_path": "TESTROOT/testdata/outputs/Dockerfile",
+        "framework": "docker",
+        "guideline": "Matches Checkov graph check CKV2_DOCKER_7 (RunApkAllowUntrusted). A RUN instruction fails when it has an `apk` command carrying `--allow-untrusted`. Line continuations are joined with a space. https://github.com/bridgecrewio/checkov",
+        "resource": "dockerfile.Dockerfile",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV2_DOCKER_8",
+        "check_name": "Ensure that packages with untrusted or missing signatures are not used by apt-get via the '--allow-unauthenticated' option",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          1
+        ],
+        "file_path": "TESTROOT/testdata/outputs/Dockerfile",
+        "framework": "docker",
+        "guideline": "Matches Checkov graph check CKV2_DOCKER_8 (RunAptGetAllowUnauthenticated). A RUN instruction fails when it has an `apt-get` command carrying `--allow-unauthenticated`. Line continuations are joined with a space. https://github.com/bridgecrewio/checkov",
+        "resource": "dockerfile.Dockerfile",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV2_DOCKER_9",
+        "check_name": "Ensure that packages with untrusted or missing GPG signatures are not used by dnf, tdnf, or yum via the '--nogpgcheck' option",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          1
+        ],
+        "file_path": "TESTROOT/testdata/outputs/Dockerfile",
+        "framework": "docker",
+        "guideline": "Matches Checkov graph check CKV2_DOCKER_9 (RunYumNoGpgCheck). A RUN instruction fails when it has a `dnf`, `tdnf` or `yum` command carrying `--nogpgcheck`. Line continuations are joined with a space. https://github.com/bridgecrewio/checkov",
+        "resource": "dockerfile.Dockerfile",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_AWS_20",
+        "check_name": "Ensure the S3 bucket does not allow READ permissions to everyone",
+        "check_result": "PASSED",
+        "file_line_range": [
+          7,
+          9
+        ],
+        "file_path": "TESTROOT/testdata/outputs/legacy.tf",
+        "framework": "terraform",
+        "guideline": "Adapted from Checkov CKV_AWS_20. https://github.com/bridgecrewio/checkov",
+        "resource": "aws_s3_bucket.shared",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_AWS_70",
+        "check_name": "Ensure S3 bucket does not allow an action with any Principal",
+        "check_result": "PASSED",
+        "file_line_range": [
+          7,
+          9
+        ],
+        "file_path": "TESTROOT/testdata/outputs/legacy.tf",
+        "framework": "terraform",
+        "guideline": "Adapted from Checkov CKV_AWS_70. Fails when an Allow statement has a `*` principal and none of the narrowing conditions Checkov accepts (ArnNotEquals/ArnNotLike, a specific ArnEquals/ArnLike principal or source ARN, or a StringEquals/StringEqualsIgnoreCase/StringLike key such as aws:SourceVpce or aws:PrincipalOrgID). Checkov stops at the first `*` statement; Rustmaninoff checks every statement. https://github.com/bridgecrewio/checkov",
+        "resource": "aws_s3_bucket.shared",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_AWS_93",
+        "check_name": "Ensure S3 bucket policy does not lockout all but root user",
+        "check_result": "PASSED",
+        "file_line_range": [
+          7,
+          9
+        ],
+        "file_path": "TESTROOT/testdata/outputs/legacy.tf",
+        "framework": "terraform",
+        "guideline": "Adapted from Checkov CKV_AWS_93. https://github.com/bridgecrewio/checkov",
+        "resource": "aws_s3_bucket.shared",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_DOCKER_1",
+        "check_name": "Ensure port 22 is not exposed",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          1
+        ],
+        "file_path": "TESTROOT/testdata/outputs/Dockerfile",
+        "framework": "docker",
+        "guideline": "Adapted from Checkov CKV_DOCKER_1 (ExposePort22). https://github.com/bridgecrewio/checkov",
+        "resource": "dockerfile.Dockerfile",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_DOCKER_10",
+        "check_name": "Ensure that WORKDIR values are absolute paths",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          1
+        ],
+        "file_path": "TESTROOT/testdata/outputs/Dockerfile",
+        "framework": "docker",
+        "guideline": "Adapted from Checkov CKV_DOCKER_10. https://github.com/bridgecrewio/checkov",
+        "resource": "dockerfile.Dockerfile",
+        "severity": "MEDIUM",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_DOCKER_11",
+        "check_name": "Ensure From Alias are unique for multistage builds",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          1
+        ],
+        "file_path": "TESTROOT/testdata/outputs/Dockerfile",
+        "framework": "docker",
+        "guideline": "Adapted from Checkov CKV_DOCKER_11. https://github.com/bridgecrewio/checkov",
+        "resource": "dockerfile.Dockerfile",
+        "severity": "MEDIUM",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_DOCKER_4",
+        "check_name": "Ensure that COPY is used instead of ADD in Dockerfiles",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          1
+        ],
+        "file_path": "TESTROOT/testdata/outputs/Dockerfile",
+        "framework": "docker",
+        "guideline": "Adapted from Checkov CKV_DOCKER_4. https://github.com/bridgecrewio/checkov",
+        "resource": "dockerfile.Dockerfile",
+        "severity": "LOW",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_DOCKER_5",
+        "check_name": "Ensure update instructions are not used alone in the Dockerfile",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          1
+        ],
+        "file_path": "TESTROOT/testdata/outputs/Dockerfile",
+        "framework": "docker",
+        "guideline": "Adapted from Checkov CKV_DOCKER_5 (approximate per-RUN). https://github.com/bridgecrewio/checkov",
+        "resource": "dockerfile.Dockerfile",
+        "severity": "MEDIUM",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_DOCKER_6",
+        "check_name": "Ensure that LABEL maintainer is used instead of MAINTAINER (deprecated)",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          1
+        ],
+        "file_path": "TESTROOT/testdata/outputs/Dockerfile",
+        "framework": "docker",
+        "guideline": "Adapted from Checkov CKV_DOCKER_6. https://github.com/bridgecrewio/checkov",
+        "resource": "dockerfile.Dockerfile",
+        "severity": "LOW",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_DOCKER_8",
+        "check_name": "Ensure the last USER is not root",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          1
+        ],
+        "file_path": "TESTROOT/testdata/outputs/Dockerfile",
+        "framework": "docker",
+        "guideline": "Adapted from Checkov CKV_DOCKER_8. https://github.com/bridgecrewio/checkov",
+        "resource": "dockerfile.Dockerfile",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_DOCKER_9",
+        "check_name": "Ensure that APT isn't used",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          1
+        ],
+        "file_path": "TESTROOT/testdata/outputs/Dockerfile",
+        "framework": "docker",
+        "guideline": "Adapted from Checkov CKV_DOCKER_9. Prefer apt-get over apt. https://github.com/bridgecrewio/checkov",
+        "resource": "dockerfile.Dockerfile",
+        "severity": "MEDIUM",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_100",
+        "check_name": "Ensure that the --tls-cert-file and --tls-private-key-file arguments are set as appropriate",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_100. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_102",
+        "check_name": "Ensure that the --etcd-cafile argument is set as appropriate",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_102. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_104",
+        "check_name": "Ensure that encryption providers are appropriately configured",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_104. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_105",
+        "check_name": "Ensure that the API Server only makes use of Strong Cryptographic Ciphers",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_105. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_106",
+        "check_name": "Ensure that the --terminated-pod-gc-threshold argument is set as appropriate",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_106. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_107",
+        "check_name": "Ensure that the --profiling argument is set to false",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_107. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_108",
+        "check_name": "Ensure that the --use-service-account-credentials argument is set to true",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_108. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_110",
+        "check_name": "Ensure that the --service-account-private-key-file argument is set as appropriate",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_110. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_111",
+        "check_name": "Ensure that the --root-ca-file argument is set as appropriate",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_111. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_112",
+        "check_name": "Ensure that the RotateKubeletServerCertificate argument is set to true",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_112. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_113",
+        "check_name": "Ensure that the --bind-address argument is set to 127.0.0.1",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_113. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_114",
+        "check_name": "Ensure that the --profiling argument is set to false",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_114. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_115",
+        "check_name": "Ensure that the --bind-address argument is set to 127.0.0.1",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_115. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_116",
+        "check_name": "Ensure that the --cert-file and --key-file arguments are set as appropriate",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_116. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_117",
+        "check_name": "Ensure that the --client-cert-auth argument is set to true",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_117. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_118",
+        "check_name": "Ensure that the --auto-tls argument is not set to true",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_118. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_119",
+        "check_name": "Ensure that the --peer-cert-file and --peer-key-file arguments are set as appropriate",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_119. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_121",
+        "check_name": "Ensure that the --peer-client-cert-auth argument is set to true",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_121. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_138",
+        "check_name": "Ensure that the --anonymous-auth argument is set to false",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_138. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_139",
+        "check_name": "Ensure that the --authorization-mode argument is not set to AlwaysAllow",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_139. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_14",
+        "check_name": "Image Tag should be fixed - not latest or blank",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_14. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "MEDIUM",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_140",
+        "check_name": "Ensure that the --client-ca-file argument is set as appropriate",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_140. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_141",
+        "check_name": "Ensure that the --read-only-port argument is set to 0",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_141. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_143",
+        "check_name": "Ensure that the --streaming-connection-idle-timeout argument is not set to 0",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_143. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_144",
+        "check_name": "Ensure that the --protect-kernel-defaults argument is set to true",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_144. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_145",
+        "check_name": "Ensure that the --make-iptables-util-chains argument is set to true",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_145. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_146",
+        "check_name": "Ensure that the --hostname-override argument is not set",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_146. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_147",
+        "check_name": "Ensure that the --event-qps argument is set to 0 or a level which ensures appropriate event capture",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_147. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_148",
+        "check_name": "Ensure that the --tls-cert-file and --tls-private-key-file arguments are set as appropriate",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_148. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_149",
+        "check_name": "Ensure that the --rotate-certificates argument is not set to false",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_149. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_151",
+        "check_name": "Ensure that the Kubelet only makes use of Strong Cryptographic Ciphers",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_151. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_159",
+        "check_name": "Limit the use of git-sync to prevent code injection",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_159.",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_17",
+        "check_name": "Containers should not share the host process ID namespace",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_17. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_18",
+        "check_name": "Containers should not share the host IPC namespace",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_18. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_19",
+        "check_name": "Containers should not share the host network namespace",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_19. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_21",
+        "check_name": "The default namespace should not be used",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_21. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "MEDIUM",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_24",
+        "check_name": "Minimize the admission of containers with hostPath volumes",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_24. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_25",
+        "check_name": "Minimize the admission of containers with added capability",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_25. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_26",
+        "check_name": "Do not specify hostPort unless absolutely necessary",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_26. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "MEDIUM",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_27",
+        "check_name": "Do not expose the docker daemon socket to containers",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_27. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "CRITICAL",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_30",
+        "check_name": "Apply security context to your containers",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_30. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "MEDIUM",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_33",
+        "check_name": "Ensure the Kubernetes dashboard is not deployed",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_33. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_34",
+        "check_name": "Ensure that Tiller (Helm v2) is not deployed",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_34. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "MEDIUM",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_35",
+        "check_name": "Prefer using secrets as files over secrets as environment variables",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_35. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_39",
+        "check_name": "Do not use the CAP_SYS_ADMIN linux capability",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_39. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "CRITICAL",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_45",
+        "check_name": "Ensure the Tiller Deployment (Helm V2) is not accessible from within the cluster",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_45. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_68",
+        "check_name": "Ensure that the --anonymous-auth argument is set to false",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_68. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_69",
+        "check_name": "Ensure that the --basic-auth-file argument is not set",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_69. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_70",
+        "check_name": "Ensure that the --token-auth-file argument is not set",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_70. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_71",
+        "check_name": "Ensure that the --kubelet-https argument is set to true",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_71. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_72",
+        "check_name": "Ensure that the --kubelet-client-certificate and --kubelet-client-key arguments are set as appropriate",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_72. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_73",
+        "check_name": "Ensure that the --kubelet-certificate-authority argument is set as appropriate",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_73. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_74",
+        "check_name": "Ensure that the --authorization-mode argument is not set to AlwaysAllow",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_74. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_75",
+        "check_name": "Ensure that the --authorization-mode argument includes Node",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_75. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_77",
+        "check_name": "Ensure that the --authorization-mode argument includes RBAC",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_77. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_79",
+        "check_name": "Ensure that the admission control plugin AlwaysAdmit is not set",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_79. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_80",
+        "check_name": "Ensure that the admission control plugin AlwaysPullImages is set",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_80. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_81",
+        "check_name": "Ensure that the admission control plugin SecurityContextDeny is set if PodSecurityPolicy is not used",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_81. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_82",
+        "check_name": "Ensure that the admission control plugin ServiceAccount is set",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_82. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_83",
+        "check_name": "Ensure that the admission control plugin NamespaceLifecycle is set",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_83. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_84",
+        "check_name": "Ensure that the admission control plugin PodSecurityPolicy is set",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_84. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_85",
+        "check_name": "Ensure that the admission control plugin NodeRestriction is set",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_85. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_86",
+        "check_name": "Ensure that the --insecure-bind-address argument is not set",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_86. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_88",
+        "check_name": "Ensure that the --insecure-port argument is set to 0",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_88. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_89",
+        "check_name": "Ensure that the --secure-port argument is not set to 0",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_89. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_90",
+        "check_name": "Ensure that the --profiling argument is set to false",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_90. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_91",
+        "check_name": "Ensure that the --audit-log-path argument is set",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_91. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_92",
+        "check_name": "Ensure that the --audit-log-maxage argument is set to 30 or as appropriate",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_92. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_93",
+        "check_name": "Ensure that the --audit-log-maxbackup argument is set to 10 or as appropriate",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_93. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_94",
+        "check_name": "Ensure that the --audit-log-maxsize argument is set to 100 or as appropriate",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_94. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_95",
+        "check_name": "Ensure that the --request-timeout argument is set as appropriate",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_95. Approximation: forbids known-invalid exact flag values; unset passes like Checkov. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_96",
+        "check_name": "Ensure that the --service-account-lookup argument is set to true",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_96. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_97",
+        "check_name": "Ensure that the --service-account-key-file argument is set as appropriate",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_97. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      },
+      {
+        "check_id": "CKV_K8S_99",
+        "check_name": "Ensure that the --etcd-certfile and --etcd-keyfile arguments are set as appropriate",
+        "check_result": "PASSED",
+        "file_line_range": [
+          1,
+          12
+        ],
+        "file_path": "TESTROOT/testdata/outputs/pod.yaml",
+        "framework": "kubernetes",
+        "guideline": "Adapted from Checkov CKV_K8S_99. https://github.com/bridgecrewio/checkov",
+        "resource": "Pod.web",
+        "severity": "HIGH",
+        "skip_reason": null
+      }
+    ],
+    "skipped_checks": [],
+    "unknown_checks": []
+  },
+  "summary": {
+    "failed": 29,
+    "parse_errors": 0,
+    "passed": 102,
+    "skipped": 0,
+    "unknown": 0
+  },
+  "tool": "rustmaninoff",
+  "version": "VERSION"
+}

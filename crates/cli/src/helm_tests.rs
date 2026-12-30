@@ -32,6 +32,8 @@ fn helm_request(path: PathBuf, frameworks: Vec<Framework>) -> ScanRequest {
         json_file: None,
         sarif_file: None,
         junit_file: None,
+        markdown_file: None,
+        gitlab_sast_file: None,
         excluded: Vec::new(),
         plan_scope: rustmaninoff_parser_terraform::PlanScope::Changes,
         helm_values: Vec::new(),
